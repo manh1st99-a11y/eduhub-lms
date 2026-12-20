@@ -1,0 +1,26 @@
+{
+  "name": "EduHub LMS - English TPRS Studio",
+  "short_name": "EduHub LMS",
+  "description": "Nền tảng giảng dạy Tiếng Anh TPRS tương tác với Kho khóa học, Circling, Phát âm Shadowing, Thu âm và Trợ lý AI Gemini.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f7fb",
+  "theme_color": "#2563eb",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
