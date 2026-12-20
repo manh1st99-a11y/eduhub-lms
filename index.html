@@ -346,6 +346,134 @@
     </div>
   </div>
 
+  <!-- ================= STUDENT ACCOUNT EDITOR MODAL ================= -->
+  <div id="student-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+        <div>
+          <h3 id="student-modal-title" class="text-lg font-extrabold text-slate-900">➕ Tạo Tài Khoản Học Sinh</h3>
+          <p class="text-xs text-slate-500">Cấp tên đăng nhập, mật khẩu và chọn các khóa học học sinh được phép vào</p>
+        </div>
+        <button onclick="closeStudentModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="overflow-y-auto py-4 pr-1 space-y-3.5 flex-1">
+        <input type="hidden" id="stu-edit-id">
+        <div>
+          <label class="text-xs font-bold text-slate-700">Họ và tên học sinh *</label>
+          <input id="stu-edit-fullname" type="text" placeholder="VD: Nguyễn Minh Anh" oninput="suggestStudentUsername()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold mt-1 focus:outline-none focus:border-blue-500">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-700">Tên đăng nhập (không dấu) *</label>
+            <input id="stu-edit-username" type="text" placeholder="VD: minhanh" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold mt-1 focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-700">Mật khẩu *</label>
+              <button type="button" onclick="generateRandomStudentPass()" class="text-[11px] font-bold text-blue-600 hover:text-blue-700 cursor-pointer">🎲 Tạo ngẫu nhiên</button>
+            </div>
+            <input id="stu-edit-password" type="text" placeholder="VD: 8888" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold mt-1 focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-slate-700">Ghi chú (Lớp / Lịch học)</label>
+          <input id="stu-edit-note" type="text" placeholder="VD: Lớp 8A · Học tối T3, T5" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm mt-1 focus:outline-none focus:border-blue-500">
+        </div>
+
+        <div class="bg-blue-50/60 border border-blue-100 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-blue-900">🎓 Cấp quyền truy cập Khóa học</span>
+            <div class="flex gap-2">
+              <button type="button" onclick="toggleAllStudentCourses(true)" class="text-[11px] font-bold text-blue-700 hover:underline cursor-pointer">Chọn tất cả</button>
+              <span class="text-slate-300">|</span>
+              <button type="button" onclick="toggleAllStudentCourses(false)" class="text-[11px] font-bold text-slate-500 hover:underline cursor-pointer">Bỏ chọn</button>
+            </div>
+          </div>
+          <div id="stu-course-checklist" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer pt-1">
+          <input id="stu-edit-active" type="checkbox" checked class="accent-emerald-600 w-4 h-4">
+          <span>Cho phép tài khoản này đăng nhập (Đang hoạt động)</span>
+        </label>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 shrink-0">
+        <button onclick="closeStudentModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">Hủy</button>
+        <button onclick="saveStudentFromModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2 rounded-xl text-xs shadow-sm cursor-pointer">💾 Lưu Tài Khoản</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CUSTOM TIMER EDITOR MODAL ================= -->
+  <div id="timer-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">⏱️ Đặt Đồng Hồ Đếm Ngược</h3>
+          <p class="text-xs text-slate-500">Tùy chỉnh phút & giây, tự báo chuông khi hết giờ</p>
+        </div>
+        <button onclick="closeTimerModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-bold text-slate-600">Số phút</label>
+          <input id="timer-input-min" type="number" min="0" max="180" value="10" onkeydown="if(event.key==='Enter') applyCustomTimer(true)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-lg font-extrabold font-mono text-center mt-1 focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">Số giây</label>
+          <input id="timer-input-sec" type="number" min="0" max="59" value="0" onkeydown="if(event.key==='Enter') applyCustomTimer(true)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-lg font-extrabold font-mono text-center mt-1 focus:outline-none focus:border-blue-500">
+        </div>
+      </div>
+
+      <div>
+        <div class="text-[11px] font-bold text-slate-400 uppercase mb-2">Chọn nhanh</div>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" onclick="quickSetTimerInputs(1, 0)" class="bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-bold py-1.5 rounded-xl text-xs cursor-pointer">1 phút</button>
+          <button type="button" onclick="quickSetTimerInputs(3, 0)" class="bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-bold py-1.5 rounded-xl text-xs cursor-pointer">3 phút</button>
+          <button type="button" onclick="quickSetTimerInputs(5, 0)" class="bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-bold py-1.5 rounded-xl text-xs cursor-pointer">5 phút</button>
+          <button type="button" onclick="quickSetTimerInputs(10, 0)" class="bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-bold py-1.5 rounded-xl text-xs cursor-pointer">10 phút</button>
+          <button type="button" onclick="quickSetTimerInputs(12, 0)" class="bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-bold py-1.5 rounded-xl text-xs cursor-pointer">12 phút</button>
+          <button type="button" onclick="quickSetTimerInputs(15, 0)" class="bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-bold py-1.5 rounded-xl text-xs cursor-pointer">15 phút</button>
+          <button type="button" onclick="quickSetTimerInputs(30, 0)" class="bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-bold py-1.5 rounded-xl text-xs cursor-pointer">30 phút</button>
+          <button type="button" onclick="quickSetTimerInputs(45, 0)" class="bg-slate-100 hover:bg-blue-50 hover:text-blue-700 font-bold py-1.5 rounded-xl text-xs cursor-pointer">45 phút</button>
+        </div>
+      </div>
+
+      <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+        <input id="timer-alarm-sound" type="checkbox" checked class="accent-blue-600 w-4 h-4">
+        <span>🔔 Đổ chuông & hiện thông báo khi hết giờ</span>
+      </label>
+
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+        <button onclick="applyCustomTimer(false)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs cursor-pointer">💾 Lưu mốc giờ</button>
+        <button onclick="applyCustomTimer(true)" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-2.5 rounded-xl text-xs shadow-sm cursor-pointer">▶ Lưu & Chạy ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TIMER FINISHED ALARM MODAL ================= -->
+  <div id="timer-alarm-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-rose-400 text-center space-y-4">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-rose-100 text-4xl animate-bounce">⏰</div>
+      <div>
+        <h3 class="text-2xl font-extrabold text-rose-600">HẾT GIỜ RỒI!</h3>
+        <p id="timer-alarm-sub" class="text-sm text-slate-600 mt-1">Thời gian đếm ngược đã kết thúc.</p>
+      </div>
+      <div class="flex flex-col gap-2 pt-2">
+        <button onclick="dismissTimerAlarm()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow cursor-pointer">✅ Tắt chuông & Đóng</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="addExtraMinuteAndRun()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold py-2.5 rounded-xl text-xs cursor-pointer">➕ Thêm 1 phút</button>
+          <button onclick="restartTimerFromAlarm()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs cursor-pointer">↺ Chạy lại từ đầu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= LOGIN MODAL ================= -->
   <div id="login-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5">
@@ -366,14 +494,14 @@
 
       <div class="space-y-3">
         <div>
-          <label class="text-xs font-bold text-slate-600">Họ và tên</label>
-          <input id="login-name" type="text" value="Học sinh Lớp 8" onkeydown="if(event.key==='Enter') confirmLogin()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold mt-1 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+          <label id="login-name-label" class="text-xs font-bold text-slate-600">Tên đăng nhập (Học sinh)</label>
+          <input id="login-name" type="text" placeholder="Nhập tên đăng nhập do Gia sư cấp..." onkeydown="if(event.key==='Enter') confirmLogin()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold mt-1 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
         </div>
         <div id="login-pass-box">
-          <label id="login-pass-label" class="text-xs font-bold text-slate-600">Mật khẩu lớp học (Học sinh)</label>
+          <label id="login-pass-label" class="text-xs font-bold text-slate-600">Mật khẩu (Học sinh)</label>
           <input id="login-pass" type="password" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter') confirmLogin()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold mt-1 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
         </div>
-        <p id="login-err" class="hidden text-xs font-bold text-rose-600">❌ Sai mật khẩu!</p>
+        <p id="login-err" class="hidden text-xs font-bold text-rose-600">❌ Sai tên đăng nhập hoặc mật khẩu!</p>
       </div>
 
       <button onclick="confirmLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-2xl shadow-md transition cursor-pointer">
@@ -437,7 +565,7 @@
             </button>
             <button onclick="openUpdateModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
               <span class="flex items-center gap-3"><span>🔄</span> <span>Cập nhật & Sao lưu</span></span>
-              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v2.7</span>
+              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v2.8</span>
             </button>
           </div>
         </div>
@@ -446,6 +574,10 @@
         <div class="tutor-only hidden px-3 py-2">
           <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-amber-500/80 mb-2">Quản lý Gia sư</div>
           <div class="space-y-1">
+            <button onclick="openView('students')" id="nav-students" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-sky-300 hover:bg-slate-800 transition cursor-pointer">
+              <span class="flex items-center gap-3"><span>👥</span> <span>Tài khoản Học sinh</span></span>
+              <span id="sidebar-stu-count" class="text-[10px] bg-sky-500/20 text-sky-300 px-1.5 py-0.5 rounded-md font-bold">1</span>
+            </button>
             <button onclick="openView('gradebook')" id="nav-gradebook" class="side-nav w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-amber-300 hover:bg-slate-800 transition cursor-pointer">
               <span>📊</span> <span>Bảng điểm & Bài nộp</span>
             </button>
@@ -489,12 +621,15 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Classroom Countdown Timer -->
-          <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full">
-            <span class="text-xs">⏱️</span>
-            <span id="timer-display" class="text-xs font-extrabold font-mono text-slate-800 w-11 text-center">10:00</span>
+          <!-- Classroom Countdown Timer (Click time to edit!) -->
+          <div id="timer-pill" class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full transition">
+            <button onclick="openTimerModal()" class="flex items-center gap-1 hover:bg-white px-1.5 py-0.5 rounded-full transition cursor-pointer" title="Bấm để sửa thời gian đếm ngược">
+              <span class="text-xs">⏱️</span>
+              <span id="timer-display" class="text-xs font-extrabold font-mono text-slate-800 min-w-[44px] text-center">10:00</span>
+              <span class="text-[10px] text-slate-400">✏️</span>
+            </button>
             <button onclick="toggleTimer()" id="timer-toggle-btn" class="text-[11px] font-extrabold bg-blue-600 hover:bg-blue-700 text-white px-2 py-0.5 rounded-full transition cursor-pointer" title="Bắt đầu / Tạm dừng">▶</button>
-            <button onclick="cycleTimerPreset()" class="text-[11px] font-bold bg-white hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full border border-slate-200 transition cursor-pointer" title="Đổi mốc (10p / 5p / 3p)">↺</button>
+            <button onclick="resetTimerToConfigured()" class="text-[11px] font-bold bg-white hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full border border-slate-200 transition cursor-pointer" title="Đặt lại về mốc đã chọn">↺</button>
           </div>
 
           <span id="cheat-badge" class="hidden bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-1 rounded-full" title="Chỉ đếm khi đang làm bài kiểm tra Quiz">⚠️ Rời tab Quiz: 0</span>
@@ -1180,6 +1315,25 @@
           </div>
         </section>
 
+        <!-- ================= STUDENT ACCOUNTS & PERMISSIONS (TUTOR ONLY) ================= -->
+        <section id="sec-students" class="tab-sec hidden space-y-5">
+          <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-5">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900">👥 Quản Lý Tài Khoản Học Sinh & Phân Quyền</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Tạo tài khoản riêng cho từng học sinh và chọn chính xác khóa học học sinh được phép vào học.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="stu-search-input" type="text" oninput="renderStudentsView()" placeholder="🔍 Tìm tên, username..." class="border border-slate-300 rounded-xl px-3 py-2 text-xs w-48 focus:outline-none focus:border-blue-500">
+                <button onclick="openStudentModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow-sm transition cursor-pointer">➕ Tạo Tài Khoản Học Sinh</button>
+              </div>
+            </div>
+
+            <div id="stu-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            <div id="stu-list-container" class="space-y-3"></div>
+          </div>
+        </section>
+
         <!-- ================= GRADEBOOK (TUTOR ONLY) ================= -->
         <section id="sec-gradebook" class="tab-sec hidden space-y-5">
           <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-slate-200/80">
@@ -1214,10 +1368,13 @@
 
   <script>
     // ================= 1. STATE, CONSTANTS & HELPERS =================
-    const APP_VERSION = 'v2.7';
+    const APP_VERSION = 'v2.8';
     const APP_UPDATED_AT = '20/12/2026';
     const LIBRARY_STORAGE_KEY = 'eduhub_library';
+    const STUDENTS_STORAGE_KEY = 'eduhub_students';
     let currentRole = 'student';
+    let currentUserName = 'Học sinh Lớp 8';
+    let currentStudentId = null;
     let currentView = 'dashboard';
     let tabSwitchCount = 0;
     let currentSpeechRate = 0.92;
@@ -1480,6 +1637,7 @@
         exportedAt: new Date().toISOString(),
         data: {
           eduhub_library: loadLibrary(),
+          eduhub_students: loadStudents(),
           eduhub_submissions: JSON.parse(localStorage.getItem('eduhub_submissions') || '[]'),
           eduhub_auth: JSON.parse(localStorage.getItem('eduhub_auth') || 'null'),
           eduhub_student_pin: localStorage.getItem('eduhub_student_pin') || null,
@@ -1510,6 +1668,9 @@
           if (!d || typeof d !== 'object') throw new Error('Invalid format');
           if (d.eduhub_library && Array.isArray(d.eduhub_library.courses) && Array.isArray(d.eduhub_library.lessons)) {
             saveLibrary(d.eduhub_library);
+          }
+          if (Array.isArray(d.eduhub_students)) {
+            saveStudents(d.eduhub_students);
           }
           if (Array.isArray(d.eduhub_submissions)) {
             localStorage.setItem('eduhub_submissions', JSON.stringify(d.eduhub_submissions));
@@ -1576,19 +1737,137 @@
       bd.classList.toggle('hidden', !open);
     }
 
-    const timerPresets = [600, 300, 180];
-    let timerPresetIdx = 0;
-    let timerSeconds = 600;
+    let timerConfiguredSeconds = Number(localStorage.getItem('eduhub_timer_sec')) || 600;
+    let timerSeconds = timerConfiguredSeconds;
     let timerInterval = null;
+    let timerAlarmRepeat = null;
+
+    function formatTimerMMSS(totalSec) {
+      const safe = Math.max(0, Math.floor(totalSec));
+      const m = String(Math.floor(safe / 60)).padStart(2, '0');
+      const s = String(safe % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
 
     function updateTimerUI() {
-      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
-      const s = String(timerSeconds % 60).padStart(2, '0');
       const disp = document.getElementById('timer-display');
+      const pill = document.getElementById('timer-pill');
       if (disp) {
-        disp.innerText = `${m}:${s}`;
-        disp.classList.toggle('text-rose-600', timerSeconds <= 30 && timerSeconds > 0);
+        disp.innerText = formatTimerMMSS(timerSeconds);
+        disp.classList.toggle('text-rose-600', timerSeconds <= 30);
+        disp.classList.toggle('animate-pulse', timerSeconds <= 30 && timerSeconds > 0 && !!timerInterval);
       }
+      if (pill) {
+        pill.classList.toggle('bg-rose-50', timerSeconds <= 30 && !!timerInterval);
+        pill.classList.toggle('border-rose-300', timerSeconds <= 30 && !!timerInterval);
+      }
+    }
+
+    function playTimerBellOnce() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [0, 0.28, 0.56].forEach((offset, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(i === 2 ? 1046.5 : 880, now + offset);
+          gain.gain.setValueAtTime(0.18, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.24);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.25);
+        });
+      } catch (e) {}
+    }
+
+    function stopTimerAlarmSound() {
+      if (timerAlarmRepeat) {
+        clearInterval(timerAlarmRepeat);
+        timerAlarmRepeat = null;
+      }
+    }
+
+    function triggerTimerFinishedAlarm() {
+      const soundEnabled = document.getElementById('timer-alarm-sound')?.checked !== false;
+      if (soundEnabled) {
+        playTimerBellOnce();
+        stopTimerAlarmSound();
+        let pulses = 1;
+        timerAlarmRepeat = setInterval(() => {
+          pulses++;
+          playTimerBellOnce();
+          if (pulses >= 4) stopTimerAlarmSound();
+        }, 1600);
+      }
+      const sub = document.getElementById('timer-alarm-sub');
+      if (sub) sub.innerText = `Mốc ${formatTimerMMSS(timerConfiguredSeconds)} đã kết thúc!`;
+      document.getElementById('timer-alarm-modal')?.classList.remove('hidden');
+      showToast('⏰ Hết giờ rồi!');
+    }
+
+    function dismissTimerAlarm() {
+      stopTimerAlarmSound();
+      document.getElementById('timer-alarm-modal')?.classList.add('hidden');
+    }
+
+    function addExtraMinuteAndRun() {
+      dismissTimerAlarm();
+      timerSeconds = 60;
+      updateTimerUI();
+      toggleTimer();
+    }
+
+    function restartTimerFromAlarm() {
+      dismissTimerAlarm();
+      timerSeconds = timerConfiguredSeconds;
+      updateTimerUI();
+      toggleTimer();
+    }
+
+    function openTimerModal() {
+      const m = Math.floor(timerConfiguredSeconds / 60);
+      const s = timerConfiguredSeconds % 60;
+      document.getElementById('timer-input-min').value = m;
+      document.getElementById('timer-input-sec').value = s;
+      document.getElementById('timer-modal').classList.remove('hidden');
+      document.getElementById('timer-input-min').select();
+    }
+
+    function closeTimerModal() {
+      document.getElementById('timer-modal').classList.add('hidden');
+    }
+
+    function quickSetTimerInputs(min, sec) {
+      document.getElementById('timer-input-min').value = min;
+      document.getElementById('timer-input-sec').value = sec;
+    }
+
+    function applyCustomTimer(autoStart = false) {
+      const min = Math.max(0, Math.min(180, parseInt(document.getElementById('timer-input-min').value, 10) || 0));
+      const sec = Math.max(0, Math.min(59, parseInt(document.getElementById('timer-input-sec').value, 10) || 0));
+      const total = min * 60 + sec;
+      if (total <= 0) {
+        showToast('Vui lòng đặt thời gian lớn hơn 0 giây!', true);
+        return;
+      }
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById('timer-toggle-btn').innerText = '▶';
+      }
+      stopTimerAlarmSound();
+      timerConfiguredSeconds = total;
+      timerSeconds = total;
+      localStorage.setItem('eduhub_timer_sec', String(total));
+      updateTimerUI();
+      closeTimerModal();
+      showToast(`⏱️ Đã đặt đồng hồ: ${formatTimerMMSS(total)}`);
+      if (autoStart) toggleTimer();
     }
 
     function toggleTimer() {
@@ -1597,9 +1876,12 @@
         clearInterval(timerInterval);
         timerInterval = null;
         btn.innerText = '▶';
+        updateTimerUI();
       } else {
-        if (timerSeconds <= 0) timerSeconds = timerPresets[timerPresetIdx];
+        stopTimerAlarmSound();
+        if (timerSeconds <= 0) timerSeconds = timerConfiguredSeconds;
         btn.innerText = '⏸';
+        updateTimerUI();
         timerInterval = setInterval(() => {
           timerSeconds--;
           updateTimerUI();
@@ -1607,23 +1889,23 @@
             clearInterval(timerInterval);
             timerInterval = null;
             btn.innerText = '▶';
-            playSfx(true);
-            showToast('⏰ Hết giờ rồi! Giáo viên có thể chuyển sang bước tiếp theo.');
+            updateTimerUI();
+            triggerTimerFinishedAlarm();
           }
         }, 1000);
       }
     }
 
-    function cycleTimerPreset() {
+    function resetTimerToConfigured() {
       if (timerInterval) {
         clearInterval(timerInterval);
         timerInterval = null;
         document.getElementById('timer-toggle-btn').innerText = '▶';
       }
-      timerPresetIdx = (timerPresetIdx + 1) % timerPresets.length;
-      timerSeconds = timerPresets[timerPresetIdx];
+      stopTimerAlarmSound();
+      timerSeconds = timerConfiguredSeconds;
       updateTimerUI();
-      showToast(`⏱️ Đã đặt đồng hồ: ${timerSeconds / 60} phút`);
+      showToast(`↺ Đã đặt lại đồng hồ: ${formatTimerMMSS(timerConfiguredSeconds)}`);
     }
 
     function toggleListeningMode(textElId, btn) {
@@ -1702,18 +1984,82 @@
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     }
 
-    // ================= 4. AUTH & QUIZ-ONLY ANTI-CHEAT =================
+    // ================= 4. AUTH, STUDENT ACCOUNTS & QUIZ-ONLY ANTI-CHEAT =================
+    function getDefaultStudents() {
+      return [
+        {
+          id: 'stu-demo-1',
+          username: 'hocsinh1',
+          password: localStorage.getItem('eduhub_student_pin') || '8888',
+          fullName: 'Học sinh Lớp 8',
+          note: 'Tài khoản học sinh mặc định (có thể sửa hoặc xóa)',
+          courseIds: ['course-tprs-g8'],
+          active: true,
+          createdAt: '2026-12-20'
+        }
+      ];
+    }
+
+    function loadStudents() {
+      try {
+        const raw = localStorage.getItem(STUDENTS_STORAGE_KEY);
+        if (!raw) {
+          const def = getDefaultStudents();
+          localStorage.setItem(STUDENTS_STORAGE_KEY, JSON.stringify(def));
+          return def;
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : getDefaultStudents();
+      } catch (e) {
+        return getDefaultStudents();
+      }
+    }
+
+    function saveStudents(list) {
+      localStorage.setItem(STUDENTS_STORAGE_KEY, JSON.stringify(list));
+      const badge = document.getElementById('sidebar-stu-count');
+      if (badge) badge.innerText = String(list.length);
+    }
+
+    function getCurrentStudentRecord() {
+      if (currentRole !== 'student' || !currentStudentId) return null;
+      return loadStudents().find(s => s.id === currentStudentId) || null;
+    }
+
+    function getAccessibleCourses(lib = loadLibrary()) {
+      if (currentRole === 'tutor') return lib.courses;
+      const stu = getCurrentStudentRecord();
+      if (!stu) return [];
+      const allowed = new Set(stu.courseIds || []);
+      return lib.courses.filter(c => allowed.has(c.id));
+    }
+
+    function canAccessCourse(courseId) {
+      if (currentRole === 'tutor') return true;
+      const stu = getCurrentStudentRecord();
+      if (!stu || !stu.active) return false;
+      return Array.isArray(stu.courseIds) && stu.courseIds.includes(courseId);
+    }
+
     function selectRole(role) {
       currentRole = role;
+      const nameLabel = document.getElementById('login-name-label');
       const nameInput = document.getElementById('login-name');
-      if (role === 'tutor' && (!nameInput.value.trim() || nameInput.value.trim() === 'Học sinh Lớp 8')) {
-        nameInput.value = 'Gia sư EduHub';
-      } else if (role === 'student' && (!nameInput.value.trim() || nameInput.value.trim() === 'Gia sư EduHub')) {
-        nameInput.value = 'Học sinh Lớp 8';
-      }
       const passLabel = document.getElementById('login-pass-label');
-      if (passLabel) {
-        passLabel.innerText = role === 'tutor' ? 'Mật khẩu Gia sư' : 'Mật khẩu lớp học (Học sinh)';
+      if (role === 'tutor') {
+        if (nameLabel) nameLabel.innerText = 'Tên hiển thị Gia sư';
+        nameInput.placeholder = 'VD: Gia sư EduHub';
+        if (!nameInput.value.trim() || nameInput.value.trim() === 'hocsinh1' || nameInput.value.trim() === 'Học sinh Lớp 8') {
+          nameInput.value = 'Gia sư EduHub';
+        }
+        if (passLabel) passLabel.innerText = 'Mật khẩu Gia sư';
+      } else {
+        if (nameLabel) nameLabel.innerText = 'Tên đăng nhập (Học sinh)';
+        nameInput.placeholder = 'Nhập tên đăng nhập do Gia sư cấp...';
+        if (nameInput.value.trim() === 'Gia sư EduHub' || nameInput.value.trim() === 'Học sinh Lớp 8') {
+          nameInput.value = '';
+        }
+        if (passLabel) passLabel.innerText = 'Mật khẩu (Học sinh)';
       }
       document.getElementById('login-pass').value = '';
       document.getElementById('login-err').classList.add('hidden');
@@ -1726,7 +2072,7 @@
     }
 
     function confirmLogin() {
-      const name = document.getElementById('login-name').value.trim() || (currentRole === 'tutor' ? 'Gia sư EduHub' : 'Học sinh Lớp 8');
+      const rawName = document.getElementById('login-name').value.trim();
       const pass = document.getElementById('login-pass').value.trim();
       const errEl = document.getElementById('login-err');
 
@@ -1737,43 +2083,69 @@
           errEl.classList.remove('hidden');
           return;
         }
-      } else {
-        const expectedStudentPin = localStorage.getItem('eduhub_student_pin') || '8888';
-        if (pass !== expectedStudentPin) {
-          errEl.innerText = '❌ Sai mật khẩu lớp học (Học sinh)! Vui lòng hỏi Gia sư.';
-          errEl.classList.remove('hidden');
-          return;
-        }
+        const displayName = rawName || 'Gia sư EduHub';
+        currentStudentId = null;
+        errEl.classList.add('hidden');
+        document.getElementById('login-pass').value = '';
+        localStorage.setItem('eduhub_auth', JSON.stringify({ role: 'tutor', name: displayName, studentId: null }));
+        applyAuth('tutor', displayName, null);
+        showToast(`Chào mừng ${displayName} quay lại!`);
+        return;
       }
 
+      // Student login: match individual account created by Tutor
+      const students = loadStudents();
+      const matched = students.find(s =>
+        s.username.toLowerCase() === rawName.toLowerCase() && s.password === pass
+      );
+
+      if (!matched) {
+        errEl.innerText = '❌ Sai tên đăng nhập hoặc mật khẩu học sinh!';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (matched.active === false) {
+        errEl.innerText = '🔒 Tài khoản này đang tạm khóa. Vui lòng liên hệ Gia sư!';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      currentStudentId = matched.id;
       errEl.classList.add('hidden');
       document.getElementById('login-pass').value = '';
-      localStorage.setItem('eduhub_auth', JSON.stringify({ role: currentRole, name }));
-      applyAuth(currentRole, name);
-      showToast(`Chào mừng ${name} vào lớp học!`);
+      localStorage.setItem('eduhub_auth', JSON.stringify({ role: 'student', name: matched.fullName, studentId: matched.id, username: matched.username }));
+      applyAuth('student', matched.fullName, matched.id);
+      showToast(`Chào mừng ${matched.fullName} vào lớp học!`);
     }
 
-    function applyAuth(role, name) {
+    function applyAuth(role, name, studentId = null) {
+      currentRole = role;
+      currentUserName = name;
+      currentStudentId = role === 'student' ? studentId : null;
       document.getElementById('login-modal').classList.add('hidden');
       document.getElementById('side-name').innerText = name;
       document.getElementById('side-role').innerText = role === 'tutor' ? 'Gia sư quản trị' : 'Học sinh';
-      document.getElementById('side-avatar').innerText = role === 'tutor' ? 'GS' : 'HS';
+      document.getElementById('side-avatar').innerText = role === 'tutor' ? 'GS' : (name.trim().slice(0, 2).toUpperCase() || 'HS');
       document.getElementById('top-role-pill').innerText = role === 'tutor' ? '👨‍🏫 Gia sư' : '🎒 Học sinh';
       document.querySelectorAll('.tutor-only').forEach(el => el.classList.toggle('hidden', role !== 'tutor'));
       updateCheatBadgeVisibility();
       refreshAllLibraryUI();
-      if (role !== 'tutor' && (currentView === 'ai-chat' || currentView === 'gradebook')) {
+      if (role === 'tutor') {
+        const stuBadge = document.getElementById('sidebar-stu-count');
+        if (stuBadge) stuBadge.innerText = String(loadStudents().length);
+      } else if (['ai-chat', 'gradebook', 'students'].includes(currentView)) {
         openView('dashboard');
       }
     }
 
     function logout() {
       localStorage.removeItem('eduhub_auth');
+      currentStudentId = null;
       tabSwitchCount = 0;
       document.getElementById('cheat-badge').innerText = '⚠️ Rời tab Quiz: 0';
       selectRole('student');
       document.getElementById('login-modal').classList.remove('hidden');
-      document.getElementById('login-pass').focus();
+      document.getElementById('login-name').focus();
     }
 
     function updateCheatBadgeVisibility() {
@@ -1803,6 +2175,7 @@
       'retell': 'Buổi 2 · Sân khấu kể chuyện',
       'quiz2': 'Buổi 2 · Quiz Test (20 câu)',
       'ai-chat': 'Trợ lý AI Gemini',
+      'students': 'Tài khoản Học sinh & Phân quyền',
       'gradebook': 'Bảng điểm & Bài nộp'
     };
 
@@ -1841,7 +2214,7 @@
         'stage1': 'nav-dashboard', 'stage2': 'nav-dashboard', 'pronounce': 'nav-dashboard', 'retell': 'nav-dashboard', 'quiz2': 'nav-dashboard',
         'quiz1': 'nav-dashboard',
         'custom-lesson': 'nav-dashboard',
-        'ai-chat': 'nav-ai-chat', 'gradebook': 'nav-gradebook'
+        'ai-chat': 'nav-ai-chat', 'students': 'nav-students', 'gradebook': 'nav-gradebook'
       };
       const activeNav = document.getElementById(mapNav[viewId]);
       if (activeNav) {
@@ -1855,6 +2228,10 @@
       updateCheatBadgeVisibility();
 
       if (isLessonStep) renderBannerAndStepper();
+      if (viewId === 'students') {
+        if (!requireTutor()) { openView('dashboard'); return; }
+        renderStudentsView();
+      }
       if (viewId === 'gradebook') renderGradebook();
       if (viewId === 'library') renderLibraryView();
       if (viewId === 'dashboard') {
@@ -2432,7 +2809,7 @@
       const list = JSON.parse(localStorage.getItem('eduhub_submissions') || '[]');
       list.unshift({
         time: new Date().toLocaleString('vi-VN'),
-        student: document.getElementById('login-name').value.trim() || 'Học sinh Lớp 8',
+        student: currentUserName || 'Học sinh Lớp 8',
         tabSwitches: tabSwitchCount,
         ...entry
       });
@@ -2772,7 +3149,9 @@
     }
 
     function getActiveCourse(lib = loadLibrary()) {
-      return lib.courses.find(c => c.id === lib.activeCourseId) || lib.courses[0];
+      const visible = getAccessibleCourses(lib);
+      if (!visible.length) return null;
+      return visible.find(c => c.id === lib.activeCourseId) || visible[0];
     }
 
     function getCourseLessons(courseId, lib = loadLibrary()) {
@@ -2786,6 +3165,10 @@
     }
 
     function selectCourse(courseId) {
+      if (!canAccessCourse(courseId)) {
+        showToast('🔒 Tài khoản của bạn chưa được cấp quyền vào khóa học này!', true);
+        return;
+      }
       const lib = loadLibrary();
       if (!lib.courses.some(c => c.id === courseId)) return;
       lib.activeCourseId = courseId;
@@ -2793,12 +3176,16 @@
       refreshAllLibraryUI();
       if (currentView !== 'library') openView('dashboard');
       const course = getActiveCourse(lib);
-      showToast(`📚 Đã chuyển sang khóa: ${course.title}`);
+      if (course) showToast(`📚 Đã chuyển sang khóa: ${course.title}`);
     }
 
     function openLessonById(lessonId) {
       const lesson = getLessonById(lessonId);
       if (!lesson) return;
+      if (!canAccessCourse(lesson.courseId)) {
+        showToast('🔒 Bạn chưa được cấp quyền truy cập khóa học chứa buổi này!', true);
+        return;
+      }
       if (lesson.builtinType === 'l1') {
         openLessonFlow(1);
         return;
@@ -2815,26 +3202,52 @@
       renderDashboardLibrary();
       updateDashboardStats();
       if (currentView === 'library') renderLibraryView();
+      if (currentView === 'students') renderStudentsView();
     }
 
     function renderSidebarLibrary() {
       const lib = loadLibrary();
+      const visibleCourses = getAccessibleCourses(lib);
       const activeCourse = getActiveCourse(lib);
 
       const sel = document.getElementById('sidebar-course-select');
       if (sel) {
-        sel.innerHTML = lib.courses.map(c =>
-          `<option value="${escapeHtml(c.id)}" ${c.id === activeCourse.id ? 'selected' : ''}>${escapeHtml(c.icon || '🎓')} ${escapeHtml(c.title)}</option>`
-        ).join('');
+        if (!visibleCourses.length) {
+          sel.innerHTML = `<option value="">🔒 Chưa được cấp khóa học</option>`;
+        } else {
+          sel.innerHTML = visibleCourses.map(c =>
+            `<option value="${escapeHtml(c.id)}" ${activeCourse && c.id === activeCourse.id ? 'selected' : ''}>${escapeHtml(c.icon || '🎓')} ${escapeHtml(c.title)}</option>`
+          ).join('');
+        }
       }
 
+      const visibleLessonsCount = visibleCourses.reduce((sum, c) => sum + getCourseLessons(c.id, lib).length, 0);
       const countEl = document.getElementById('sidebar-lib-count');
-      if (countEl) countEl.innerText = `${lib.courses.length}·${lib.lessons.length}`;
+      if (countEl) countEl.innerText = `${visibleCourses.length}·${visibleLessonsCount}`;
     }
 
     function renderDashboardLibrary() {
       const lib = loadLibrary();
+      const visibleCourses = getAccessibleCourses(lib);
       const course = getActiveCourse(lib);
+      const tabsEl = document.getElementById('dash-course-tabs');
+      const grid = document.getElementById('dash-lesson-grid');
+
+      if (!course) {
+        if (tabsEl) tabsEl.innerHTML = `<span class="text-xs font-bold text-rose-600">🔒 Chưa có khóa học được cấp quyền</span>`;
+        document.getElementById('dash-course-badge').innerText = '🔒 Chưa cấp quyền khóa học';
+        document.getElementById('dash-course-title').innerText = 'Tài khoản chưa được mở khóa học nào';
+        document.getElementById('dash-course-desc').innerText = 'Vui lòng liên hệ Gia sư để được cấp quyền truy cập vào các khóa học của bạn.';
+        if (grid) {
+          grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 border border-slate-200 text-center space-y-2">
+            <div class="text-4xl">🔒</div>
+            <div class="font-extrabold text-slate-800">Chưa có khóa học khả dụng</div>
+            <p class="text-xs text-slate-500">Gia sư cần tích chọn khóa học cho tài khoản của bạn trong mục Quản lý Học sinh.</p>
+          </div>`;
+        }
+        return;
+      }
+
       const theme = courseColorThemes[course.color] || courseColorThemes.blue;
       const lessons = getCourseLessons(course.id, lib);
 
@@ -2848,9 +3261,8 @@
       const desc = document.getElementById('dash-course-desc');
       if (desc) desc.innerText = course.description || 'Khóa học tương tác lưu trữ trên EduHub LMS.';
 
-      const tabsEl = document.getElementById('dash-course-tabs');
       if (tabsEl) {
-        tabsEl.innerHTML = lib.courses.map(c => {
+        tabsEl.innerHTML = visibleCourses.map(c => {
           const active = c.id === course.id;
           const cnt = getCourseLessons(c.id, lib).length;
           return `<button onclick="selectCourse('${escapeHtml(c.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
@@ -2859,7 +3271,6 @@
         }).join('');
       }
 
-      const grid = document.getElementById('dash-lesson-grid');
       if (!grid) return;
 
       const cardsHtml = lessons.map((l, idx) => {
@@ -2904,18 +3315,21 @@
 
     function renderLibraryView() {
       const lib = loadLibrary();
-      const totalChunks = lib.lessons.reduce((sum, l) => sum + (l.builtinType ? (l.chunkCount || 0) : (l.chunks?.length || 0)), 0);
-      const customCount = lib.lessons.filter(l => !l.builtinType).length;
+      const visibleCourses = getAccessibleCourses(lib);
+      const visibleCourseIds = new Set(visibleCourses.map(c => c.id));
+      const visibleLessons = lib.lessons.filter(l => visibleCourseIds.has(l.courseId));
+      const totalChunks = visibleLessons.reduce((sum, l) => sum + (l.builtinType ? (l.chunkCount || 0) : (l.chunks?.length || 0)), 0);
+      const customCount = visibleLessons.filter(l => !l.builtinType).length;
       const query = (document.getElementById('lib-search-input')?.value || '').trim().toLowerCase();
 
       document.getElementById('lib-summary-cards').innerHTML = `
-        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-blue-600 uppercase">Tổng Khóa học</div><div class="text-2xl font-extrabold text-blue-900 mt-1">${lib.courses.length}</div></div>
-        <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-emerald-600 uppercase">Tổng Buổi học</div><div class="text-2xl font-extrabold text-emerald-900 mt-1">${lib.lessons.length}</div></div>
-        <div class="bg-violet-50 border border-violet-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-violet-600 uppercase">Buổi học tự tạo</div><div class="text-2xl font-extrabold text-violet-900 mt-1">${customCount}</div></div>
+        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-blue-600 uppercase">Khóa học khả dụng</div><div class="text-2xl font-extrabold text-blue-900 mt-1">${visibleCourses.length}</div></div>
+        <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-emerald-600 uppercase">Tổng Buổi học</div><div class="text-2xl font-extrabold text-emerald-900 mt-1">${visibleLessons.length}</div></div>
+        <div class="bg-violet-50 border border-violet-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-violet-600 uppercase">Buổi học bổ sung</div><div class="text-2xl font-extrabold text-violet-900 mt-1">${customCount}</div></div>
         <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-amber-700 uppercase">Tổng số Chunks</div><div class="text-2xl font-extrabold text-amber-900 mt-1">${totalChunks}</div></div>
       `;
 
-      const coursesHtml = lib.courses.map(c => {
+      const coursesHtml = visibleCourses.map(c => {
         const theme = courseColorThemes[c.color] || courseColorThemes.blue;
         const allCourseLessons = getCourseLessons(c.id, lib);
         const courseMatchesQuery = !query || `${c.title} ${c.level || ''} ${c.description || ''}`.toLowerCase().includes(query);
@@ -3011,11 +3425,244 @@
       </button>` : '';
 
       const container = document.getElementById('lib-courses-grid');
-      if (!coursesHtml && query) {
+      if (!visibleCourses.length) {
+        container.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-sm text-slate-500 font-semibold">🔒 Tài khoản của bạn chưa được Gia sư cấp quyền vào khóa học nào.</div>`;
+      } else if (!coursesHtml && query) {
         container.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-sm text-slate-400 font-semibold">Không tìm thấy khóa học hay buổi học nào khớp với "${escapeHtml(query)}".</div>` + addCourseCard;
       } else {
         container.innerHTML = coursesHtml + addCourseCard;
       }
+    }
+
+    // ================= 13B. STUDENT ACCOUNTS MANAGER (TUTOR ONLY) =================
+    const revealedStudentPasswords = new Set();
+
+    function normalizeUsername(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]+/g, '');
+    }
+
+    function suggestStudentUsername() {
+      const id = document.getElementById('stu-edit-id').value.trim();
+      if (id) return; // Don't overwrite existing username when editing
+      const full = document.getElementById('stu-edit-fullname').value.trim();
+      const userEl = document.getElementById('stu-edit-username');
+      if (!userEl.dataset.manual) {
+        userEl.value = normalizeUsername(full);
+      }
+    }
+
+    function generateRandomStudentPass() {
+      const num = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('stu-edit-password').value = num;
+    }
+
+    function toggleAllStudentCourses(checked) {
+      document.querySelectorAll('.stu-course-cb').forEach(cb => { cb.checked = checked; });
+    }
+
+    function openStudentModal(studentId = null) {
+      if (!requireTutor()) return;
+      const students = loadStudents();
+      const lib = loadLibrary();
+      const existing = studentId ? students.find(s => s.id === studentId) : null;
+
+      document.getElementById('student-modal-title').innerText = existing ? '✏️ Sửa Tài Khoản & Phân Quyền' : '➕ Tạo Tài Khoản Học Sinh';
+      document.getElementById('stu-edit-id').value = existing ? existing.id : '';
+      document.getElementById('stu-edit-fullname').value = existing ? existing.fullName : '';
+      const userEl = document.getElementById('stu-edit-username');
+      userEl.value = existing ? existing.username : '';
+      userEl.dataset.manual = existing ? '1' : '';
+      userEl.oninput = () => { userEl.dataset.manual = '1'; };
+      document.getElementById('stu-edit-password').value = existing ? existing.password : '8888';
+      document.getElementById('stu-edit-note').value = existing ? (existing.note || '') : '';
+      document.getElementById('stu-edit-active').checked = existing ? existing.active !== false : true;
+
+      const selectedIds = new Set(existing ? (existing.courseIds || []) : [lib.activeCourseId]);
+      document.getElementById('stu-course-checklist').innerHTML = lib.courses.map(c => {
+        const cnt = getCourseLessons(c.id, lib).length;
+        return `<label class="flex items-center justify-between gap-2 bg-white border border-blue-100 hover:border-blue-300 rounded-xl px-3 py-2 cursor-pointer transition">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <input type="checkbox" value="${escapeHtml(c.id)}" ${selectedIds.has(c.id) ? 'checked' : ''} class="stu-course-cb accent-blue-600 w-4 h-4 shrink-0">
+            <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(c.icon || '🎓')} ${escapeHtml(c.title)}</span>
+          </span>
+          <span class="text-[11px] font-bold text-slate-400 shrink-0">${cnt} buổi</span>
+        </label>`;
+      }).join('');
+
+      document.getElementById('student-modal').classList.remove('hidden');
+    }
+
+    function closeStudentModal() {
+      document.getElementById('student-modal').classList.add('hidden');
+    }
+
+    function saveStudentFromModal() {
+      if (!requireTutor()) return;
+      const id = document.getElementById('stu-edit-id').value.trim();
+      const fullName = document.getElementById('stu-edit-fullname').value.trim();
+      const username = normalizeUsername(document.getElementById('stu-edit-username').value.trim());
+      const password = document.getElementById('stu-edit-password').value.trim();
+      const note = document.getElementById('stu-edit-note').value.trim();
+      const active = document.getElementById('stu-edit-active').checked;
+      const courseIds = [...document.querySelectorAll('.stu-course-cb:checked')].map(cb => cb.value);
+
+      if (!fullName) { showToast('Vui lòng nhập Họ và tên học sinh!', true); return; }
+      if (!username || username.length < 3) { showToast('Tên đăng nhập cần ít nhất 3 ký tự (chữ không dấu/số)!', true); return; }
+      if (!password || password.length < 4) { showToast('Mật khẩu cần ít nhất 4 ký tự!', true); return; }
+
+      const students = loadStudents();
+      const dup = students.find(s => s.username.toLowerCase() === username.toLowerCase() && s.id !== id);
+      if (dup) { showToast(`Tên đăng nhập "${username}" đã tồn tại! Hãy chọn tên khác.`, true); return; }
+
+      const record = {
+        id: id || ('stu-' + Date.now()),
+        username,
+        password,
+        fullName,
+        note,
+        courseIds,
+        active,
+        createdAt: new Date().toISOString().slice(0, 10)
+      };
+
+      if (id) {
+        const idx = students.findIndex(s => s.id === id);
+        if (idx >= 0) students[idx] = { ...students[idx], ...record };
+      } else {
+        students.unshift(record);
+      }
+
+      saveStudents(students);
+      closeStudentModal();
+      renderStudentsView();
+      showToast(id ? `✅ Đã cập nhật tài khoản "${fullName}"!` : `🎉 Đã tạo tài khoản "${username}" cho ${fullName}!`);
+    }
+
+    function toggleStudentActive(studentId) {
+      if (!requireTutor()) return;
+      const students = loadStudents();
+      const stu = students.find(s => s.id === studentId);
+      if (!stu) return;
+      stu.active = stu.active === false ? true : false;
+      saveStudents(students);
+      renderStudentsView();
+      showToast(stu.active ? `🔓 Đã mở lại tài khoản ${stu.fullName}` : `🔒 Đã tạm khóa tài khoản ${stu.fullName}`);
+    }
+
+    function toggleRevealStudentPass(studentId) {
+      if (revealedStudentPasswords.has(studentId)) revealedStudentPasswords.delete(studentId);
+      else revealedStudentPasswords.add(studentId);
+      renderStudentsView();
+    }
+
+    async function copyStudentInvite(studentId) {
+      const stu = loadStudents().find(s => s.id === studentId);
+      if (!stu) return;
+      const lib = loadLibrary();
+      const courseNames = (stu.courseIds || [])
+        .map(cid => lib.courses.find(c => c.id === cid)?.title)
+        .filter(Boolean);
+      const msg = [
+        '🎓 Thông tin đăng nhập EduHub LMS',
+        `• Học sinh: ${stu.fullName}`,
+        `• Tên đăng nhập: ${stu.username}`,
+        `• Mật khẩu: ${stu.password}`,
+        `• Khóa học được mở: ${courseNames.length ? courseNames.join(', ') : '(Chưa cấp khóa nào)'}`
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(msg);
+        showToast('📋 Đã sao chép thông tin đăng nhập! Dán gửi qua Zalo ngay.');
+      } catch (e) {
+        prompt('Sao chép thông tin gửi cho học sinh:', msg);
+      }
+    }
+
+    function deleteStudent(studentId) {
+      if (!requireTutor()) return;
+      const students = loadStudents();
+      const target = students.find(s => s.id === studentId);
+      if (!target) return;
+      if (!confirm(`Xóa tài khoản học sinh "${target.fullName}" (@${target.username})?`)) return;
+      saveStudents(students.filter(s => s.id !== studentId));
+      renderStudentsView();
+      showToast(`🗑️ Đã xóa tài khoản ${target.fullName}.`);
+    }
+
+    function renderStudentsView() {
+      const students = loadStudents();
+      const lib = loadLibrary();
+      const q = (document.getElementById('stu-search-input')?.value || '').trim().toLowerCase();
+
+      const activeCnt = students.filter(s => s.active !== false).length;
+      const lockedCnt = students.length - activeCnt;
+      const badge = document.getElementById('sidebar-stu-count');
+      if (badge) badge.innerText = String(students.length);
+
+      document.getElementById('stu-summary-cards').innerHTML = `
+        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-blue-600 uppercase">Tổng tài khoản</div><div class="text-2xl font-extrabold text-blue-900 mt-1">${students.length}</div></div>
+        <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-emerald-600 uppercase">Đang hoạt động</div><div class="text-2xl font-extrabold text-emerald-900 mt-1">${activeCnt}</div></div>
+        <div class="bg-rose-50 border border-rose-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-rose-600 uppercase">Đang tạm khóa</div><div class="text-2xl font-extrabold text-rose-900 mt-1">${lockedCnt}</div></div>
+        <div class="bg-violet-50 border border-violet-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-violet-600 uppercase">Khóa học hiện có</div><div class="text-2xl font-extrabold text-violet-900 mt-1">${lib.courses.length}</div></div>
+      `;
+
+      const filtered = students.filter(s => {
+        if (!q) return true;
+        return `${s.fullName} ${s.username} ${s.note || ''}`.toLowerCase().includes(q);
+      });
+
+      const box = document.getElementById('stu-list-container');
+      if (!filtered.length) {
+        box.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-sm text-slate-400 font-semibold">Chưa có tài khoản học sinh nào phù hợp. Bấm "➕ Tạo Tài Khoản Học Sinh" để thêm mới!</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(s => {
+        const isActive = s.active !== false;
+        const showPass = revealedStudentPasswords.has(s.id);
+        const grantedCourses = (s.courseIds || [])
+          .map(cid => lib.courses.find(c => c.id === cid))
+          .filter(Boolean);
+
+        const coursePills = grantedCourses.length
+          ? grantedCourses.map(c => `<span class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(c.icon || '🎓')} ${escapeHtml(c.title)}</span>`).join('')
+          : `<span class="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">⚠️ Chưa cấp khóa nào</span>`;
+
+        return `<div class="p-4 rounded-2xl border ${isActive ? 'border-slate-200 bg-white' : 'border-rose-200 bg-rose-50/30'} shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-2 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="w-9 h-9 rounded-full ${isActive ? 'bg-blue-600' : 'bg-slate-400'} text-white font-extrabold text-xs flex items-center justify-center shrink-0">${escapeHtml(s.fullName.slice(0, 2).toUpperCase())}</div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-extrabold text-slate-900 text-sm sm:text-base">${escapeHtml(s.fullName)}</span>
+                  <span class="text-xs font-mono font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">@${escapeHtml(s.username)}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${isActive ? '🟢 Hoạt động' : '🔴 Đã khóa'}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-0.5">
+                  <span>Mật khẩu: <strong class="font-mono text-slate-800">${showPass ? escapeHtml(s.password) : '••••••'}</strong></span>
+                  <button onclick="toggleRevealStudentPass('${escapeHtml(s.id)}')" class="text-blue-600 hover:underline font-bold cursor-pointer">${showPass ? 'Ẩn' : '👁️ Hiện'}</button>
+                  ${s.note ? `<span>· ${escapeHtml(s.note)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <span class="text-[11px] font-bold text-slate-400 mr-1">Quyền khóa học:</span>
+              ${coursePills}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button onclick="openStudentModal('${escapeHtml(s.id)}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">✏️ Sửa & Cấp quyền</button>
+            <button onclick="copyStudentInvite('${escapeHtml(s.id)}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer" title="Sao chép tài khoản gửi Zalo">📋 Copy Zalo</button>
+            <button onclick="toggleStudentActive('${escapeHtml(s.id)}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-2 rounded-xl cursor-pointer" title="${isActive ? 'Tạm khóa tài khoản' : 'Mở lại tài khoản'}">${isActive ? '🔒' : '🔓'}</button>
+            <button onclick="deleteStudent('${escapeHtml(s.id)}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-2 rounded-xl cursor-pointer" title="Xóa tài khoản">🗑️</button>
+          </div>
+        </div>`;
+      }).join('');
     }
 
     // ---- Course CRUD ----
@@ -3861,9 +4508,21 @@
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          selectRole(parsed.role || 'student');
-          document.getElementById('login-name').value = parsed.name || (currentRole === 'tutor' ? 'Gia sư EduHub' : 'Học sinh Lớp 8');
-          applyAuth(currentRole, document.getElementById('login-name').value);
+          if (parsed.role === 'student') {
+            const stu = loadStudents().find(s => s.id === parsed.studentId && s.active !== false);
+            if (stu) {
+              selectRole('student');
+              document.getElementById('login-name').value = stu.username;
+              applyAuth('student', stu.fullName, stu.id);
+            } else {
+              localStorage.removeItem('eduhub_auth');
+              selectRole('student');
+            }
+          } else {
+            selectRole('tutor');
+            document.getElementById('login-name').value = parsed.name || 'Gia sư EduHub';
+            applyAuth('tutor', document.getElementById('login-name').value, null);
+          }
         } catch (e) {
           selectRole('student');
         }
