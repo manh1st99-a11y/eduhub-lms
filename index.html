@@ -80,9 +80,15 @@
           <p class="text-[11px] text-slate-400 mt-1">Không có Key vẫn dùng được chế độ Offline Demo.</p>
         </div>
 
-        <div class="tutor-only hidden pt-2 border-t border-slate-100">
-          <label class="text-xs font-bold text-slate-700">Đổi mã PIN Gia sư (mặc định: 123456)</label>
-          <input id="settings-tutor-pin" type="password" placeholder="Nhập PIN mới (ít nhất 4 ký tự)..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-1 focus:outline-none focus:border-blue-500">
+        <div class="tutor-only hidden pt-2 border-t border-slate-100 space-y-2.5">
+          <div>
+            <label class="text-xs font-bold text-slate-700">Đổi mật khẩu Học sinh (mặc định: 8888)</label>
+            <input id="settings-student-pin" type="password" placeholder="Nhập mật khẩu lớp mới (ít nhất 4 ký tự)..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-1 focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">Đổi mật khẩu Gia sư (mặc định: 123456)</label>
+            <input id="settings-tutor-pin" type="password" placeholder="Nhập mật khẩu Gia sư mới (ít nhất 4 ký tự)..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-1 focus:outline-none focus:border-blue-500">
+          </div>
         </div>
 
         <div class="flex items-center justify-between pt-2 border-t border-slate-100">
@@ -363,11 +369,11 @@
           <label class="text-xs font-bold text-slate-600">Họ và tên</label>
           <input id="login-name" type="text" value="Học sinh Lớp 8" onkeydown="if(event.key==='Enter') confirmLogin()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold mt-1 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
         </div>
-        <div id="tutor-pass-box" class="hidden">
-          <label class="text-xs font-bold text-slate-600">Mã PIN Gia sư <span class="text-slate-400 font-normal">(PIN demo ban đầu: 123456 — đổi trong Cài đặt)</span></label>
-          <input id="login-pass" type="password" placeholder="Nhập mã PIN..." onkeydown="if(event.key==='Enter') confirmLogin()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold mt-1 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+        <div id="login-pass-box">
+          <label id="login-pass-label" class="text-xs font-bold text-slate-600">Mật khẩu lớp học (Học sinh)</label>
+          <input id="login-pass" type="password" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter') confirmLogin()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold mt-1 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
         </div>
-        <p id="login-err" class="hidden text-xs font-bold text-rose-600">❌ Sai mã PIN Gia sư!</p>
+        <p id="login-err" class="hidden text-xs font-bold text-rose-600">❌ Sai mật khẩu!</p>
       </div>
 
       <button onclick="confirmLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-2xl shadow-md transition cursor-pointer">
@@ -431,7 +437,7 @@
             </button>
             <button onclick="openUpdateModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
               <span class="flex items-center gap-3"><span>🔄</span> <span>Cập nhật & Sao lưu</span></span>
-              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v2.5</span>
+              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v2.6</span>
             </button>
           </div>
         </div>
@@ -1208,7 +1214,7 @@
 
   <script>
     // ================= 1. STATE, CONSTANTS & HELPERS =================
-    const APP_VERSION = 'v2.5';
+    const APP_VERSION = 'v2.6';
     const APP_UPDATED_AT = '20/12/2026';
     const LIBRARY_STORAGE_KEY = 'eduhub_library';
     let currentRole = 'student';
@@ -1362,6 +1368,7 @@
 
     function openSettingsModal() {
       document.getElementById('settings-api-key').value = getSavedApiKey();
+      document.getElementById('settings-student-pin').value = '';
       document.getElementById('settings-tutor-pin').value = '';
       document.getElementById('settings-sfx-toggle').checked = localStorage.getItem('eduhub_sfx') !== '0';
       document.getElementById('settings-modal').classList.remove('hidden');
@@ -1376,13 +1383,23 @@
       if (key) localStorage.setItem('eduhub_gemini_key', key);
       else localStorage.removeItem('eduhub_gemini_key');
 
-      const newPin = document.getElementById('settings-tutor-pin').value.trim();
-      if (newPin && currentRole === 'tutor') {
-        if (newPin.length < 4) {
-          showToast('Mã PIN Gia sư cần ít nhất 4 ký tự!', true);
-          return;
+      if (currentRole === 'tutor') {
+        const newStudentPin = document.getElementById('settings-student-pin').value.trim();
+        if (newStudentPin) {
+          if (newStudentPin.length < 4) {
+            showToast('Mật khẩu Học sinh cần ít nhất 4 ký tự!', true);
+            return;
+          }
+          localStorage.setItem('eduhub_student_pin', newStudentPin);
         }
-        localStorage.setItem('eduhub_tutor_pin', newPin);
+        const newTutorPin = document.getElementById('settings-tutor-pin').value.trim();
+        if (newTutorPin) {
+          if (newTutorPin.length < 4) {
+            showToast('Mật khẩu Gia sư cần ít nhất 4 ký tự!', true);
+            return;
+          }
+          localStorage.setItem('eduhub_tutor_pin', newTutorPin);
+        }
       }
 
       const sfxOn = document.getElementById('settings-sfx-toggle').checked;
@@ -1455,6 +1472,7 @@
           eduhub_library: loadLibrary(),
           eduhub_submissions: JSON.parse(localStorage.getItem('eduhub_submissions') || '[]'),
           eduhub_auth: JSON.parse(localStorage.getItem('eduhub_auth') || 'null'),
+          eduhub_student_pin: localStorage.getItem('eduhub_student_pin') || null,
           eduhub_tutor_pin: localStorage.getItem('eduhub_tutor_pin') || null,
           eduhub_sfx: localStorage.getItem('eduhub_sfx') || '1'
         }
@@ -1488,6 +1506,9 @@
           }
           if (d.eduhub_auth) {
             localStorage.setItem('eduhub_auth', JSON.stringify(d.eduhub_auth));
+          }
+          if (d.eduhub_student_pin) {
+            localStorage.setItem('eduhub_student_pin', String(d.eduhub_student_pin));
           }
           if (d.eduhub_tutor_pin) {
             localStorage.setItem('eduhub_tutor_pin', String(d.eduhub_tutor_pin));
@@ -1680,7 +1701,11 @@
       } else if (role === 'student' && (!nameInput.value.trim() || nameInput.value.trim() === 'Gia sư EduHub')) {
         nameInput.value = 'Học sinh Lớp 8';
       }
-      document.getElementById('tutor-pass-box').classList.toggle('hidden', role !== 'tutor');
+      const passLabel = document.getElementById('login-pass-label');
+      if (passLabel) {
+        passLabel.innerText = role === 'tutor' ? 'Mật khẩu Gia sư' : 'Mật khẩu lớp học (Học sinh)';
+      }
+      document.getElementById('login-pass').value = '';
       document.getElementById('login-err').classList.add('hidden');
       document.getElementById('role-btn-student').className = role === 'student'
         ? 'border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold py-3 rounded-2xl text-sm transition cursor-pointer'
@@ -1692,14 +1717,27 @@
 
     function confirmLogin() {
       const name = document.getElementById('login-name').value.trim() || (currentRole === 'tutor' ? 'Gia sư EduHub' : 'Học sinh Lớp 8');
+      const pass = document.getElementById('login-pass').value.trim();
+      const errEl = document.getElementById('login-err');
+
       if (currentRole === 'tutor') {
-        const expectedPin = localStorage.getItem('eduhub_tutor_pin') || '123456';
-        const pass = document.getElementById('login-pass').value;
-        if (pass !== expectedPin) {
-          document.getElementById('login-err').classList.remove('hidden');
+        const expectedTutorPin = localStorage.getItem('eduhub_tutor_pin') || '123456';
+        if (pass !== expectedTutorPin) {
+          errEl.innerText = '❌ Sai mật khẩu Gia sư!';
+          errEl.classList.remove('hidden');
+          return;
+        }
+      } else {
+        const expectedStudentPin = localStorage.getItem('eduhub_student_pin') || '8888';
+        if (pass !== expectedStudentPin) {
+          errEl.innerText = '❌ Sai mật khẩu lớp học (Học sinh)! Vui lòng hỏi Gia sư.';
+          errEl.classList.remove('hidden');
           return;
         }
       }
+
+      errEl.classList.add('hidden');
+      document.getElementById('login-pass').value = '';
       localStorage.setItem('eduhub_auth', JSON.stringify({ role: currentRole, name }));
       applyAuth(currentRole, name);
       showToast(`Chào mừng ${name} vào lớp học!`);
