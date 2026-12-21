@@ -83,6 +83,42 @@ function doPost(e) {
       return jsonResponse({ ok: true, savedTo: 'BaiTapGiao' });
     }
 
+    if (action === 'save_calendar') {
+      const sheet = getOrCreateSheet('LichDay', [
+        'Ngay day', 'Gio', 'Khoa hoc', 'Buoi / Chu de', 'Hoc sinh', 'Trang thai', 'Ghi chu'
+      ]);
+      sheet.appendRow([
+        data.date || '',
+        data.time || '',
+        data.courseTitle || '',
+        data.title || '',
+        data.studentName || '',
+        data.status || 'Da day',
+        data.note || ''
+      ]);
+      return jsonResponse({ ok: true, savedTo: 'LichDay' });
+    }
+
+    if (action === 'log_mistakes') {
+      const sheet = getOrCreateSheet('TongHopLoiSai', [
+        'Thoi gian', 'Hoc sinh', 'Khoa hoc', 'Buoi hoc', 'Cau hoi / Ngu canh', 'Hoc sinh chon', 'Dap an dung', 'Trang thai'
+      ]);
+      const items = Array.isArray(data.mistakes) ? data.mistakes : [];
+      items.forEach(function (m) {
+        sheet.appendRow([
+          m.createdAt || new Date().toLocaleString('vi-VN'),
+          m.studentName || '',
+          m.courseTitle || '',
+          m.lessonTitle || '',
+          m.question || '',
+          m.userAns || '',
+          m.correctAns || '',
+          m.mastered ? 'Da khac phuc' : 'Can on lai'
+        ]);
+      });
+      return jsonResponse({ ok: true, count: items.length, savedTo: 'TongHopLoiSai' });
+    }
+
     if (action === 'grade_submission') {
       const sheet = getOrCreateSheet('BaiNop', [
         'Thoi gian nop', 'ID Bai nop', 'Hoc sinh', 'Username', 'Khoa hoc',

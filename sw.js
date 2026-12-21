@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eduhub-lms-v2.11';
+const CACHE_NAME = 'eduhub-lms-v3.0';
 const CORE_ASSETS = [
   './',
   './index.html',

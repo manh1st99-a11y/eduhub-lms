@@ -509,7 +509,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-bold text-slate-700">Thuộc Khóa học *</label>
-            <select id="hw-edit-course" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold mt-1 bg-white focus:outline-none focus:border-blue-500"></select>
+            <select id="hw-edit-course" onchange="renderHwReviewPreview()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold mt-1 bg-white focus:outline-none focus:border-blue-500"></select>
           </div>
           <div>
             <label class="text-xs font-bold text-slate-700">Hạn nộp bài</label>
@@ -544,6 +544,18 @@
             </label>
           </div>
           <div id="hw-target-students-box" class="hidden space-y-1.5 max-h-36 overflow-y-auto pt-1"></div>
+        </div>
+
+        <!-- Spaced Repetition: Auto-inject previous mistakes -->
+        <div id="hw-review-inject-box" class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-900 cursor-pointer">
+              <input id="hw-auto-inject-mistakes" type="checkbox" checked class="accent-amber-600 w-4 h-4">
+              <span>🔁 Tự động chèn lỗi sai buổi trước (tránh quên bài)</span>
+            </label>
+            <button type="button" onclick="insertMistakesIntoHwInstructions()" class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">➕ Chèn ngay vào đề</button>
+          </div>
+          <div id="hw-review-preview" class="text-[11px] text-amber-900/90 space-y-1"></div>
         </div>
       </div>
 
@@ -685,6 +697,93 @@
     </div>
   </div>
 
+  <!-- ================= CALENDAR SESSION MODAL (TUTOR) ================= -->
+  <div id="calendar-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="cal-modal-title" class="text-lg font-extrabold text-slate-900">📅 Đánh Dấu Buổi Dạy</h3>
+          <p id="cal-modal-date-label" class="text-xs text-slate-500">Ngày dạy</p>
+        </div>
+        <button onclick="closeCalendarModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <input type="hidden" id="cal-edit-id">
+      <input type="hidden" id="cal-edit-date">
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-700">Giờ dạy</label>
+            <input id="cal-edit-time" type="time" value="19:30" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold mt-1 focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">Trạng thái</label>
+            <select id="cal-edit-status" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold mt-1 bg-white focus:outline-none focus:border-blue-500">
+              <option value="done">✅ Đã dạy xong</option>
+              <option value="planned">📌 Lịch dự kiến</option>
+              <option value="makeup">🔁 Dạy bù</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Khóa học</label>
+          <select id="cal-edit-course" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold mt-1 bg-white focus:outline-none focus:border-blue-500"></select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Buổi số / Nội dung buổi dạy *</label>
+          <input id="cal-edit-title" type="text" placeholder="VD: Buổi 2 - Kevin's Science Project" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold mt-1 focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Học sinh / Lớp</label>
+          <input id="cal-edit-student" type="text" placeholder="VD: Nguyễn Minh Anh (Lớp 8)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm mt-1 focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">Ghi chú sau buổi dạy</label>
+          <textarea id="cal-edit-note" rows="2" placeholder="Nhận xét nhanh mức tiếp thu, bài cần ôn lại..." class="w-full border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm mt-1 focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center gap-2 pt-2 border-t border-slate-100">
+        <button onclick="deleteCalendarSessionFromModal()" id="cal-delete-btn" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer">🗑️ Xóa</button>
+        <div class="flex gap-2 ml-auto">
+          <button onclick="closeCalendarModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">Hủy</button>
+          <button onclick="saveCalendarSession()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2 rounded-xl text-xs shadow-sm cursor-pointer">💾 Lưu Buổi Dạy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= QUICK SKETCHPAD OVERLAY (PRESENTATION DRAWING) ================= -->
+  <div id="sketchpad-overlay" class="fixed inset-0 z-[80] hidden select-none">
+    <canvas id="sketchpad-canvas" class="w-full h-full touch-none cursor-crosshair"></canvas>
+    <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[85] bg-slate-900/95 backdrop-blur-md text-white px-3.5 py-2.5 rounded-2xl shadow-2xl border border-slate-700 flex flex-wrap items-center justify-center gap-2 max-w-[95vw]">
+      <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl">
+        <button onclick="setSketchTool('pen')" id="sk-tool-pen" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white cursor-pointer" title="Bút vẽ">✏️ Bút</button>
+        <button onclick="setSketchTool('highlighter')" id="sk-tool-highlighter" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white cursor-pointer" title="Dạ quang nổi bật">🖍️ Highlight</button>
+        <button onclick="setSketchTool('eraser')" id="sk-tool-eraser" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white cursor-pointer" title="Tẩy nét vẽ">🧹 Tẩy</button>
+      </div>
+      <div class="flex items-center gap-1.5 px-1">
+        <button onclick="setSketchColor('#ef4444')" class="sk-color w-6 h-6 rounded-full bg-rose-500 border-2 border-white cursor-pointer" title="Đỏ"></button>
+        <button onclick="setSketchColor('#2563eb')" class="sk-color w-6 h-6 rounded-full bg-blue-600 border-2 border-transparent cursor-pointer" title="Xanh dương"></button>
+        <button onclick="setSketchColor('#eab308')" class="sk-color w-6 h-6 rounded-full bg-yellow-400 border-2 border-transparent cursor-pointer" title="Vàng"></button>
+        <button onclick="setSketchColor('#10b981')" class="sk-color w-6 h-6 rounded-full bg-emerald-500 border-2 border-transparent cursor-pointer" title="Xanh lá"></button>
+        <button onclick="setSketchColor('#0f172a')" class="sk-color w-6 h-6 rounded-full bg-slate-900 border-2 border-slate-400 cursor-pointer" title="Đen"></button>
+      </div>
+      <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl text-[11px] font-bold">
+        <button onclick="setSketchSize(3)" id="sk-size-3" class="px-2 py-1 rounded-lg bg-slate-700 text-white cursor-pointer">Nhỏ</button>
+        <button onclick="setSketchSize(6)" id="sk-size-6" class="px-2 py-1 rounded-lg text-slate-300 cursor-pointer">Vừa</button>
+        <button onclick="setSketchSize(14)" id="sk-size-14" class="px-2 py-1 rounded-lg text-slate-300 cursor-pointer">To</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleSketchWhiteboard()" id="sk-wb-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer" title="Chuyển nền trong suốt / bảng trắng">⬜ Bảng trắng</button>
+        <button onclick="undoSketch()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer" title="Hoàn tác">↩️</button>
+        <button onclick="clearSketch()" class="bg-slate-800 hover:bg-rose-700 text-slate-200 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer" title="Xóa toàn bộ">🗑️</button>
+        <button onclick="downloadSketchPng()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer" title="Lưu ảnh bảng vẽ (.png)">📸 Lưu</button>
+        <button onclick="toggleSketchpad(false)" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">✕ Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= LOGIN MODAL ================= -->
   <div id="login-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5">
@@ -780,7 +879,7 @@
             </button>
             <button onclick="openUpdateModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
               <span class="flex items-center gap-3"><span>🔄</span> <span>Cập nhật & Sao lưu</span></span>
-              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v2.11</span>
+              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v3.0</span>
             </button>
           </div>
         </div>
@@ -789,6 +888,18 @@
         <div class="tutor-only hidden px-3 py-2">
           <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-amber-500/80 mb-2">Quản lý Gia sư</div>
           <div class="space-y-1">
+            <button onclick="openView('calendar')" id="nav-calendar" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-emerald-300 hover:bg-slate-800 transition cursor-pointer">
+              <span class="flex items-center gap-3"><span>📅</span> <span>Lịch dạy trong tháng</span></span>
+              <span id="sidebar-cal-count" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">0</span>
+            </button>
+            <button onclick="openView('voice-archive')" id="nav-voice-archive" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-violet-300 hover:bg-slate-800 transition cursor-pointer">
+              <span class="flex items-center gap-3"><span>🎧</span> <span>Kho ghi âm A/B</span></span>
+              <span id="sidebar-voice-count" class="text-[10px] bg-violet-500/20 text-violet-300 px-1.5 py-0.5 rounded-md font-bold">0</span>
+            </button>
+            <button onclick="openView('insights')" id="nav-insights" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-rose-300 hover:bg-slate-800 transition cursor-pointer">
+              <span class="flex items-center gap-3"><span>🧠</span> <span>Lỗi sai & Ôn tập</span></span>
+              <span id="sidebar-mistake-count" class="text-[10px] bg-rose-500/20 text-rose-300 px-1.5 py-0.5 rounded-md font-bold">0</span>
+            </button>
             <button onclick="openView('students')" id="nav-students" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-sky-300 hover:bg-slate-800 transition cursor-pointer">
               <span class="flex items-center gap-3"><span>👥</span> <span>Tài khoản Học sinh</span></span>
               <span id="sidebar-stu-count" class="text-[10px] bg-sky-500/20 text-sky-300 px-1.5 py-0.5 rounded-md font-bold">1</span>
@@ -827,6 +938,9 @@
           <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">☰</button>
           <button onclick="toggleFocusMode()" id="focus-mode-btn" class="hidden lg:inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer" title="Ẩn thanh bên & phóng chữ khi chia sẻ màn hình Zoom/Meet">
             🖥️ <span>Trình chiếu</span>
+          </button>
+          <button onclick="toggleSketchpad(true)" id="sketchpad-toggle-btn" class="tutor-only hidden inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer" title="Mở Quick Sketchpad vẽ trực tiếp lên bài giảng / bảng trắng">
+            ✏️ <span>Bảng vẽ</span>
           </button>
           <button onclick="toggleLessonFullscreen()" id="top-fs-btn" class="fs-toggle-btn hidden inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer" title="Mở / Thoát chế độ toàn màn hình (Fullscreen)">
             ⛶ <span>Toàn màn hình</span>
@@ -1609,6 +1723,132 @@
           </div>
         </section>
 
+        <!-- ================= TEACHING CALENDAR (TUTOR ONLY) ================= -->
+        <section id="sec-calendar" class="tab-sec hidden space-y-5">
+          <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-5">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900">📅 Lịch Đánh Dấu Buổi Dạy Trong Tháng</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Bấm vào bất kỳ ngày nào trên lịch để đánh dấu buổi đã dạy, lịch dự kiến hoặc dạy bù.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="changeCalendarMonth(-1)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">⬅️ Tháng trước</button>
+                <span id="cal-month-title" class="font-extrabold text-sm text-blue-700 bg-blue-50 px-4 py-2 rounded-xl min-w-[140px] text-center">Tháng 12 / 2026</span>
+                <button onclick="changeCalendarMonth(1)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">Tháng sau ➡️</button>
+                <button onclick="openCalendarModalForDate()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs shadow-sm cursor-pointer">➕ Đánh dấu hôm nay</button>
+              </div>
+            </div>
+
+            <div id="cal-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+            <!-- Calendar Weekday Headers + Grid -->
+            <div class="space-y-2">
+              <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-extrabold uppercase text-slate-400">
+                <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div class="text-blue-500">T7</div><div class="text-rose-500">CN</div>
+              </div>
+              <div id="cal-days-grid" class="grid grid-cols-7 gap-1.5"></div>
+            </div>
+
+            <!-- Month Session List -->
+            <div class="pt-4 border-t border-slate-100 space-y-2.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Chi tiết các buổi dạy trong tháng này</h3>
+              <div id="cal-month-list" class="space-y-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VOICE ARCHIVE & A/B COMPARISON (TUTOR ONLY) ================= -->
+        <section id="sec-voice-archive" class="tab-sec hidden space-y-5">
+          <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-5">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900">🎧 Kho Lưu Trữ Ghi Âm & So Sánh Tiến Bộ (A vs B)</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Lưu toàn bộ ghi âm từng buổi (từ Kể chuyện, Bài tập hoặc ghi trực tiếp) để đối chiếu tiến bộ giữa Buổi 1 và Buổi 20.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="va-filter-student" onchange="renderVoiceArchiveView()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white focus:outline-none focus:border-blue-500"></select>
+              </div>
+            </div>
+
+            <!-- Side-by-Side A/B Comparison Studio -->
+            <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-3xl p-5 space-y-4 shadow-md">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/30 text-blue-200 px-2.5 py-0.5 rounded-full">So sánh tiến bộ phát âm</span>
+                  <h3 class="text-base font-extrabold mt-1">⚖️ Nghe Đối Chiếu Song Song (VD: Buổi 1 vs Buổi 20)</h3>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2.5">
+                  <label class="text-xs font-extrabold text-sky-300">🅰️ Bản ghi A (Mốc trước)</label>
+                  <select id="va-compare-a" onchange="loadVoiceCompareSlot('a')" class="w-full bg-slate-900 text-white border border-slate-600 rounded-xl px-3 py-2 text-xs font-bold"></select>
+                  <div id="va-player-a" class="text-xs text-slate-300">Chọn 1 bản ghi để nghe.</div>
+                </div>
+                <div class="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2.5">
+                  <label class="text-xs font-extrabold text-emerald-300">🅱️ Bản ghi B (Mốc sau)</label>
+                  <select id="va-compare-b" onchange="loadVoiceCompareSlot('b')" class="w-full bg-slate-900 text-white border border-slate-600 rounded-xl px-3 py-2 text-xs font-bold"></select>
+                  <div id="va-player-b" class="text-xs text-slate-300">Chọn 1 bản ghi để so sánh.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Record Milestone Audio Directly -->
+            <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-4 space-y-3">
+              <div class="text-xs font-extrabold text-blue-900">🎙️ Ghi âm mốc tiến bộ mới trực tiếp vào Kho (VD: Ghi lại giọng đọc đầu buổi hoặc cuối buổi)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                <input id="va-rec-student" type="text" placeholder="Tên học sinh..." class="border border-blue-200 bg-white rounded-xl px-3 py-2 text-xs font-bold">
+                <input id="va-rec-session" type="number" min="1" value="1" placeholder="Buổi số..." class="border border-blue-200 bg-white rounded-xl px-3 py-2 text-xs font-bold">
+                <input id="va-rec-label" type="text" placeholder="Nhãn (VD: Đọc truyện Buổi 1)" class="border border-blue-200 bg-white rounded-xl px-3 py-2 text-xs font-semibold sm:col-span-2">
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="startArchiveVoiceRec()" id="va-btn-start" class="bg-rose-600 hover:bg-rose-500 text-white font-extrabold px-4 py-2 rounded-xl text-xs cursor-pointer">🎙️ Bắt đầu ghi âm mốc</button>
+                <button onclick="stopArchiveVoiceRec()" id="va-btn-stop" class="hidden bg-slate-800 hover:bg-slate-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs animate-pulse cursor-pointer">⏹️ Dừng & Lưu vào Kho</button>
+                <span id="va-rec-timer" class="hidden font-mono text-xs font-extrabold text-rose-600">00:00</span>
+              </div>
+            </div>
+
+            <!-- Full Chronological Voice List -->
+            <div class="space-y-2.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Toàn bộ danh sách file ghi âm đã lưu</h3>
+              <div id="va-list-container" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= POST-SESSION INSIGHTS & ERROR BANK (TUTOR ONLY) ================= -->
+        <section id="sec-insights" class="tab-sec hidden space-y-5">
+          <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-5">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900">🧠 Tổng Hợp Cuối Buổi & Kho Lỗi Sai Tự Động</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Hệ thống tự gom mọi câu làm sai sau Quiz để tạo bài tập rèn luyện và tự chèn nhắc lại vào bài tập buổi sau.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="autoCreateRemedialHomework()" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow-sm transition cursor-pointer">⚡ Tự tạo Bài tập Sửa lỗi & Giao ngay</button>
+                <button onclick="syncMistakesToGSheet()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">☁️ Lưu tổng hợp lên Sheet</button>
+              </div>
+            </div>
+
+            <div id="ins-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+            <!-- Filter Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="ins-filter-student" onchange="renderInsightsView()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold bg-white"></select>
+                <select id="ins-filter-status" onchange="renderInsightsView()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold bg-white">
+                  <option value="active">🔴 Lỗi cần ôn lại</option>
+                  <option value="all">📋 Tất cả lỗi đã ghi nhận</option>
+                  <option value="mastered">✅ Lỗi đã khắc phục</option>
+                </select>
+              </div>
+              <button onclick="addManualMistake()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-3 py-1.5 rounded-xl text-xs cursor-pointer">➕ Ghi nhận thêm lỗi phát âm/nói</button>
+            </div>
+
+            <!-- Mistake List -->
+            <div id="ins-mistakes-list" class="space-y-2.5"></div>
+          </div>
+        </section>
+
       </main>
 
       <!-- STICKY BOTTOM FOOTER BAR -->
@@ -1626,13 +1866,16 @@
 
   <script>
     // ================= 1. STATE, CONSTANTS & HELPERS =================
-    const APP_VERSION = 'v2.11';
+    const APP_VERSION = 'v3.0';
     const APP_UPDATED_AT = '21/12/2026';
     const LIBRARY_STORAGE_KEY = 'eduhub_library';
     const STUDENTS_STORAGE_KEY = 'eduhub_students';
     const ASSIGNMENTS_STORAGE_KEY = 'eduhub_assignments';
     const HW_SUBMISSIONS_STORAGE_KEY = 'eduhub_hw_submissions';
     const GSHEET_URL_STORAGE_KEY = 'eduhub_gsheet_url';
+    const CALENDAR_STORAGE_KEY = 'eduhub_calendar';
+    const VOICE_ARCHIVE_STORAGE_KEY = 'eduhub_voice_archive';
+    const MISTAKE_BANK_STORAGE_KEY = 'eduhub_mistake_bank';
     let currentRole = 'student';
     let currentUserName = 'Học sinh Lớp 8';
     let currentStudentId = null;
@@ -1918,6 +2161,9 @@
           eduhub_students: loadStudents(),
           eduhub_assignments: loadAssignments(),
           eduhub_hw_submissions: loadHwSubmissions(),
+          eduhub_calendar: loadCalendarSessions(),
+          eduhub_voice_archive: loadVoiceArchive(),
+          eduhub_mistake_bank: loadMistakeBank(),
           eduhub_gsheet_url: getGSheetUrl(),
           eduhub_submissions: JSON.parse(localStorage.getItem('eduhub_submissions') || '[]'),
           eduhub_auth: JSON.parse(localStorage.getItem('eduhub_auth') || 'null'),
@@ -1958,6 +2204,15 @@
           }
           if (Array.isArray(d.eduhub_hw_submissions)) {
             saveHwSubmissions(d.eduhub_hw_submissions);
+          }
+          if (Array.isArray(d.eduhub_calendar)) {
+            saveCalendarSessions(d.eduhub_calendar);
+          }
+          if (Array.isArray(d.eduhub_voice_archive)) {
+            saveVoiceArchive(d.eduhub_voice_archive);
+          }
+          if (Array.isArray(d.eduhub_mistake_bank)) {
+            saveMistakeBank(d.eduhub_mistake_bank);
           }
           if (typeof d.eduhub_gsheet_url === 'string') {
             if (d.eduhub_gsheet_url.trim()) localStorage.setItem(GSHEET_URL_STORAGE_KEY, d.eduhub_gsheet_url.trim());
@@ -2462,7 +2717,7 @@
       if (role === 'tutor') {
         const stuBadge = document.getElementById('sidebar-stu-count');
         if (stuBadge) stuBadge.innerText = String(loadStudents().length);
-      } else if (['ai-chat', 'gradebook', 'students'].includes(currentView)) {
+      } else if (['ai-chat', 'gradebook', 'students', 'calendar', 'voice-archive', 'insights'].includes(currentView)) {
         openView('dashboard');
       }
     }
@@ -2505,6 +2760,9 @@
       'quiz2': 'Buổi 2 · Quiz Test (20 câu)',
       'ai-chat': 'Trợ lý AI Gemini',
       'homework': 'Bài tập về nhà (Audio & Video)',
+      'calendar': 'Lịch dạy trong tháng',
+      'voice-archive': 'Kho ghi âm & So sánh tiến bộ A/B',
+      'insights': 'Tổng hợp lỗi sai & Ôn tập tự động',
       'students': 'Tài khoản Học sinh & Phân quyền',
       'gradebook': 'Bảng điểm & Bài nộp'
     };
@@ -2545,7 +2803,7 @@
         'stage1': 'nav-dashboard', 'stage2': 'nav-dashboard', 'pronounce': 'nav-dashboard', 'retell': 'nav-dashboard', 'quiz2': 'nav-dashboard',
         'quiz1': 'nav-dashboard',
         'custom-lesson': 'nav-dashboard',
-        'ai-chat': 'nav-ai-chat', 'students': 'nav-students', 'gradebook': 'nav-gradebook'
+        'ai-chat': 'nav-ai-chat', 'calendar': 'nav-calendar', 'voice-archive': 'nav-voice-archive', 'insights': 'nav-insights', 'students': 'nav-students', 'gradebook': 'nav-gradebook'
       };
       const activeNav = document.getElementById(mapNav[viewId]);
       if (activeNav) {
@@ -2562,6 +2820,18 @@
 
       if (isLessonStep) renderBannerAndStepper();
       if (viewId === 'homework') renderHomeworkView();
+      if (viewId === 'calendar') {
+        if (!requireTutor()) { openView('dashboard'); return; }
+        renderCalendarView();
+      }
+      if (viewId === 'voice-archive') {
+        if (!requireTutor()) { openView('dashboard'); return; }
+        renderVoiceArchiveView();
+      }
+      if (viewId === 'insights') {
+        if (!requireTutor()) { openView('dashboard'); return; }
+        renderInsightsView();
+      }
       if (viewId === 'students') {
         if (!requireTutor()) { openView('dashboard'); return; }
         renderStudentsView();
@@ -2931,6 +3201,15 @@
       const audioId = 'audio_' + Date.now();
       try {
         await saveAudioBlobToDB(audioId, storyAudioBlob);
+        addVoiceArchiveEntry({
+          studentName: currentUserName || 'Học sinh Lớp 8',
+          sessionNum: 2,
+          label: "Kể chuyện Buổi 2: Kevin's Science Project",
+          courseId: 'course-tprs-g8',
+          mediaType: 'audio',
+          durationSec: storyRecSec,
+          blobId: audioId
+        });
         saveSubmissionLocal({
           category: 'Thu âm kể chuyện Buổi 2',
           score: `${storyRecSec}s`,
@@ -2938,7 +3217,7 @@
           audioId,
           details: 'Học sinh đã hoàn thành ghi âm kể chuyện.'
         });
-        showToast('☁️ Đã lưu bài thu âm! Gia sư có thể nghe lại ngay trong Bảng điểm.');
+        showToast('☁️ Đã lưu bài thu âm vào Bảng điểm & Kho ghi âm A/B!');
       } catch (e) {
         showToast('Không lưu được file vào bộ nhớ trình duyệt. Hãy dùng nút Tải file gửi Zalo!', true);
       }
@@ -3084,7 +3363,7 @@
         return;
       }
 
-      let score = 0, breakdown = [];
+      let score = 0, breakdown = [], wrongItems = [];
       data.forEach((item, idx) => {
         const userAns = item.type === 'fill'
           ? document.getElementById(`${prefix}_q${idx}`).value.trim()
@@ -3110,8 +3389,23 @@
           fb.className = 'text-xs font-extrabold mt-2 text-rose-700';
           fb.innerText = `❌ Sai (Chọn: "${userAns || 'Trống'}") — Đáp án đúng: ${item.ans}`;
           breakdown.push(`C${idx + 1}:Sai`);
+          wrongItems.push({
+            question: String(item.q || '').replace(/<[^>]+>/g, ''),
+            userAns: userAns || '(Bỏ trống)',
+            correctAns: item.ans
+          });
         }
       });
+
+      if (wrongItems.length) {
+        recordSessionMistakes({
+          courseId: 'course-tprs-g8',
+          lessonTitle: num === 1 ? "Buổi 1: Kevin's Crazy Morning" : "Buổi 2: Kevin's Science Project",
+          studentName: currentUserName || 'Học sinh Lớp 8',
+          studentId: currentStudentId || '',
+          mistakes: wrongItems
+        });
+      }
 
       quizSubmittedState[num] = true;
       const submitBtn = document.getElementById(`quiz${num}-submit-btn`);
@@ -3729,9 +4023,13 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
       renderDashboardLibrary();
       updateDashboardStats();
       updateHomeworkSidebarBadge();
+      updateTutorToolsSidebarBadges();
       if (currentView === 'library') renderLibraryView();
       if (currentView === 'students') renderStudentsView();
       if (currentView === 'homework') renderHomeworkView();
+      if (currentView === 'calendar') renderCalendarView();
+      if (currentView === 'voice-archive') renderVoiceArchiveView();
+      if (currentView === 'insights') renderInsightsView();
     }
 
     function renderSidebarLibrary() {
@@ -4928,7 +5226,7 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
       });
       if (unanswered > 0 && !confirm(`Bạn còn ${unanswered} câu chưa trả lời. Vẫn nộp bài ngay?`)) return;
 
-      let score = 0;
+      let score = 0, wrongItems = [];
       list.forEach((item, idx) => {
         const userAns = item.type === 'fill'
           ? (document.getElementById(`clq_${idx}`)?.value.trim() || '')
@@ -4949,8 +5247,23 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
           box.classList.add('border-rose-400', 'bg-rose-50/40');
           fb.className = 'text-xs font-extrabold mt-2 text-rose-700';
           fb.innerText = `❌ Sai (Chọn: "${userAns || 'Trống'}") — Đáp án đúng: ${item.ans}`;
+          wrongItems.push({
+            question: String(item.q || '').replace(/<[^>]+>/g, ''),
+            userAns: userAns || '(Bỏ trống)',
+            correctAns: item.ans
+          });
         }
       });
+
+      if (wrongItems.length) {
+        recordSessionMistakes({
+          courseId: lesson.courseId,
+          lessonTitle: `Buổi ${lesson.order}: ${lesson.title}`,
+          studentName: currentUserName || 'Học sinh Lớp 8',
+          studentId: currentStudentId || '',
+          mistakes: wrongItems
+        });
+      }
 
       customQuizSubmitted = true;
       const submitBtn = document.getElementById('cl-quiz-submit-btn');
@@ -5062,6 +5375,20 @@ function doPost(e) {
       const sheet = getOrCreateSheet('BaiTapGiao', ['Thoi gian giao', 'ID Bai tap', 'Khoa hoc', 'Tieu de', 'Yeu cau', 'Dinh dang nop', 'Han nop', 'Doi tuong']);
       sheet.appendRow([data.createdAt || new Date().toLocaleString('vi-VN'), data.id || '', data.courseTitle || '', data.title || '', data.instructions || '', data.allowedTypes || '', data.dueDate || '', data.targetLabel || 'Tat ca hoc sinh']);
       return jsonResponse({ ok: true, savedTo: 'BaiTapGiao' });
+    }
+
+    if (action === 'save_calendar') {
+      const sheet = getOrCreateSheet('LichDay', ['Ngay day', 'Gio', 'Khoa hoc', 'Buoi / Chu de', 'Hoc sinh', 'Trang thai', 'Ghi chu']);
+      sheet.appendRow([data.date || '', data.time || '', data.courseTitle || '', data.title || '', data.studentName || '', data.status || 'Da day', data.note || '']);
+      return jsonResponse({ ok: true, savedTo: 'LichDay' });
+    }
+
+    if (action === 'log_mistakes') {
+      const sheet = getOrCreateSheet('TongHopLoiSai', ['Thoi gian', 'Hoc sinh', 'Khoa hoc', 'Buoi hoc', 'Cau hoi / Ngu canh', 'Hoc sinh chon', 'Dap an dung', 'Trang thai']);
+      (data.mistakes || []).forEach(function(m) {
+        sheet.appendRow([m.createdAt || '', m.studentName || '', m.courseTitle || '', m.lessonTitle || '', m.question || '', m.userAns || '', m.correctAns || '', m.mastered ? 'Da khac phuc' : 'Can on lai']);
+      });
+      return jsonResponse({ ok: true, savedTo: 'TongHopLoiSai' });
     }
 
     if (action === 'grade_submission') {
@@ -5373,6 +5700,8 @@ function doPost(e) {
         </label>
       `).join('');
       toggleHwTargetStudentsBox();
+      document.getElementById('hw-auto-inject-mistakes').checked = !existing;
+      renderHwReviewPreview();
       document.getElementById('homework-modal').classList.remove('hidden');
     }
 
@@ -5393,11 +5722,20 @@ function doPost(e) {
       const targetAll = document.getElementById('hw-target-all').checked;
       const targetStudentIds = targetAll ? [] : [...document.querySelectorAll('.hw-stu-cb:checked')].map(cb => cb.value);
 
+      let instructions = document.getElementById('hw-edit-instructions').value.trim();
+      const shouldAutoInject = document.getElementById('hw-auto-inject-mistakes')?.checked;
+      if (!id && shouldAutoInject && !instructions.includes('ÔN LẠI LỖI BUỔI TRƯỚC')) {
+        const reviewSnippet = buildReviewMistakesText(courseId, 3);
+        if (reviewSnippet) {
+          instructions = (instructions ? instructions + '\n\n' : '') + reviewSnippet;
+        }
+      }
+
       const hwObj = {
         id: id || ('hw-' + Date.now()),
         courseId,
         title,
-        instructions: document.getElementById('hw-edit-instructions').value.trim(),
+        instructions,
         dueDate: document.getElementById('hw-edit-due').value,
         allowAudio,
         allowVideo,
@@ -5724,6 +6062,20 @@ function doPost(e) {
         subs.unshift(record);
         saveHwSubmissions(subs);
 
+        if (record.mediaBlobId && (record.mediaType === 'audio' || record.mediaType === 'video')) {
+          const existingCount = loadVoiceArchive().filter(v => v.studentName === record.studentName).length;
+          addVoiceArchiveEntry({
+            studentName: record.studentName,
+            sessionNum: existingCount + 1,
+            label: hw.title,
+            courseId: hw.courseId,
+            mediaType: record.mediaType,
+            fileSizeMB: record.fileSizeMB,
+            blobId: record.mediaBlobId,
+            driveUrl: record.driveUrl || ''
+          });
+        }
+
         saveSubmissionLocal({
           category: `BTVN: ${hw.title}`,
           score: record.mediaType === 'video' ? '🎬 Video' : (record.mediaType === 'audio' ? '🎙️ Audio' : '✍️ Bài viết'),
@@ -5994,6 +6346,804 @@ function doPost(e) {
           </div>` : ''}
         </div>`;
       }).join('');
+    }
+
+    // ================= 13D. TEACHING CALENDAR, VOICE ARCHIVE A/B, MISTAKE BANK & QUICK SKETCHPAD =================
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth(); // 0..11
+
+    function loadCalendarSessions() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CALENDAR_STORAGE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function saveCalendarSessions(list) {
+      localStorage.setItem(CALENDAR_STORAGE_KEY, JSON.stringify(list));
+      updateTutorToolsSidebarBadges();
+    }
+
+    function loadVoiceArchive() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(VOICE_ARCHIVE_STORAGE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function saveVoiceArchive(list) {
+      localStorage.setItem(VOICE_ARCHIVE_STORAGE_KEY, JSON.stringify(list));
+      updateTutorToolsSidebarBadges();
+    }
+
+    function addVoiceArchiveEntry(entry) {
+      const list = loadVoiceArchive();
+      list.unshift({
+        id: 'va-' + Date.now(),
+        createdAt: new Date().toLocaleString('vi-VN'),
+        dateIso: new Date().toISOString().slice(0, 10),
+        studentName: entry.studentName || 'Học sinh Lớp 8',
+        sessionNum: Number(entry.sessionNum) || 1,
+        label: entry.label || 'Bản ghi âm',
+        courseId: entry.courseId || loadLibrary().activeCourseId,
+        mediaType: entry.mediaType || 'audio',
+        durationSec: entry.durationSec || 0,
+        fileSizeMB: entry.fileSizeMB || '',
+        blobId: entry.blobId || '',
+        driveUrl: entry.driveUrl || ''
+      });
+      saveVoiceArchive(list);
+    }
+
+    function loadMistakeBank() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(MISTAKE_BANK_STORAGE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function saveMistakeBank(list) {
+      localStorage.setItem(MISTAKE_BANK_STORAGE_KEY, JSON.stringify(list));
+      updateTutorToolsSidebarBadges();
+    }
+
+    function recordSessionMistakes({ courseId, lessonTitle, studentName, studentId, mistakes }) {
+      if (!Array.isArray(mistakes) || !mistakes.length) return;
+      const bank = loadMistakeBank();
+      const course = loadLibrary().courses.find(c => c.id === courseId);
+      const nowStr = new Date().toLocaleString('vi-VN');
+      const added = [];
+      mistakes.forEach(m => {
+        const existing = bank.find(b =>
+          !b.mastered &&
+          b.studentName === studentName &&
+          normalizeAnswer(b.correctAns) === normalizeAnswer(m.correctAns) &&
+          normalizeAnswer(b.question) === normalizeAnswer(m.question)
+        );
+        if (existing) {
+          existing.errorCount = (existing.errorCount || 1) + 1;
+          existing.lastSeenAt = nowStr;
+          existing.userAns = m.userAns;
+        } else {
+          const obj = {
+            id: 'err-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
+            createdAt: nowStr,
+            lastSeenAt: nowStr,
+            courseId: courseId || 'course-tprs-g8',
+            courseTitle: course?.title || 'Tiếng Anh TPRS',
+            lessonTitle: lessonTitle || 'Buổi học',
+            studentId: studentId || '',
+            studentName: studentName || 'Học sinh Lớp 8',
+            question: m.question || '',
+            userAns: m.userAns || '',
+            correctAns: m.correctAns || '',
+            errorCount: 1,
+            reviewCount: 0,
+            mastered: false
+          };
+          bank.unshift(obj);
+          added.push(obj);
+        }
+      });
+      saveMistakeBank(bank);
+      if (getGSheetUrl() && added.length) {
+        sendToGSheet({ action: 'log_mistakes', mistakes: added }).catch(() => {});
+      }
+    }
+
+    function updateTutorToolsSidebarBadges() {
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const calMonthCnt = loadCalendarSessions().filter(c => String(c.date || '').startsWith(ym)).length;
+      const calEl = document.getElementById('sidebar-cal-count');
+      if (calEl) calEl.innerText = String(calMonthCnt);
+
+      const vaEl = document.getElementById('sidebar-voice-count');
+      if (vaEl) vaEl.innerText = String(loadVoiceArchive().length);
+
+      const activeMistakes = loadMistakeBank().filter(m => !m.mastered).length;
+      const mEl = document.getElementById('sidebar-mistake-count');
+      if (mEl) mEl.innerText = String(activeMistakes);
+    }
+
+    // ---- Spaced Repetition Helpers for Homework Modal ----
+    function getTopMistakesForReview(courseId, limit = 3) {
+      const bank = loadMistakeBank().filter(m => !m.mastered && (!courseId || m.courseId === courseId));
+      const pool = bank.length ? bank : loadMistakeBank().filter(m => !m.mastered);
+      return pool.sort((a, b) => (b.errorCount || 1) - (a.errorCount || 1)).slice(0, limit);
+    }
+
+    function buildReviewMistakesText(courseId, limit = 3) {
+      const top = getTopMistakesForReview(courseId, limit);
+      if (!top.length) return '';
+      const lines = top.map((m, i) => `${i + 1}. Ôn lại đáp án đúng "${m.correctAns}" (từ ${m.lessonTitle}) — Đặt 1 câu và đọc to ghi âm.`);
+      return `🔁 PHẦN ÔN LẠI LỖI BUỔI TRƯỚC (Tránh quên bài):\n${lines.join('\n')}`;
+    }
+
+    function renderHwReviewPreview() {
+      const courseId = document.getElementById('hw-edit-course')?.value || '';
+      const box = document.getElementById('hw-review-preview');
+      if (!box) return;
+      const top = getTopMistakesForReview(courseId, 3);
+      if (!top.length) {
+        box.innerHTML = '<span class="italic text-amber-700/80">Chưa có lỗi sai nào tồn đọng từ các buổi trước.</span>';
+        return;
+      }
+      box.innerHTML = top.map((m, i) => `<div>• <strong>${escapeHtml(m.correctAns)}</strong> <span class="text-amber-700">(${escapeHtml(m.studentName)} · ${escapeHtml(m.lessonTitle)})</span></div>`).join('');
+    }
+
+    function insertMistakesIntoHwInstructions() {
+      const courseId = document.getElementById('hw-edit-course')?.value || '';
+      const snippet = buildReviewMistakesText(courseId, 3);
+      if (!snippet) { showToast('Hiện chưa có lỗi sai nào cần chèn từ buổi trước!'); return; }
+      const ta = document.getElementById('hw-edit-instructions');
+      ta.value = (ta.value.trim() ? ta.value.trim() + '\n\n' : '') + snippet;
+      showToast('🔁 Đã chèn lỗi cần sửa từ buổi trước vào yêu cầu bài tập!');
+    }
+
+    // ---- TEACHING CALENDAR ----
+    function changeCalendarMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      else if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendarView();
+    }
+
+    function openCalendarModalForDate(dateStr = null) {
+      if (!requireTutor()) return;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const targetDate = dateStr || `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const lib = loadLibrary();
+
+      document.getElementById('cal-modal-title').innerText = '📅 Đánh Dấu Buổi Dạy Mới';
+      document.getElementById('cal-modal-date-label').innerText = `Ngày: ${targetDate.split('-').reverse().join('/')}`;
+      document.getElementById('cal-edit-id').value = '';
+      document.getElementById('cal-edit-date').value = targetDate;
+      document.getElementById('cal-edit-time').value = '19:30';
+      document.getElementById('cal-edit-status').value = 'done';
+      document.getElementById('cal-edit-course').innerHTML = lib.courses.map(c =>
+        `<option value="${escapeHtml(c.id)}" ${c.id === lib.activeCourseId ? 'selected' : ''}>${escapeHtml(c.icon || '🎓')} ${escapeHtml(c.title)}</option>`
+      ).join('');
+      document.getElementById('cal-edit-title').value = '';
+      const students = loadStudents();
+      document.getElementById('cal-edit-student').value = students[0]?.fullName || 'Học sinh Lớp 8';
+      document.getElementById('cal-edit-note').value = '';
+      document.getElementById('cal-delete-btn').classList.add('hidden');
+      document.getElementById('calendar-modal').classList.remove('hidden');
+    }
+
+    function openCalendarModalEdit(sessionId) {
+      if (!requireTutor()) return;
+      const item = loadCalendarSessions().find(s => s.id === sessionId);
+      if (!item) return;
+      const lib = loadLibrary();
+      document.getElementById('cal-modal-title').innerText = '✏️ Sửa Buổi Dạy';
+      document.getElementById('cal-modal-date-label').innerText = `Ngày: ${String(item.date || '').split('-').reverse().join('/')}`;
+      document.getElementById('cal-edit-id').value = item.id;
+      document.getElementById('cal-edit-date').value = item.date;
+      document.getElementById('cal-edit-time').value = item.time || '19:30';
+      document.getElementById('cal-edit-status').value = item.status || 'done';
+      document.getElementById('cal-edit-course').innerHTML = lib.courses.map(c =>
+        `<option value="${escapeHtml(c.id)}" ${c.id === item.courseId ? 'selected' : ''}>${escapeHtml(c.icon || '🎓')} ${escapeHtml(c.title)}</option>`
+      ).join('');
+      document.getElementById('cal-edit-title').value = item.title || '';
+      document.getElementById('cal-edit-student').value = item.studentName || '';
+      document.getElementById('cal-edit-note').value = item.note || '';
+      document.getElementById('cal-delete-btn').classList.remove('hidden');
+      document.getElementById('calendar-modal').classList.remove('hidden');
+    }
+
+    function closeCalendarModal() {
+      document.getElementById('calendar-modal').classList.add('hidden');
+    }
+
+    async function saveCalendarSession() {
+      if (!requireTutor()) return;
+      const id = document.getElementById('cal-edit-id').value.trim();
+      const date = document.getElementById('cal-edit-date').value;
+      const title = document.getElementById('cal-edit-title').value.trim();
+      if (!title) { showToast('Vui lòng nhập nội dung / buổi số đã dạy!', true); return; }
+
+      const courseId = document.getElementById('cal-edit-course').value;
+      const course = loadLibrary().courses.find(c => c.id === courseId);
+      const record = {
+        id: id || ('cal-' + Date.now()),
+        date,
+        time: document.getElementById('cal-edit-time').value || '19:30',
+        status: document.getElementById('cal-edit-status').value || 'done',
+        courseId,
+        courseTitle: course?.title || '',
+        title,
+        studentName: document.getElementById('cal-edit-student').value.trim(),
+        note: document.getElementById('cal-edit-note').value.trim()
+      };
+
+      const list = loadCalendarSessions();
+      if (id) {
+        const idx = list.findIndex(x => x.id === id);
+        if (idx >= 0) list[idx] = record;
+      } else {
+        list.push(record);
+      }
+      saveCalendarSessions(list);
+      closeCalendarModal();
+      renderCalendarView();
+      showToast(`📅 Đã lưu lịch dạy ngày ${date.split('-').reverse().join('/')}!`);
+
+      if (getGSheetUrl()) {
+        const statusText = record.status === 'done' ? 'Da day' : (record.status === 'makeup' ? 'Day bu' : 'Du kien');
+        sendToGSheet({ action: 'save_calendar', ...record, status: statusText }).catch(() => {});
+      }
+    }
+
+    function deleteCalendarSessionFromModal() {
+      const id = document.getElementById('cal-edit-id').value.trim();
+      if (!id || !confirm('Xóa buổi dạy này khỏi lịch?')) return;
+      saveCalendarSessions(loadCalendarSessions().filter(x => x.id !== id));
+      closeCalendarModal();
+      renderCalendarView();
+      showToast('🗑️ Đã xóa buổi dạy khỏi lịch.');
+    }
+
+    function renderCalendarView() {
+      const sessions = loadCalendarSessions();
+      const pad = n => String(n).padStart(2, '0');
+      const ymPrefix = `${calYear}-${pad(calMonth + 1)}`;
+      const monthSessions = sessions.filter(s => String(s.date || '').startsWith(ymPrefix)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+      document.getElementById('cal-month-title').innerText = `Tháng ${calMonth + 1} / ${calYear}`;
+      const doneCnt = monthSessions.filter(s => s.status === 'done').length;
+      const makeupCnt = monthSessions.filter(s => s.status === 'makeup').length;
+      const plannedCnt = monthSessions.filter(s => s.status === 'planned').length;
+
+      document.getElementById('cal-summary-cards').innerHTML = `
+        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-blue-600 uppercase">Tổng buổi tháng ${calMonth + 1}</div><div class="text-2xl font-extrabold text-blue-900 mt-1">${monthSessions.length}</div></div>
+        <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-emerald-600 uppercase">✅ Đã dạy xong</div><div class="text-2xl font-extrabold text-emerald-900 mt-1">${doneCnt}</div></div>
+        <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-amber-700 uppercase">📌 Lịch dự kiến</div><div class="text-2xl font-extrabold text-amber-900 mt-1">${plannedCnt}</div></div>
+        <div class="bg-violet-50 border border-violet-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-violet-600 uppercase">🔁 Dạy bù</div><div class="text-2xl font-extrabold text-violet-900 mt-1">${makeupCnt}</div></div>
+      `;
+
+      const firstDay = new Date(calYear, calMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayIso = `${new Date().getFullYear()}-${pad(new Date().getMonth() + 1)}-${pad(new Date().getDate())}`;
+
+      let cells = '';
+      for (let i = 0; i < startOffset; i++) {
+        cells += `<div class="min-h-[82px] rounded-2xl bg-slate-50/60 border border-slate-100"></div>`;
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dIso = `${ymPrefix}-${pad(day)}`;
+        const dayEvents = monthSessions.filter(s => s.date === dIso);
+        const isToday = dIso === todayIso;
+        const pills = dayEvents.map(ev => {
+          const cls = ev.status === 'done' ? 'bg-emerald-100 text-emerald-800' : (ev.status === 'makeup' ? 'bg-violet-100 text-violet-800' : 'bg-amber-100 text-amber-800');
+          return `<div onclick="event.stopPropagation(); openCalendarModalEdit('${escapeHtml(ev.id)}')" class="${cls} text-[10px] font-bold px-1.5 py-0.5 rounded-md truncate cursor-pointer hover:opacity-80" title="${escapeHtml(ev.time + ' - ' + ev.title)}">${ev.status === 'done' ? '✓' : (ev.status === 'makeup' ? '↺' : '•')} ${escapeHtml(ev.title)}</div>`;
+        }).join('');
+
+        cells += `<div onclick="openCalendarModalForDate('${dIso}')" class="min-h-[82px] p-1.5 rounded-2xl border ${isToday ? 'border-2 border-blue-500 bg-blue-50/40' : 'border-slate-200 bg-white hover:border-blue-300'} transition cursor-pointer flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold ${isToday ? 'text-blue-700' : 'text-slate-700'}">${day}</span>
+            ${dayEvents.length ? `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>` : ''}
+          </div>
+          <div class="space-y-0.5 overflow-hidden">${pills}</div>
+        </div>`;
+      }
+      document.getElementById('cal-days-grid').innerHTML = cells;
+
+      const listEl = document.getElementById('cal-month-list');
+      if (!monthSessions.length) {
+        listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 font-semibold bg-slate-50 rounded-2xl border border-dashed border-slate-200">Tháng ${calMonth + 1}/${calYear} chưa có buổi dạy nào được đánh dấu. Bấm trực tiếp vào ngày trên lịch để thêm!</div>`;
+        return;
+      }
+      listEl.innerHTML = monthSessions.map(ev => {
+        const badge = ev.status === 'done' ? 'bg-emerald-100 text-emerald-800">✅ Đã dạy' : (ev.status === 'makeup' ? 'bg-violet-100 text-violet-800">🔁 Dạy bù' : 'bg-amber-100 text-amber-800">📌 Dự kiến');
+        return `<div onclick="openCalendarModalEdit('${escapeHtml(ev.id)}')" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-blue-300 transition flex flex-wrap items-center justify-between gap-2 cursor-pointer">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+              <span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md">📅 ${escapeHtml(ev.date.split('-').reverse().join('/'))} · ${escapeHtml(ev.time || '')}</span>
+              <span class="px-2 py-0.5 rounded-md ${badge}</span>
+              ${ev.studentName ? `<span class="text-slate-500">🎒 ${escapeHtml(ev.studentName)}</span>` : ''}
+            </div>
+            <div class="font-extrabold text-slate-900 text-sm mt-1">${escapeHtml(ev.title)}</div>
+            ${ev.note ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(ev.note)}</div>` : ''}
+          </div>
+          <span class="text-xs font-bold text-blue-600">✏️ Sửa</span>
+        </div>`;
+      }).join('');
+    }
+
+    // ---- VOICE ARCHIVE & A/B COMPARISON ----
+    let vaRec = null, vaRecStream = null, vaRecChunks = [], vaRecTimer = null, vaRecSec = 0;
+
+    async function startArchiveVoiceRec() {
+      try {
+        vaRecStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        vaRecChunks = [];
+        vaRecSec = 0;
+        const opt = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 48000 } : {};
+        vaRec = new MediaRecorder(vaRecStream, opt);
+        vaRec.ondataavailable = e => { if (e.data.size > 0) vaRecChunks.push(e.data); };
+        vaRec.onstop = async () => {
+          clearInterval(vaRecTimer);
+          document.getElementById('va-rec-timer').classList.add('hidden');
+          document.getElementById('va-btn-start').classList.remove('hidden');
+          document.getElementById('va-btn-stop').classList.add('hidden');
+          if (vaRecStream) { vaRecStream.getTracks().forEach(t => t.stop()); vaRecStream = null; }
+          if (!vaRecChunks.length) return;
+          const blob = new Blob(vaRecChunks, { type: vaRec.mimeType || 'audio/webm' });
+          const blobId = 'va_audio_' + Date.now();
+          await saveAudioBlobToDB(blobId, blob);
+          const stuName = document.getElementById('va-rec-student').value.trim() || loadStudents()[0]?.fullName || 'Học sinh Lớp 8';
+          const sessionNum = Math.max(1, parseInt(document.getElementById('va-rec-session').value, 10) || 1);
+          const label = document.getElementById('va-rec-label').value.trim() || `Mốc ghi âm Buổi ${sessionNum}`;
+          addVoiceArchiveEntry({
+            studentName: stuName,
+            sessionNum,
+            label,
+            mediaType: 'audio',
+            durationSec: vaRecSec,
+            fileSizeMB: (blob.size / (1024 * 1024)).toFixed(2),
+            blobId
+          });
+          renderVoiceArchiveView();
+          showToast(`🎙️ Đã lưu bản ghi "${label}" (Buổi ${sessionNum}) vào Kho so sánh A/B!`);
+        };
+        vaRec.start();
+        const tEl = document.getElementById('va-rec-timer');
+        tEl.innerText = '00:00';
+        tEl.classList.remove('hidden');
+        vaRecTimer = setInterval(() => { vaRecSec++; tEl.innerText = formatTimerMMSS(vaRecSec); }, 1000);
+        document.getElementById('va-btn-start').classList.add('hidden');
+        document.getElementById('va-btn-stop').classList.remove('hidden');
+      } catch (e) {
+        showToast('Không mở được Micro! Vui lòng cấp quyền trên trình duyệt.', true);
+      }
+    }
+
+    function stopArchiveVoiceRec() {
+      if (vaRec && vaRec.state !== 'inactive') vaRec.stop();
+    }
+
+    async function loadVoiceCompareSlot(slot) {
+      const sel = document.getElementById(`va-compare-${slot}`);
+      const box = document.getElementById(`va-player-${slot}`);
+      if (!sel || !box) return;
+      const item = loadVoiceArchive().find(v => v.id === sel.value);
+      if (!item) { box.innerText = 'Chọn 1 bản ghi để nghe so sánh.'; return; }
+
+      let playerHtml = '';
+      if (item.blobId) {
+        try {
+          const blob = await getAudioBlobFromDB(item.blobId);
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            playerHtml = item.mediaType === 'video'
+              ? `<video src="${url}" controls playsinline class="w-full max-h-44 rounded-xl bg-black mt-2"></video>`
+              : `<audio src="${url}" controls class="w-full h-10 mt-2"></audio>`;
+          }
+        } catch (e) {}
+      }
+      if (!playerHtml && item.driveUrl) {
+        playerHtml = `<a href="${escapeHtml(item.driveUrl)}" target="_blank" rel="noopener" class="inline-block mt-2 bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">🔗 Mở bản ghi trên Google Drive</a>`;
+      }
+      if (!playerHtml) {
+        playerHtml = `<div class="text-amber-300 mt-2">⚠️ File cục bộ không có trên máy này.</div>`;
+      }
+
+      box.innerHTML = `<div class="space-y-1">
+        <div class="font-extrabold text-white">Buổi ${escapeHtml(item.sessionNum)} · ${escapeHtml(item.label)}</div>
+        <div class="text-[11px] text-slate-300">🎒 ${escapeHtml(item.studentName)} · 📅 ${escapeHtml(item.createdAt)}${item.durationSec ? ' · ⏱️ ' + item.durationSec + 's' : ''}</div>
+        ${playerHtml}
+      </div>`;
+    }
+
+    function deleteVoiceArchiveEntry(id) {
+      if (!confirm('Xóa bản ghi này khỏi Kho so sánh?')) return;
+      saveVoiceArchive(loadVoiceArchive().filter(v => v.id !== id));
+      renderVoiceArchiveView();
+      showToast('🗑️ Đã xóa bản ghi.');
+    }
+
+    function renderVoiceArchiveView() {
+      const all = loadVoiceArchive();
+      const filterEl = document.getElementById('va-filter-student');
+      const names = [...new Set(all.map(v => v.studentName).filter(Boolean))];
+      const prev = filterEl.value || 'ALL';
+      filterEl.innerHTML = `<option value="ALL">👥 Tất cả học sinh (${all.length} bản ghi)</option>` +
+        names.map(n => `<option value="${escapeHtml(n)}">🎒 ${escapeHtml(n)}</option>`).join('');
+      if ([...filterEl.options].some(o => o.value === prev)) filterEl.value = prev;
+
+      const selectedStu = filterEl.value;
+      const filtered = all.filter(v => selectedStu === 'ALL' || v.studentName === selectedStu);
+
+      const optsHtml = filtered.length
+        ? filtered.map(v => `<option value="${escapeHtml(v.id)}">Buổi ${v.sessionNum} · ${escapeHtml(v.studentName)} — ${escapeHtml(v.label)} (${escapeHtml(v.dateIso || '')})</option>`).join('')
+        : '<option value="">Chưa có bản ghi nào</option>';
+
+      const selA = document.getElementById('va-compare-a');
+      const selB = document.getElementById('va-compare-b');
+      selA.innerHTML = optsHtml;
+      selB.innerHTML = optsHtml;
+      if (filtered.length >= 2) {
+        selA.value = filtered[filtered.length - 1].id; // Earliest (e.g. Buổi 1)
+        selB.value = filtered[0].id; // Latest (e.g. Buổi 20)
+      }
+      loadVoiceCompareSlot('a');
+      loadVoiceCompareSlot('b');
+
+      const listBox = document.getElementById('va-list-container');
+      if (!filtered.length) {
+        listBox.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-sm text-slate-400 font-semibold">Chưa có bản ghi âm nào. Hãy bấm "🎙️ Bắt đầu ghi âm mốc" ở trên hoặc thu âm trong bài học / bài tập về nhà!</div>`;
+        return;
+      }
+      listBox.innerHTML = filtered.map((v, idx) => `<div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white transition space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+              <span class="bg-violet-100 text-violet-800 px-2 py-0.5 rounded-md">Buổi ${escapeHtml(v.sessionNum)}</span>
+              <span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md">🎒 ${escapeHtml(v.studentName)}</span>
+              <span class="text-slate-400">${escapeHtml(v.createdAt)}</span>
+            </div>
+            <div class="font-extrabold text-slate-900 text-sm mt-0.5">${v.mediaType === 'video' ? '🎬' : '🎙️'} ${escapeHtml(v.label)}</div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${v.blobId ? `<button onclick="loadHwMediaPreview('${escapeHtml(v.blobId)}', '${escapeHtml(v.mediaType)}', 'va-item-media-${idx}')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">▶️ Phát</button>` : ''}
+            ${v.driveUrl ? `<a href="${escapeHtml(v.driveUrl)}" target="_blank" rel="noopener" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1.5 rounded-xl">🔗 Drive</a>` : ''}
+            <button onclick="deleteVoiceArchiveEntry('${escapeHtml(v.id)}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1.5 rounded-xl cursor-pointer">🗑️</button>
+          </div>
+        </div>
+        <div id="va-item-media-${idx}"></div>
+      </div>`).join('');
+    }
+
+    // ---- POST-SESSION INSIGHTS & AUTO REMEDIAL HOMEWORK ----
+    function toggleMistakeMastered(id) {
+      const bank = loadMistakeBank();
+      const m = bank.find(x => x.id === id);
+      if (!m) return;
+      m.mastered = !m.mastered;
+      saveMistakeBank(bank);
+      renderInsightsView();
+      showToast(m.mastered ? '✅ Đã đánh dấu lỗi này ĐÃ KHẮC PHỤC!' : '🔴 Đã đưa lại vào danh sách cần ôn tập.');
+    }
+
+    function deleteMistakeItem(id) {
+      saveMistakeBank(loadMistakeBank().filter(x => x.id !== id));
+      renderInsightsView();
+    }
+
+    function addManualMistake() {
+      const stu = prompt('Tên học sinh mắc lỗi:', loadStudents()[0]?.fullName || 'Học sinh Lớp 8');
+      if (!stu) return;
+      const errText = prompt('Lỗi học sinh mắc phải (VD: Phát âm sai "experiment" hoặc quên thêm -s sau "he"):');
+      if (!errText) return;
+      const fixText = prompt('Cách sửa / Cụm từ đúng cần luyện:', errText);
+      if (!fixText) return;
+      recordSessionMistakes({
+        courseId: loadLibrary().activeCourseId,
+        lessonTitle: 'Ghi nhận trực tiếp khi dạy nói',
+        studentName: stu.trim(),
+        studentId: loadStudents().find(s => s.fullName === stu.trim())?.id || '',
+        mistakes: [{ question: 'Lỗi nói / phát âm trên lớp', userAns: errText.trim(), correctAns: fixText.trim() }]
+      });
+      renderInsightsView();
+      showToast('🧠 Đã lưu lỗi vào Kho Ôn Tập!');
+    }
+
+    async function autoCreateRemedialHomework() {
+      if (!requireTutor()) return;
+      const stuFilter = document.getElementById('ins-filter-student')?.value || 'ALL';
+      const active = loadMistakeBank().filter(m => !m.mastered && (stuFilter === 'ALL' || m.studentName === stuFilter));
+      if (!active.length) {
+        showToast('🎉 Học sinh hiện không có lỗi sai nào cần tạo bài tập sửa lỗi!');
+        return;
+      }
+      const chosen = active.slice(0, 6);
+      const lib = loadLibrary();
+      const targetCourseId = chosen[0].courseId || lib.activeCourseId;
+      const targetStudent = stuFilter !== 'ALL' ? loadStudents().find(s => s.fullName === stuFilter) : null;
+
+      const lines = chosen.map((m, i) =>
+        `${i + 1}. Sửa lỗi "${m.correctAns}" (trước đó chọn: "${m.userAns}" — ${m.lessonTitle})\n   👉 Đọc to câu đúng 3 lần khi ghi âm/quay video và tự đặt thêm 1 câu mới.`
+      ).join('\n');
+
+      const tomorrow = new Date(Date.now() + 2 * 86400000);
+      const pad = n => String(n).padStart(2, '0');
+      const dueStr = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}T21:00`;
+
+      const hwObj = {
+        id: 'hw-remedial-' + Date.now(),
+        courseId: targetCourseId,
+        title: `⚡ Bài Tập Sửa Lỗi Tự Động (${chosen.length} điểm cần khắc phục${stuFilter !== 'ALL' ? ' · ' + stuFilter : ''})`,
+        instructions: `Hệ thống tự động tổng hợp các lỗi sai gần nhất để em rèn luyện lại:\n\n${lines}\n\n🎙️ Hãy thu âm hoặc quay video đọc to các câu đã sửa và nộp lại cho thầy/cô nhé!`,
+        dueDate: dueStr,
+        allowAudio: true,
+        allowVideo: true,
+        allowText: true,
+        targetAll: !targetStudent,
+        targetStudentIds: targetStudent ? [targetStudent.id] : [],
+        createdAt: new Date().toLocaleString('vi-VN'),
+        syncedGSheet: false
+      };
+
+      const assignments = loadAssignments();
+      assignments.unshift(hwObj);
+      saveAssignments(assignments);
+
+      // Increment reviewCount
+      const bank = loadMistakeBank();
+      chosen.forEach(c => {
+        const found = bank.find(b => b.id === c.id);
+        if (found) found.reviewCount = (found.reviewCount || 0) + 1;
+      });
+      saveMistakeBank(bank);
+
+      if (getGSheetUrl()) {
+        const course = lib.courses.find(c => c.id === targetCourseId);
+        sendToGSheet({
+          action: 'create_assignment',
+          id: hwObj.id,
+          createdAt: hwObj.createdAt,
+          courseTitle: course?.title || '',
+          title: hwObj.title,
+          instructions: hwObj.instructions,
+          allowedTypes: 'Audio, Video, Text',
+          dueDate: hwObj.dueDate.replace('T', ' '),
+          targetLabel: targetStudent ? targetStudent.fullName : 'Tất cả học sinh trong khóa'
+        }).catch(() => {});
+      }
+
+      showToast(`⚡ Đã tự động tạo & giao Bài tập Sửa lỗi (${chosen.length} câu)!`);
+      openView('homework');
+    }
+
+    async function syncMistakesToGSheet() {
+      if (!getGSheetUrl()) { showToast('Hãy kết nối Google Sheet trong mục 📝 Bài tập về nhà trước!', true); return; }
+      const bank = loadMistakeBank();
+      if (!bank.length) { showToast('Chưa có dữ liệu lỗi sai để gửi.'); return; }
+      try {
+        await sendToGSheet({ action: 'log_mistakes', mistakes: bank });
+        showToast(`☁️ Đã lưu ${bank.length} dòng tổng hợp lỗi sai vào tab TongHopLoiSai trên Google Sheet!`);
+      } catch (e) {
+        showToast('Không gửi được lên Google Sheet: ' + e.message, true);
+      }
+    }
+
+    function renderInsightsView() {
+      const bank = loadMistakeBank();
+      const subs = JSON.parse(localStorage.getItem('eduhub_submissions') || '[]');
+      const activeCnt = bank.filter(m => !m.mastered).length;
+      const masteredCnt = bank.filter(m => m.mastered).length;
+
+      document.getElementById('ins-summary-cards').innerHTML = `
+        <div class="bg-rose-50 border border-rose-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-rose-600 uppercase">🔴 Lỗi cần ôn lại</div><div class="text-2xl font-extrabold text-rose-900 mt-1">${activeCnt}</div></div>
+        <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-emerald-600 uppercase">✅ Đã khắc phục</div><div class="text-2xl font-extrabold text-emerald-900 mt-1">${masteredCnt}</div></div>
+        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-blue-600 uppercase">Tổng lượt Quiz/Nộp</div><div class="text-2xl font-extrabold text-blue-900 mt-1">${subs.length}</div></div>
+        <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-amber-700 uppercase">Tự chèn bài sau</div><div class="text-sm font-extrabold text-amber-900 mt-2">${activeCnt > 0 ? '🔁 Sẵn sàng chèn' : '✨ Sạch lỗi'}</div></div>
+      `;
+
+      const stuFilterEl = document.getElementById('ins-filter-student');
+      const names = [...new Set(bank.map(m => m.studentName).filter(Boolean))];
+      const prevStu = stuFilterEl.value || 'ALL';
+      stuFilterEl.innerHTML = `<option value="ALL">👥 Tất cả học sinh</option>` + names.map(n => `<option value="${escapeHtml(n)}">🎒 ${escapeHtml(n)}</option>`).join('');
+      if ([...stuFilterEl.options].some(o => o.value === prevStu)) stuFilterEl.value = prevStu;
+
+      const selectedStu = stuFilterEl.value;
+      const statusFilter = document.getElementById('ins-filter-status')?.value || 'active';
+
+      const filtered = bank.filter(m => {
+        if (selectedStu !== 'ALL' && m.studentName !== selectedStu) return false;
+        if (statusFilter === 'active') return !m.mastered;
+        if (statusFilter === 'mastered') return !!m.mastered;
+        return true;
+      });
+
+      const listEl = document.getElementById('ins-mistakes-list');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-sm text-slate-400 font-semibold">Không có lỗi nào ở mục này. Khi học sinh làm Quiz có câu sai (hoặc bạn bấm "➕ Ghi nhận thêm lỗi"), hệ thống sẽ tự động tổng hợp tại đây!</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(m => `<div class="p-4 rounded-2xl border ${m.mastered ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/20'} flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+            <span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md">🎒 ${escapeHtml(m.studentName)}</span>
+            <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">${escapeHtml(m.lessonTitle)}</span>
+            <span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-md">Sai ${m.errorCount || 1} lần</span>
+            ${m.reviewCount ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">Đã giao ôn ${m.reviewCount} lần</span>` : ''}
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-slate-800 mt-1">${escapeHtml(m.question)}</div>
+          <div class="text-xs flex flex-wrap gap-3 mt-1">
+            <span class="text-rose-700 font-semibold">❌ Học sinh chọn: "${escapeHtml(m.userAns)}"</span>
+            <span class="text-emerald-700 font-extrabold">✅ Đáp án đúng: "${escapeHtml(m.correctAns)}"</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="toggleMistakeMastered('${escapeHtml(m.id)}')" class="${m.mastered ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">${m.mastered ? '↺ Ôn lại' : '✅ Đã sửa xong'}</button>
+          <button onclick="deleteMistakeItem('${escapeHtml(m.id)}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1.5 rounded-xl cursor-pointer">🗑️</button>
+        </div>
+      </div>`).join('');
+    }
+
+    // ---- QUICK SKETCHPAD OVERLAY ----
+    let skCtx = null, skDrawing = false, skTool = 'pen', skColor = '#ef4444', skSize = 3, skWhiteboard = false;
+    let skUndoStack = [];
+
+    function resizeSketchpadCanvas(preserve = true) {
+      const canvas = document.getElementById('sketchpad-canvas');
+      if (!canvas) return;
+      let prevImg = null;
+      if (preserve && canvas.width > 0 && canvas.height > 0 && skCtx) {
+        try { prevImg = skCtx.getImageData(0, 0, canvas.width, canvas.height); } catch (e) {}
+      }
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      skCtx = canvas.getContext('2d');
+      skCtx.lineCap = 'round';
+      skCtx.lineJoin = 'round';
+      if (prevImg) skCtx.putImageData(prevImg, 0, 0);
+    }
+
+    function initSketchpadEvents() {
+      const canvas = document.getElementById('sketchpad-canvas');
+      if (!canvas || canvas.dataset.ready === '1') return;
+      canvas.dataset.ready = '1';
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!skCtx) resizeSketchpadCanvas(false);
+        canvas.setPointerCapture(e.pointerId);
+        skDrawing = true;
+        try {
+          if (skUndoStack.length >= 20) skUndoStack.shift();
+          skUndoStack.push(skCtx.getImageData(0, 0, canvas.width, canvas.height));
+        } catch (err) {}
+        const p = getPos(e);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        skCtx.beginPath();
+        skCtx.moveTo(p.x, p.y);
+        if (skTool === 'eraser') {
+          skCtx.globalCompositeOperation = 'destination-out';
+          skCtx.globalAlpha = 1;
+          skCtx.lineWidth = Math.max(20, skSize * 4) * dpr;
+        } else if (skTool === 'highlighter') {
+          skCtx.globalCompositeOperation = 'source-over';
+          skCtx.strokeStyle = skColor;
+          skCtx.globalAlpha = 0.28;
+          skCtx.lineWidth = Math.max(18, skSize * 4) * dpr;
+        } else {
+          skCtx.globalCompositeOperation = 'source-over';
+          skCtx.strokeStyle = skColor;
+          skCtx.globalAlpha = 1;
+          skCtx.lineWidth = skSize * dpr;
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!skDrawing || !skCtx) return;
+        const p = getPos(e);
+        skCtx.lineTo(p.x, p.y);
+        skCtx.stroke();
+      });
+
+      const endDraw = () => {
+        if (!skDrawing) return;
+        skDrawing = false;
+        if (skCtx) skCtx.closePath();
+      };
+      canvas.addEventListener('pointerup', endDraw);
+      canvas.addEventListener('pointercancel', endDraw);
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('sketchpad-overlay').classList.contains('hidden')) {
+          resizeSketchpadCanvas(true);
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !document.getElementById('sketchpad-overlay').classList.contains('hidden')) {
+          toggleSketchpad(false);
+        }
+      });
+    }
+
+    function toggleSketchpad(open) {
+      const ov = document.getElementById('sketchpad-overlay');
+      if (!ov) return;
+      if (open) {
+        ov.classList.remove('hidden');
+        initSketchpadEvents();
+        resizeSketchpadCanvas(true);
+        showToast('✏️ Đã bật Quick Sketchpad! Vẽ trực tiếp lên màn hình bài giảng.');
+      } else {
+        ov.classList.add('hidden');
+      }
+    }
+
+    function setSketchTool(tool) {
+      skTool = tool;
+      ['pen', 'highlighter', 'eraser'].forEach(t => {
+        const b = document.getElementById(`sk-tool-${t}`);
+        if (b) b.className = t === tool ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white cursor-pointer' : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white cursor-pointer';
+      });
+    }
+
+    function setSketchColor(hex) {
+      skColor = hex;
+      if (skTool === 'eraser') setSketchTool('pen');
+    }
+
+    function setSketchSize(sz) {
+      skSize = sz;
+      [3, 6, 14].forEach(s => {
+        const b = document.getElementById(`sk-size-${s}`);
+        if (b) b.className = s === sz ? 'px-2 py-1 rounded-lg bg-slate-700 text-white cursor-pointer' : 'px-2 py-1 rounded-lg text-slate-300 cursor-pointer';
+      });
+    }
+
+    function toggleSketchWhiteboard() {
+      skWhiteboard = !skWhiteboard;
+      const ov = document.getElementById('sketchpad-overlay');
+      const btn = document.getElementById('sk-wb-btn');
+      ov.classList.toggle('bg-white', skWhiteboard);
+      if (btn) btn.innerText = skWhiteboard ? '🪟 Nền trong suốt' : '⬜ Bảng trắng';
+    }
+
+    function undoSketch() {
+      const canvas = document.getElementById('sketchpad-canvas');
+      if (!skCtx || !skUndoStack.length) return;
+      const prev = skUndoStack.pop();
+      skCtx.putImageData(prev, 0, 0);
+    }
+
+    function clearSketch() {
+      const canvas = document.getElementById('sketchpad-canvas');
+      if (!skCtx || !canvas) return;
+      try { skUndoStack.push(skCtx.getImageData(0, 0, canvas.width, canvas.height)); } catch (e) {}
+      skCtx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function downloadSketchPng() {
+      const canvas = document.getElementById('sketchpad-canvas');
+      if (!canvas) return;
+      const out = document.createElement('canvas');
+      out.width = canvas.width;
+      out.height = canvas.height;
+      const octx = out.getContext('2d');
+      octx.fillStyle = '#ffffff';
+      octx.fillRect(0, 0, out.width, out.height);
+      octx.drawImage(canvas, 0, 0);
+      const a = document.createElement('a');
+      a.href = out.toDataURL('image/png');
+      a.download = `EduHub_BangVe_${new Date().toISOString().slice(0, 10)}.png`;
+      a.click();
+      showToast('📸 Đã lưu ảnh bảng vẽ (.png)!');
     }
 
     // ================= 14. INITIALIZATION =================
