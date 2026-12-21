@@ -75,9 +75,24 @@
 
       <div class="space-y-3">
         <div>
-          <label class="text-xs font-bold text-slate-700">Gemini API Key (dùng chung cho Chat, Circling & Chấm bài)</label>
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-bold text-slate-700">Gemini API Key (Chat, Circling & Chấm bài)</label>
+            <button type="button" onclick="testGeminiApiKey()" id="btn-test-api-key" class="text-[11px] font-extrabold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg transition cursor-pointer">🧪 Kiểm tra Key</button>
+          </div>
           <input id="settings-api-key" type="password" placeholder="Dán AIza... vào đây" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono mt-1 focus:outline-none focus:border-blue-500">
-          <p class="text-[11px] text-slate-400 mt-1">Không có Key vẫn dùng được chế độ Offline Demo.</p>
+          <div id="settings-api-test-result" class="hidden text-[11px] font-semibold mt-1.5 px-3 py-2 rounded-xl border"></div>
+          <div class="mt-2">
+            <label class="text-[11px] font-bold text-slate-600">Model Gemini ưu tiên</label>
+            <select id="settings-gemini-model" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold mt-1 bg-white focus:outline-none focus:border-blue-500">
+              <option value="auto">✨ Tự động chọn model nhanh nhất (Khuyên dùng)</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Tiết kiệm quota)</option>
+              <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+              <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+            </select>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Lấy Key miễn phí tại Google AI Studio (aistudio.google.com/apikey).</p>
         </div>
 
         <div class="tutor-only hidden pt-2 border-t border-slate-100 space-y-2.5">
@@ -565,7 +580,7 @@
             </button>
             <button onclick="openUpdateModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
               <span class="flex items-center gap-3"><span>🔄</span> <span>Cập nhật & Sao lưu</span></span>
-              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v2.8</span>
+              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v2.9</span>
             </button>
           </div>
         </div>
@@ -1291,25 +1306,34 @@
 
         <!-- ================= AI TUTOR CHAT ================= -->
         <section id="sec-ai-chat" class="tab-sec hidden space-y-4">
-          <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col h-[540px]">
+          <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col h-[580px]">
             <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3 mb-3">
               <div>
                 <h2 class="text-lg font-extrabold text-slate-900">🤖 Trợ Lý AI Gemini (Gia Sư TPRS)</h2>
-                <p class="text-xs text-slate-500">Hỏi ví dụ vui, luyện đặt câu hoặc đóng vai nói chuyện với Kevin.</p>
+                <p class="text-xs text-slate-500">Thiết kế giáo án TPRS, viết truyện theo Chunks, tạo câu Circling, Quiz hoặc xuất JSON nhập vào Kho.</p>
               </div>
-              <button onclick="openSettingsModal()" id="chat-api-status-btn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer">
-                🔑 Cấu hình API Key
-              </button>
+              <div class="flex items-center gap-2">
+                <button onclick="clearAIChat()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl px-2.5 py-1.5 text-xs font-bold cursor-pointer" title="Xóa lịch sử trò chuyện">🗑️ Xóa chat</button>
+                <button onclick="openSettingsModal()" id="chat-api-status-btn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer">
+                  🔑 Cấu hình API Key
+                </button>
+              </div>
             </div>
 
             <div id="ai-chat-messages" class="flex-1 overflow-y-auto space-y-3 pr-1">
               <div class="bg-blue-50 border border-blue-100 text-slate-800 p-3.5 rounded-2xl text-sm max-w-[85%]">
-                👋 Xin chào! Mình là <strong>Trợ lý AI EduHub</strong>. Bạn muốn luyện tập 10 chunks của <em>Kevin's Science Project</em> bằng trò chơi đặt câu, giải thích nghĩa hay đóng vai Kevin nào?
+                👋 Xin chào Gia sư! Mình là <strong>Trợ lý AI EduHub</strong>. Mình có thể giúp bạn <strong>thiết kế giáo án TPRS mới</strong>, tạo danh sách Chunks + IPA, soạn câu Circling / Quiz, hoặc xuất sẵn <strong>JSON buổi học</strong> để dán thẳng vào Kho Khóa Học!
               </div>
             </div>
 
-            <div class="pt-3 mt-3 border-t border-slate-100 flex gap-2">
-              <input id="ai-chat-input" type="text" onkeydown="if(event.key==='Enter') sendAIChat()" placeholder="Ví dụ: Cho mình 2 ví dụ vui với 'pull an all-nighter'..." class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500">
+            <div class="flex flex-wrap gap-1.5 pt-2.5">
+              <button type="button" onclick="quickAskAI('Hãy thiết kế 1 giáo án TPRS 60 phút (5 chunks mới, kịch bản hài hước, câu hỏi Circling và Quiz) cho học sinh lớp 8 chủ đề đi du lịch bị lạc đường.')" class="bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[11px] font-bold px-2.5 py-1 rounded-full transition cursor-pointer">📝 Thiết kế giáo án TPRS</button>
+              <button type="button" onclick="quickAskAI('Tạo 5 câu hỏi Circling A/B/C vui nhộn bằng tiếng Anh A1 cho chủ đề học tập ở trường.')" class="bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 text-[11px] font-bold px-2.5 py-1 rounded-full transition cursor-pointer">🎯 Tạo 5 câu Circling</button>
+              <button type="button" onclick="quickAskAI('Tạo 1 buổi học TPRS hoàn chỉnh dưới dạng JSON để mình dán vào nút Dán JSON nhanh của EduHub (gồm title, tag, summary, storyEn có [chunk], storyVi, chunks, circling, samples, quiz).')" class="bg-slate-100 hover:bg-violet-50 hover:text-violet-700 text-slate-600 text-[11px] font-bold px-2.5 py-1 rounded-full transition cursor-pointer">📋 Tạo JSON nhập vào Kho</button>
+            </div>
+
+            <div class="pt-2.5 mt-2 border-t border-slate-100 flex gap-2">
+              <input id="ai-chat-input" type="text" onkeydown="if(event.key==='Enter') sendAIChat()" placeholder="Ví dụ: Thiết kế giáo án TPRS lớp 8 về thì Quá khứ đơn..." class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500">
               <button onclick="sendAIChat()" id="btn-ai-send" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition cursor-pointer">Gửi</button>
             </div>
           </div>
@@ -1368,7 +1392,7 @@
 
   <script>
     // ================= 1. STATE, CONSTANTS & HELPERS =================
-    const APP_VERSION = 'v2.8';
+    const APP_VERSION = 'v2.9';
     const APP_UPDATED_AT = '20/12/2026';
     const LIBRARY_STORAGE_KEY = 'eduhub_library';
     const STUDENTS_STORAGE_KEY = 'eduhub_students';
@@ -1503,20 +1527,29 @@
       toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
     }
 
+    function sanitizeApiKey(raw) {
+      return String(raw || '').replace(/[\s"'`\u200B-\u200D\uFEFF]/g, '').trim();
+    }
+
     function getSavedApiKey() {
-      return (localStorage.getItem('eduhub_gemini_key') || '').trim();
+      return sanitizeApiKey(localStorage.getItem('eduhub_gemini_key') || '');
+    }
+
+    function getPreferredGeminiModel() {
+      return localStorage.getItem('eduhub_gemini_model') || 'auto';
     }
 
     function updateApiKeyIndicators() {
       const hasKey = !!getSavedApiKey();
+      const activeModel = localStorage.getItem('eduhub_gemini_active_model') || '';
       const dot = document.getElementById('sidebar-api-dot');
       if (dot) {
         dot.className = hasKey ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-slate-600';
-        dot.title = hasKey ? 'Đã kết nối Gemini API Key' : 'Chưa gắn API Key (Chế độ Offline Demo)';
+        dot.title = hasKey ? `Đã kết nối Gemini API Key${activeModel ? ' (' + activeModel + ')' : ''}` : 'Chưa gắn API Key (Chế độ Offline Demo)';
       }
       const chatBtn = document.getElementById('chat-api-status-btn');
       if (chatBtn) {
-        chatBtn.innerText = hasKey ? '✅ API Key: Đã lưu' : '🔑 Cấu hình API Key';
+        chatBtn.innerText = hasKey ? `✅ API Key${activeModel ? ' · ' + activeModel : ': Đã lưu'}` : '🔑 Cấu hình API Key';
         chatBtn.className = hasKey
           ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer'
           : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer';
@@ -1534,6 +1567,10 @@
     function openSettingsModal() {
       if (!requireTutor()) return;
       document.getElementById('settings-api-key').value = getSavedApiKey();
+      const modelSel = document.getElementById('settings-gemini-model');
+      if (modelSel) modelSel.value = getPreferredGeminiModel();
+      const testBox = document.getElementById('settings-api-test-result');
+      if (testBox) testBox.classList.add('hidden');
       document.getElementById('settings-student-pin').value = '';
       document.getElementById('settings-tutor-pin').value = '';
       document.getElementById('settings-sfx-toggle').checked = localStorage.getItem('eduhub_sfx') !== '0';
@@ -1545,9 +1582,13 @@
     }
 
     function saveSettingsModal() {
-      const key = document.getElementById('settings-api-key').value.trim();
+      const key = sanitizeApiKey(document.getElementById('settings-api-key').value);
       if (key) localStorage.setItem('eduhub_gemini_key', key);
       else localStorage.removeItem('eduhub_gemini_key');
+
+      const modelChoice = document.getElementById('settings-gemini-model')?.value || 'auto';
+      localStorage.setItem('eduhub_gemini_model', modelChoice);
+      localStorage.removeItem('eduhub_gemini_active_model');
 
       if (currentRole === 'tutor') {
         const newStudentPin = document.getElementById('settings-student-pin').value.trim();
@@ -2922,19 +2963,178 @@
       showToast('📄 Đã tải xuống file Giáo án Word đầy đủ (kèm IPA & Đáp án)!');
     }
 
-    // ================= 12. GEMINI AI INTEGRATION (SAFE DOM + SHARED SAVED KEY) =================
-    async function callGeminiAPI(promptText) {
-      const apiKey = getSavedApiKey();
-      if (!apiKey) return null;
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    // ================= 12. GEMINI AI INTEGRATION (AUTO-FALLBACK + DIAGNOSTICS + MULTI-TURN) =================
+    const GEMINI_FALLBACK_MODELS = [
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-3.6-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-3-flash-preview',
+      'gemini-2.0-flash'
+    ];
+    let aiChatHistory = [];
+
+    function extractGeminiText(data) {
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const visible = parts.filter(p => typeof p.text === 'string' && !p.thought).map(p => p.text).join('');
+      if (visible.trim()) return visible.trim();
+      return parts.map(p => p.text || '').join('').trim();
+    }
+
+    function formatGeminiError(err) {
+      const status = err?.status || 0;
+      const raw = err?.apiMessage || err?.message || 'Lỗi không xác định';
+      if (status === 400 && /API[_ ]?KEY|key/i.test(raw)) {
+        return `❌ API Key không hợp lệ (400). Hãy vào Google AI Studio (aistudio.google.com/apikey) tạo/chép lại đúng khóa bắt đầu bằng "AIza...".\n(Chi tiết: ${raw})`;
+      }
+      if (status === 403) {
+        return `❌ API Key bị từ chối quyền (403). Nếu Key có đặt giới hạn website (HTTP referrer), hãy gỡ giới hạn để dùng được trên App cục bộ.\n(Chi tiết: ${raw})`;
+      }
+      if (status === 429) {
+        return `⏳ API Key tạm hết hạn mức miễn phí (429). Hãy chờ 30–60 giây rồi thử lại, hoặc chọn model "gemini-2.5-flash-lite" trong ⚙️ Cài đặt.\n(Chi tiết: ${raw})`;
+      }
+      if (status === 404) {
+        return `❌ Model không khả dụng cho API Key này (404). Hãy mở ⚙️ Cài đặt và chọn "✨ Tự động chọn model" rồi bấm 🧪 Kiểm tra Key.\n(Chi tiết: ${raw})`;
+      }
+      if (/Failed to fetch|NetworkError|Load failed/i.test(raw)) {
+        return `🌐 Không thể kết nối tới máy chủ Google Gemini. Vui lòng kiểm tra kết nối Internet hoặc tường lửa/VPN.\n(Chi tiết: ${raw})`;
+      }
+      return `❌ Lỗi gọi Gemini API (${status || 'ERR'}): ${raw}`;
+    }
+
+    async function discoverAvailableFlashModels(apiKey) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+      if (!res.ok) {
+        let apiMsg = 'HTTP ' + res.status;
+        try { const j = await res.json(); apiMsg = j?.error?.message || apiMsg; } catch (e) {}
+        const err = new Error(apiMsg);
+        err.status = res.status;
+        err.apiMessage = apiMsg;
+        throw err;
+      }
+      const data = await res.json();
+      const models = (data?.models || [])
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map(m => String(m.name || '').replace(/^models\//, ''))
+        .filter(name => /^gemini-/i.test(name) && !/embedding|imagen|veo|tts|audio|live/i.test(name));
+
+      // Prefer flash models first
+      const flash = models.filter(n => /flash/i.test(n));
+      const others = models.filter(n => !/flash/i.test(n));
+      return [...flash, ...others];
+    }
+
+    async function requestGeminiModel(modelName, apiKey, bodyObj) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+        body: JSON.stringify(bodyObj)
       });
-      if (!res.ok) throw new Error('API Error ' + res.status);
+      if (!res.ok) {
+        let apiMsg = 'HTTP ' + res.status;
+        try {
+          const j = await res.json();
+          apiMsg = j?.error?.message || apiMsg;
+        } catch (e) {}
+        const err = new Error(apiMsg);
+        err.status = res.status;
+        err.apiMessage = apiMsg;
+        err.model = modelName;
+        throw err;
+      }
       const data = await res.json();
-      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      return extractGeminiText(data);
+    }
+
+    async function callGeminiAPI(promptOrOptions, customApiKey = null) {
+      const apiKey = sanitizeApiKey(customApiKey !== null ? customApiKey : getSavedApiKey());
+      if (!apiKey) return null;
+
+      const bodyObj = typeof promptOrOptions === 'string'
+        ? { contents: [{ role: 'user', parts: [{ text: promptOrOptions }] }] }
+        : promptOrOptions;
+
+      const pref = getPreferredGeminiModel();
+      const cachedActive = localStorage.getItem('eduhub_gemini_active_model') || '';
+      const candidates = [];
+      if (pref && pref !== 'auto') candidates.push(pref);
+      if (cachedActive && !candidates.includes(cachedActive)) candidates.push(cachedActive);
+      GEMINI_FALLBACK_MODELS.forEach(m => { if (!candidates.includes(m)) candidates.push(m); });
+
+      let lastErr = null;
+      for (const modelName of candidates) {
+        try {
+          const text = await requestGeminiModel(modelName, apiKey, bodyObj);
+          localStorage.setItem('eduhub_gemini_active_model', modelName);
+          updateApiKeyIndicators();
+          return text;
+        } catch (err) {
+          lastErr = err;
+          // Stop immediately on invalid API key or permission error (switching models won't fix a bad key)
+          if (err.status === 401 || err.status === 403 || (err.status === 400 && /API[_ ]?KEY|key/i.test(err.apiMessage || ''))) {
+            throw err;
+          }
+          // Otherwise (404 model not found, 429 quota on specific model, 503 overloaded), try next model
+        }
+      }
+
+      // Dynamic discovery fallback if all preset model names returned 404/unavailable
+      if (lastErr && (lastErr.status === 404 || lastErr.status === 429 || lastErr.status === 503)) {
+        const discovered = await discoverAvailableFlashModels(apiKey);
+        for (const modelName of discovered.slice(0, 4)) {
+          if (candidates.includes(modelName)) continue;
+          try {
+            const text = await requestGeminiModel(modelName, apiKey, bodyObj);
+            localStorage.setItem('eduhub_gemini_active_model', modelName);
+            updateApiKeyIndicators();
+            return text;
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+      }
+
+      throw lastErr || new Error('Không thể kết nối Gemini API');
+    }
+
+    async function testGeminiApiKey() {
+      const btn = document.getElementById('btn-test-api-key');
+      const box = document.getElementById('settings-api-test-result');
+      const rawKey = sanitizeApiKey(document.getElementById('settings-api-key').value);
+      box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-rose-50', 'border-rose-200', 'text-rose-700', 'bg-blue-50', 'border-blue-200', 'text-blue-700');
+
+      if (!rawKey) {
+        box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-700');
+        box.innerText = '⚠️ Bạn chưa dán Gemini API Key vào ô bên dưới!';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = '⏳ Đang kiểm tra...';
+      box.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-700');
+      box.innerText = '⏳ Đang kết nối thử tới Google Gemini API...';
+
+      try {
+        localStorage.setItem('eduhub_gemini_key', rawKey);
+        const modelChoice = document.getElementById('settings-gemini-model')?.value || 'auto';
+        localStorage.setItem('eduhub_gemini_model', modelChoice);
+        localStorage.removeItem('eduhub_gemini_active_model');
+
+        const reply = await callGeminiAPI('Reply with ONLY the word: OK', rawKey);
+        const usedModel = localStorage.getItem('eduhub_gemini_active_model') || 'gemini-flash';
+        box.classList.remove('bg-blue-50', 'border-blue-200', 'text-blue-700');
+        box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+        box.innerText = `✅ Kết nối thành công! Model hoạt động: ${usedModel}${reply ? ' (Phản hồi: ' + reply.slice(0, 30) + ')' : ''}`;
+        updateApiKeyIndicators();
+      } catch (e) {
+        box.classList.remove('bg-blue-50', 'border-blue-200', 'text-blue-700');
+        box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-700');
+        box.innerText = formatGeminiError(e);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '🧪 Kiểm tra Key';
+      }
     }
 
     async function generateAICircling(stage) {
@@ -2963,7 +3163,7 @@
           showToast('✨ Đã thêm câu hỏi mẫu! (Gắn Gemini API Key trong Cài đặt để tạo vô hạn)');
         }
       } catch (e) {
-        showToast('Không thể kết nối Gemini AI. Kiểm tra lại API Key trong mục ⚙️ Cài đặt.', true);
+        showToast(formatGeminiError(e), true);
       } finally {
         btn.innerText = '✨ Tạo thêm câu AI';
         btn.disabled = false;
@@ -2991,7 +3191,7 @@
           box.innerText = `🌟 Nhận xét nhanh (Chế độ Offline Demo):\n• Đã dùng: ${matchedChunks.length}/10 chunks mục tiêu (${matchedChunks.join(', ') || 'chưa có'}).\n• Còn thiếu: ${missing.length ? missing.join(', ') : 'Không thiếu cụm nào — Quá xuất sắc!'}\n• Lưu ý ngữ pháp: Kiểm tra động từ sau "Kevin / He" đã thêm -s/-es chưa (falls behind, pulls an all-nighter, makes up an excuse, gets away with it).\n• Mẹo: Mở ⚙️ Cài đặt & API Key ở thanh bên để Gemini phân tích chi tiết từng câu!`;
         }
       } catch (e) {
-        box.innerText = '❌ Lỗi kết nối Gemini API. Vui lòng kiểm tra lại API Key trong ⚙️ Cài đặt.';
+        box.innerText = formatGeminiError(e);
       }
     }
 
@@ -3001,13 +3201,30 @@
       if (isUser) {
         div.className = 'bg-blue-600 text-white p-3.5 rounded-2xl text-sm max-w-[85%] ml-auto whitespace-pre-line';
       } else if (isError) {
-        div.className = 'bg-rose-50 text-rose-700 p-3.5 rounded-2xl text-xs max-w-[85%] whitespace-pre-line';
+        div.className = 'bg-rose-50 border border-rose-200 text-rose-700 p-3.5 rounded-2xl text-xs max-w-[90%] whitespace-pre-line leading-relaxed';
       } else {
-        div.className = 'bg-slate-100 text-slate-800 p-3.5 rounded-2xl text-sm max-w-[85%] whitespace-pre-line';
+        div.className = 'bg-slate-100 text-slate-800 p-3.5 rounded-2xl text-sm max-w-[90%] whitespace-pre-line leading-relaxed';
       }
       div.textContent = text;
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function clearAIChat() {
+      aiChatHistory = [];
+      const chatBox = document.getElementById('ai-chat-messages');
+      if (chatBox) {
+        chatBox.innerHTML = `<div class="bg-blue-50 border border-blue-100 text-slate-800 p-3.5 rounded-2xl text-sm max-w-[85%]">
+          👋 Đã làm mới cuộc trò chuyện! Bạn muốn mình hỗ trợ <strong>thiết kế giáo án TPRS</strong>, tạo câu <strong>Circling</strong>, soạn <strong>Quiz</strong> hay tạo <strong>JSON buổi học</strong> nào?
+        </div>`;
+      }
+    }
+
+    function quickAskAI(promptText) {
+      const input = document.getElementById('ai-chat-input');
+      if (!input) return;
+      input.value = promptText;
+      sendAIChat();
     }
 
     async function sendAIChat() {
@@ -3018,14 +3235,31 @@
       input.value = '';
       appendChatBubble(msg, true);
       btn.disabled = true;
-      btn.innerText = '...';
+      btn.innerText = '⏳...';
+
+      const activeCourse = getActiveCourse();
+      const systemPrompt = `Bạn là Trợ lý Gia sư Tiếng Anh TPRS chuyên nghiệp trên nền tảng EduHub LMS (khóa học đang mở: ${activeCourse ? activeCourse.title : 'Tiếng Anh TPRS'}).
+Bạn hỗ trợ gia sư thiết kế giáo án TPRS (chọn Chunks tự nhiên, viết kịch bản truyện hài hước có đánh dấu [chunk] trong ngoặc vuông + bản dịch tiếng Việt, câu hỏi phản xạ Circling A/B/C, bài mẫu kể chuyện, Quiz MC/True-False/Fill, hoặc xuất đúng định dạng JSON buổi học cho EduHub LMS).
+Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp học bằng tiếng Việt (kèm phần tiếng Anh chuẩn).`;
+
+      aiChatHistory.push({ role: 'user', parts: [{ text: msg }] });
+      const recentContents = aiChatHistory.slice(-12);
 
       try {
-        const reply = await callGeminiAPI(`Bạn là trợ lý học tiếng Anh TPRS vui tính cho học sinh lớp 8 đang học chủ đề Kevin's Science Project (10 chunks: ${chunksData.map(c => c.base).join(', ')}). Trả lời ngắn gọn, dễ hiểu bằng tiếng Việt kèm ví dụ tiếng Anh đơn giản cho câu hỏi: "${msg}"`);
-        const text = reply || `💡 (Chế độ Demo chưa gắn API Key): Với câu hỏi "${msg}", bạn hãy thử đặt 1 câu với "Kevin pulls an all-nighter to meet a deadline" nhé! Bấm "🔑 Cấu hình API Key" ở góc trên để trò chuyện trực tiếp với Gemini.`;
-        appendChatBubble(text, false);
+        const reply = await callGeminiAPI({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: recentContents
+        });
+        if (reply === null) {
+          aiChatHistory.pop();
+          appendChatBubble(`💡 (Chế độ Demo chưa gắn API Key): Bấm "🔑 Cấu hình API Key" ở góc trên để dán Gemini API Key và thiết kế giáo án trực tiếp với AI nhé!`, false);
+        } else {
+          aiChatHistory.push({ role: 'model', parts: [{ text: reply }] });
+          appendChatBubble(reply, false);
+        }
       } catch (e) {
-        appendChatBubble('❌ Không gọi được API Gemini. Hãy kiểm tra lại API Key trong mục ⚙️ Cài đặt nhé.', false, true);
+        aiChatHistory.pop();
+        appendChatBubble(formatGeminiError(e), false, true);
       } finally {
         btn.disabled = false;
         btn.innerText = 'Gửi';
@@ -4307,7 +4541,7 @@
           box.innerText = `🌟 Nhận xét nhanh (Offline Demo):\n• Đã dùng: ${matched.length}/${chunks.length} chunks (${matched.join(', ') || 'chưa có'}).\n• Còn thiếu: ${missing.length ? missing.join(', ') : 'Đủ tất cả — Tuyệt vời!'}\n• Mẹo: Gắn Gemini API Key trong ⚙️ Cài đặt để AI sửa lỗi ngữ pháp chi tiết từng câu.`;
         }
       } catch (e) {
-        box.innerText = '❌ Lỗi kết nối Gemini API. Vui lòng kiểm tra lại API Key trong ⚙️ Cài đặt.';
+        box.innerText = formatGeminiError(e);
       }
     }
 
