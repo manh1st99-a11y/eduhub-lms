@@ -36,16 +36,20 @@
       border-radius: 6px;
       white-space: nowrap;
     }
-    body.focus-mode #app-sidebar {
+    body.focus-mode #app-sidebar,
+    body.lesson-fullscreen #app-sidebar {
       display: none !important;
     }
-    body.focus-mode #sticky-footer {
+    body.focus-mode #sticky-footer,
+    body.lesson-fullscreen #sticky-footer {
       left: 0 !important;
     }
-    body.focus-mode main {
-      max-width: 72rem;
+    body.focus-mode main,
+    body.lesson-fullscreen main {
+      max-width: 78rem;
     }
-    body.focus-mode .story-script-text {
+    body.focus-mode .story-script-text,
+    body.lesson-fullscreen .story-script-text {
       font-size: 1.25rem;
       line-height: 2rem;
     }
@@ -580,7 +584,7 @@
             </button>
             <button onclick="openUpdateModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
               <span class="flex items-center gap-3"><span>🔄</span> <span>Cập nhật & Sao lưu</span></span>
-              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v2.9</span>
+              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v2.10</span>
             </button>
           </div>
         </div>
@@ -628,6 +632,9 @@
           <button onclick="toggleFocusMode()" id="focus-mode-btn" class="hidden lg:inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer" title="Ẩn thanh bên & phóng chữ khi chia sẻ màn hình Zoom/Meet">
             🖥️ <span>Trình chiếu</span>
           </button>
+          <button onclick="toggleLessonFullscreen()" id="top-fs-btn" class="fs-toggle-btn hidden inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer" title="Mở / Thoát chế độ toàn màn hình (Fullscreen)">
+            ⛶ <span>Toàn màn hình</span>
+          </button>
           <div class="text-xs sm:text-sm flex items-center gap-1.5 font-semibold text-slate-400">
             <span class="hidden sm:inline">EduHub LMS</span>
             <span class="hidden sm:inline">/</span>
@@ -671,7 +678,8 @@
                   <p id="banner-sub" class="text-xs sm:text-sm text-sky-100 mt-0.5">10 Chunks mới + 2 Chunks ôn tập · Test ngưỡng tiếp thu</p>
                 </div>
               </div>
-              <div class="flex gap-2">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="toggleLessonFullscreen()" class="fs-toggle-btn bg-white/25 hover:bg-white/35 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer" title="Bật / Tắt toàn màn hình">⛶ Toàn màn hình</button>
                 <button onclick="openLessonFlow(1)" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">📘 Buổi 1</button>
                 <button onclick="openLessonFlow(2)" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">📗 Buổi 2</button>
               </div>
@@ -764,6 +772,7 @@
                 </div>
               </div>
               <div class="flex flex-wrap gap-2">
+                <button onclick="toggleLessonFullscreen()" class="fs-toggle-btn bg-white/25 hover:bg-white/35 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer" title="Bật / Tắt toàn màn hình">⛶ Toàn màn hình</button>
                 <button onclick="editCurrentCustomLesson()" class="tutor-only hidden bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">✏️ Sửa buổi này</button>
                 <button onclick="exportCustomLessonWord()" class="tutor-only hidden bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">📄 Xuất Word</button>
                 <button onclick="openView('library')" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">📚 Kho bài</button>
@@ -1392,7 +1401,7 @@
 
   <script>
     // ================= 1. STATE, CONSTANTS & HELPERS =================
-    const APP_VERSION = 'v2.9';
+    const APP_VERSION = 'v2.10';
     const APP_UPDATED_AT = '20/12/2026';
     const LIBRARY_STORAGE_KEY = 'eduhub_library';
     const STUDENTS_STORAGE_KEY = 'eduhub_students';
@@ -1758,6 +1767,44 @@
       a.click();
       showToast('💾 Đã tải xuống bản sao dự phòng (.html)!');
     }
+
+    function isNativeFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function syncFullscreenUI(active) {
+      document.body.classList.toggle('lesson-fullscreen', active);
+      document.querySelectorAll('.fs-toggle-btn').forEach(btn => {
+        btn.innerHTML = active ? '↙ <span>Thoát toàn màn hình</span>' : '⛶ <span>Toàn màn hình</span>';
+      });
+    }
+
+    async function toggleLessonFullscreen() {
+      const root = document.documentElement;
+      const canNative = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+      if (canNative) {
+        try {
+          if (isNativeFullscreen()) {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            syncFullscreenUI(false);
+          } else {
+            if (root.requestFullscreen) await root.requestFullscreen();
+            else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+            syncFullscreenUI(true);
+            showToast('⛶ Đã bật chế độ Toàn màn hình! (Bấm Esc hoặc nút Thoát để quay lại)');
+          }
+          return;
+        } catch (e) {}
+      }
+      // Graceful fallback (e.g. iOS Safari)
+      const nowActive = !document.body.classList.contains('lesson-fullscreen');
+      syncFullscreenUI(nowActive);
+      showToast(nowActive ? '⛶ Đã mở rộng toàn màn hình buổi học!' : 'Đã thoát chế độ toàn màn hình.');
+    }
+
+    document.addEventListener('fullscreenchange', () => syncFullscreenUI(isNativeFullscreen()));
+    document.addEventListener('webkitfullscreenchange', () => syncFullscreenUI(isNativeFullscreen()));
 
     function toggleFocusMode() {
       const active = document.body.classList.toggle('focus-mode');
@@ -2264,8 +2311,10 @@
       }
 
       const isLessonStep = ['l1-story', 'l1-retell', 'quiz1', 'stage1', 'stage2', 'pronounce', 'retell', 'quiz2'].includes(viewId);
+      const isAnyLesson = isLessonStep || viewId === 'custom-lesson';
       document.getElementById('lesson-banner-wrap').classList.toggle('hidden', !isLessonStep);
       document.getElementById('sticky-footer').classList.toggle('hidden', !isLessonStep);
+      document.getElementById('top-fs-btn')?.classList.toggle('hidden', !isAnyLesson);
       updateCheatBadgeVisibility();
 
       if (isLessonStep) renderBannerAndStepper();
