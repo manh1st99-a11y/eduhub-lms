@@ -19,6 +19,9 @@
       font-family: 'Inter', sans-serif;
       background-color: #f4f7fb;
       color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
     }
     .chunk-pill {
       background: #fef08a;
@@ -155,7 +158,7 @@
           📲 Cài đặt EduHub LMS vào Màn hình chính
         </button>
         <p class="text-[11px] text-slate-500 leading-relaxed">
-          • <strong>iPhone (Safari):</strong> Bấm nút <strong>Chia sẻ (⬆️)</strong> → <strong>Thêm vào MH chính</strong>.<br>
+          • <strong>iPad / iPhone (Safari):</strong> Bấm nút <strong>Chia sẻ (⬆️)</strong> ở thanh địa chỉ → chọn <strong>Thêm vào MH chính (Add to Home Screen)</strong> (hỗ trợ xoay ngang & Apple Pencil).<br>
           • <strong>Android (Chrome):</strong> Bấm <strong>⋮</strong> góc phải → <strong>Cài đặt ứng dụng / Thêm vào MH chính</strong>.
         </p>
       </div>
@@ -694,13 +697,13 @@
           <div id="gsheet-test-result" class="hidden text-xs font-semibold px-3 py-2 rounded-xl border"></div>
         </div>
 
-        <!-- 1-Click Link Phone Section -->
+        <!-- 1-Click Link Phone / iPad Section -->
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-2.5 text-xs text-slate-700">
-          <div class="font-extrabold text-emerald-900">📲 Kết nối Điện thoại trong 1 chạm (Không cần dán tay URL)</div>
-          <p class="text-[11px] text-emerald-800 leading-relaxed">Nếu bạn mở EduHub trên điện thoại qua link web (GitHub Pages), nhập link web đó vào ô dưới rồi bấm <strong>Copy Link đồng bộ gửi Zalo</strong>. Mở link đó 1 lần trên điện thoại là 2 máy tự động đồng bộ mãi mãi!</p>
+          <div class="font-extrabold text-emerald-900">📲 Kết nối iPad / Điện thoại trong 1 chạm</div>
+          <p class="text-[11px] text-emerald-800 leading-relaxed">Nhập link web EduHub (GitHub Pages) vào ô dưới rồi bấm <strong>Copy Link gửi iPad/ĐT</strong> qua Zalo. Mở link trên Safari iPad/iPhone là tự động tải toàn bộ dữ liệu.<br><em>💡 Mẹo riêng cho iPad/iPhone khi cài icon ra Màn hình chính:</em> Safari và App trên Màn hình chính của Apple lưu bộ nhớ tách riêng — sau khi thêm ra Màn hình chính, bạn chỉ cần mở icon EduHub trên iPad, bấm <strong>🔗 Copy riêng URL Apps Script</strong> dán vào 1 lần là đồng bộ mãi mãi!</p>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="cloud-mobile-web-url" type="url" placeholder="VD: https://tenban.github.io/eduhub-lms/" class="flex-1 bg-white border border-emerald-300 rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:border-emerald-500">
-            <button type="button" onclick="copyPhoneSyncLink()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer shrink-0">📲 Copy Link gửi ĐT</button>
+            <button type="button" onclick="copyPhoneSyncLink()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer shrink-0">📲 Copy Link gửi iPad/ĐT</button>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="copyRawSyncUrl()" class="bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold px-3 py-1.5 rounded-xl text-[11px] cursor-pointer">🔗 Copy riêng URL Apps Script</button>
@@ -807,6 +810,7 @@
         <button onclick="setSketchSize(14)" id="sk-size-14" class="px-2 py-1 rounded-lg text-slate-300 cursor-pointer">To</button>
       </div>
       <div class="flex items-center gap-1.5">
+        <button onclick="toggleSketchPencilOnly()" id="sk-pencil-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer" title="Trên iPad: chỉ nhận Apple Pencil, chống tỳ lòng bàn tay">🖊️ Pencil</button>
         <button onclick="toggleSketchWhiteboard()" id="sk-wb-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer" title="Chuyển nền trong suốt / bảng trắng">⬜ Bảng trắng</button>
         <button onclick="undoSketch()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer" title="Hoàn tác">↩️</button>
         <button onclick="clearSketch()" class="bg-slate-800 hover:bg-rose-700 text-slate-200 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer" title="Xóa toàn bộ">🗑️</button>
@@ -915,7 +919,7 @@
             </button>
             <button onclick="openUpdateModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
               <span class="flex items-center gap-3"><span>🔄</span> <span>Cập nhật & Sao lưu</span></span>
-              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v3.3</span>
+              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v3.4</span>
             </button>
           </div>
         </div>
@@ -1943,7 +1947,7 @@
 
   <script>
     // ================= 1. STATE, CONSTANTS & HELPERS =================
-    const APP_VERSION = 'v3.3';
+    const APP_VERSION = 'v3.4';
     const APP_UPDATED_AT = '21/12/2026';
     const LIBRARY_STORAGE_KEY = 'eduhub_library';
     const STUDENTS_STORAGE_KEY = 'eduhub_students';
@@ -3304,7 +3308,8 @@
           durationSec: storyRecSec,
           blobId: audioId
         });
-        uploadVoiceBlobInBackground(vaId, storyAudioBlob, `ThuAm_Buoi2_${Date.now()}.webm`);
+        const stExt = (storyAudioBlob.type || '').includes('mp4') ? 'm4a' : 'webm';
+        uploadVoiceBlobInBackground(vaId, storyAudioBlob, `ThuAm_Buoi2_${Date.now()}.${stExt}`);
         saveSubmissionLocal({
           category: 'Thu âm kể chuyện Buổi 2',
           score: `${storyRecSec}s`,
@@ -5840,7 +5845,8 @@ function doPost(e) {
 
     function getDeviceLabel() {
       const ua = navigator.userAgent || '';
-      if (/iPhone|iPad|iPod/i.test(ua)) return 'iPhone/iPad';
+      if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return 'iPad';
+      if (/iPhone|iPod/i.test(ua)) return 'iPhone';
       if (/Android/i.test(ua)) return 'Android';
       return 'May tinh';
     }
@@ -7715,7 +7721,9 @@ function doPost(e) {
         vaRecStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         vaRecChunks = [];
         vaRecSec = 0;
-        const opt = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 48000 } : {};
+        const vaMimePref = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+          : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+        const opt = vaMimePref ? { mimeType: vaMimePref, audioBitsPerSecond: 48000 } : {};
         vaRec = new MediaRecorder(vaRecStream, opt);
         vaRec.ondataavailable = e => { if (e.data.size > 0) vaRecChunks.push(e.data); };
         vaRec.onstop = async () => {
@@ -7725,7 +7733,9 @@ function doPost(e) {
           document.getElementById('va-btn-stop').classList.add('hidden');
           if (vaRecStream) { vaRecStream.getTracks().forEach(t => t.stop()); vaRecStream = null; }
           if (!vaRecChunks.length) return;
-          const blob = new Blob(vaRecChunks, { type: vaRec.mimeType || 'audio/webm' });
+          const actualMime = vaRec.mimeType || vaMimePref || 'audio/webm';
+          const blob = new Blob(vaRecChunks, { type: actualMime });
+          const ext = actualMime.includes('mp4') ? 'm4a' : 'webm';
           const blobId = 'va_audio_' + Date.now();
           await saveAudioBlobToDB(blobId, blob);
           const focused = getTutorFocusStudent();
@@ -7743,7 +7753,7 @@ function doPost(e) {
             fileSizeMB: (blob.size / (1024 * 1024)).toFixed(2),
             blobId
           });
-          uploadVoiceBlobInBackground(vaId, blob, `EduHub_Voice_B${sessionNum}_${Date.now()}.webm`);
+          uploadVoiceBlobInBackground(vaId, blob, `EduHub_Voice_B${sessionNum}_${Date.now()}.${ext}`);
           renderVoiceArchiveView();
           showToast(`🎙️ Đã lưu bản ghi "${label}" (Buổi ${sessionNum}) vào Kho so sánh A/B!`);
         };
@@ -8053,6 +8063,19 @@ function doPost(e) {
     // ---- QUICK SKETCHPAD OVERLAY ----
     let skCtx = null, skDrawing = false, skTool = 'pen', skColor = '#ef4444', skSize = 3, skWhiteboard = false;
     let skUndoStack = [];
+    let skPencilOnly = false;
+
+    function toggleSketchPencilOnly() {
+      skPencilOnly = !skPencilOnly;
+      const btn = document.getElementById('sk-pencil-btn');
+      if (btn) {
+        btn.className = skPencilOnly
+          ? 'bg-amber-400 text-slate-950 px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer'
+          : 'bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer';
+        btn.innerText = skPencilOnly ? '🖊️ Chỉ Pencil: BẬT' : '🖊️ Pencil';
+      }
+      showToast(skPencilOnly ? '🖊️ Đã bật chế độ Chỉ Apple Pencil (chống tỳ lòng bàn tay trên iPad)!' : '👆 Đã cho phép vẽ bằng cả tay & Apple Pencil.');
+    }
 
     function resizeSketchpadCanvas(preserve = true) {
       const canvas = document.getElementById('sketchpad-canvas');
@@ -8083,6 +8106,8 @@ function doPost(e) {
       };
 
       canvas.addEventListener('pointerdown', (e) => {
+        if (skPencilOnly && e.pointerType === 'touch') return;
+        e.preventDefault();
         if (!skCtx) resizeSketchpadCanvas(false);
         canvas.setPointerCapture(e.pointerId);
         skDrawing = true;
