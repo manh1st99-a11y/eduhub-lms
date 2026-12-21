@@ -884,46 +884,51 @@
             </button>
             <button onclick="openUpdateModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
               <span class="flex items-center gap-3"><span>🔄</span> <span>Cập nhật & Sao lưu</span></span>
-              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v3.1</span>
+              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v3.2</span>
             </button>
           </div>
         </div>
 
-        <!-- Menu Group 3: Tutor Management (Student-First Personalization) -->
+        <!-- Menu Group 3: Tutor Management (Expandable Student Account Tree) -->
         <div class="tutor-only hidden px-3 py-2 space-y-2">
-          <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-amber-500/80">Quản lý Gia sư</div>
-
-          <!-- Student Focus Selector BEFORE sub-items -->
-          <div class="px-1">
-            <div class="flex items-center justify-between px-2 mb-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">🎒 Chọn Học sinh</span>
-              <button onclick="openStudentModal()" class="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer" title="Tạo học sinh mới">+ Tạo HS</button>
-            </div>
-            <select id="tutor-active-student-select" onchange="setTutorFocusStudent(this.value)" class="w-full bg-slate-800 hover:bg-slate-700/90 text-amber-200 text-xs font-extrabold px-2.5 py-2 rounded-xl border border-amber-500/40 focus:outline-none focus:border-amber-400 cursor-pointer"></select>
-            <div id="sidebar-student-style-hint" class="hidden mt-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800/70 border border-slate-700 text-[10px] text-slate-300 leading-snug"></div>
+          <div class="flex items-center justify-between px-3">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-500/80">Quản lý Gia sư</span>
+            <button onclick="openStudentModal()" class="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer" title="Tạo tài khoản học sinh mới">+ Tạo HS</button>
           </div>
 
-          <div class="space-y-1">
-            <button onclick="openView('calendar')" id="nav-calendar" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-emerald-300 hover:bg-slate-800 transition cursor-pointer">
-              <span class="flex items-center gap-3"><span>📅</span> <span>Lịch dạy trong tháng</span></span>
-              <span id="sidebar-cal-count" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">0</span>
+          <!-- Top Student Accounts Page Button -->
+          <button onclick="openView('students')" id="nav-students" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-sky-300 hover:bg-slate-800 transition cursor-pointer">
+            <span class="flex items-center gap-3"><span>👥</span> <span>Tài khoản Học sinh</span></span>
+            <span id="sidebar-stu-count" class="text-[10px] bg-sky-500/20 text-sky-300 px-1.5 py-0.5 rounded-md font-bold">1</span>
+          </button>
+
+          <!-- Clickable Student Accounts: clicking any student expands Khóa học, Lịch học, Kho ghi âm, Lỗi sai, Bài tập, Bảng điểm -->
+          <div id="sidebar-student-tree" class="space-y-1.5"></div>
+
+          <!-- Collapsible All-Students Overview -->
+          <div class="pt-1 border-t border-slate-800/80 space-y-1">
+            <button onclick="toggleSidebarAllOverview()" id="sidebar-all-toggle-btn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 transition cursor-pointer">
+              <span class="flex items-center gap-2"><span>🌐</span> <span>Tổng quan tất cả HS</span></span>
+              <span id="sidebar-all-chevron" class="text-[10px]">▸</span>
             </button>
-            <button onclick="openView('voice-archive')" id="nav-voice-archive" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-violet-300 hover:bg-slate-800 transition cursor-pointer">
-              <span class="flex items-center gap-3"><span>🎧</span> <span>Kho ghi âm A/B</span></span>
-              <span id="sidebar-voice-count" class="text-[10px] bg-violet-500/20 text-violet-300 px-1.5 py-0.5 rounded-md font-bold">0</span>
-            </button>
-            <button onclick="openView('insights')" id="nav-insights" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-rose-300 hover:bg-slate-800 transition cursor-pointer">
-              <span class="flex items-center gap-3"><span>🧠</span> <span>Lỗi sai & Ôn tập</span></span>
-              <span id="sidebar-mistake-count" class="text-[10px] bg-rose-500/20 text-rose-300 px-1.5 py-0.5 rounded-md font-bold">0</span>
-            </button>
-            <button onclick="openView('students')" id="nav-students" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-sky-300 hover:bg-slate-800 transition cursor-pointer">
-              <span class="flex items-center gap-3"><span>👥</span> <span>Tài khoản Học sinh</span></span>
-              <span id="sidebar-stu-count" class="text-[10px] bg-sky-500/20 text-sky-300 px-1.5 py-0.5 rounded-md font-bold">1</span>
-            </button>
-            <button onclick="openView('gradebook')" id="nav-gradebook" class="side-nav w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-amber-300 hover:bg-slate-800 transition cursor-pointer">
-              <span>📊</span> <span>Bảng điểm & Bài nộp</span>
-            </button>
-            <button onclick="exportWordDoc()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-emerald-300 hover:bg-slate-800 transition cursor-pointer">
+            <div id="sidebar-all-submenu" class="hidden pl-3 ml-2 border-l border-slate-700/80 space-y-1">
+              <button onclick="openAllStudentsSubView('calendar')" id="nav-calendar" class="side-nav w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-emerald-300 hover:bg-slate-800 transition cursor-pointer">
+                <span class="flex items-center gap-2"><span>📅</span> <span>Lịch dạy chung</span></span>
+                <span id="sidebar-cal-count" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">0</span>
+              </button>
+              <button onclick="openAllStudentsSubView('voice-archive')" id="nav-voice-archive" class="side-nav w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-violet-300 hover:bg-slate-800 transition cursor-pointer">
+                <span class="flex items-center gap-2"><span>🎧</span> <span>Kho ghi âm chung</span></span>
+                <span id="sidebar-voice-count" class="text-[10px] bg-violet-500/20 text-violet-300 px-1.5 py-0.5 rounded-md font-bold">0</span>
+              </button>
+              <button onclick="openAllStudentsSubView('insights')" id="nav-insights" class="side-nav w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:bg-slate-800 transition cursor-pointer">
+                <span class="flex items-center gap-2"><span>🧠</span> <span>Lỗi sai chung</span></span>
+                <span id="sidebar-mistake-count" class="text-[10px] bg-rose-500/20 text-rose-300 px-1.5 py-0.5 rounded-md font-bold">0</span>
+              </button>
+              <button onclick="openAllStudentsSubView('gradebook')" id="nav-gradebook" class="side-nav w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold text-amber-300 hover:bg-slate-800 transition cursor-pointer">
+                <span>📊</span> <span>Bảng điểm chung</span>
+              </button>
+            </div>
+            <button onclick="exportWordDoc()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-emerald-300 hover:bg-slate-800 transition cursor-pointer">
               <span>📄</span> <span>Xuất giáo án Word đầy đủ</span>
             </button>
           </div>
@@ -992,22 +997,25 @@
       <!-- MAIN CONTENT AREA -->
       <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-5">
 
-        <!-- TUTOR INDIVIDUALIZED STUDENT CONTEXT BAR (Shown on Calendar, Voice Archive, Insights, Gradebook, Homework) -->
-        <div id="tutor-student-context-bar" class="hidden bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 text-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-700 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-start gap-3 min-w-0 flex-1">
-            <div id="tsc-avatar" class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center text-sm shrink-0">👥</div>
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full">Hồ sơ cá thể hóa</span>
-                <span id="tsc-name" class="font-extrabold text-sm sm:text-base text-white">Tất cả học sinh</span>
+        <!-- TUTOR INDIVIDUALIZED STUDENT CONTEXT BAR -->
+        <div id="tutor-student-context-bar" class="hidden bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 text-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-700 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0 flex-1">
+              <div id="tsc-avatar" class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center text-sm shrink-0">👥</div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full">Hồ sơ cá thể hóa</span>
+                  <span id="tsc-name" class="font-extrabold text-sm sm:text-base text-white">Tất cả học sinh</span>
+                </div>
+                <p id="tsc-style" class="text-xs text-slate-300 mt-0.5 leading-snug">Chọn 1 học sinh cụ thể để xem riêng Khóa học, Lịch học, Ghi âm A/B, Lỗi sai, Bài tập và Bảng điểm.</p>
               </div>
-              <p id="tsc-style" class="text-xs text-slate-300 mt-0.5 leading-snug">Chọn 1 học sinh cụ thể để xem riêng Lịch dạy, Ghi âm A/B, Lỗi sai, Bài tập và Bảng điểm của em đó.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <select id="tsc-student-select" onchange="setTutorFocusStudent(this.value)" class="bg-slate-800 text-amber-200 border border-slate-600 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer"></select>
+              <button id="tsc-edit-btn" onclick="editFocusedStudentProfile()" class="hidden bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">✏️ Sửa hồ sơ</button>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <select id="tsc-student-select" onchange="setTutorFocusStudent(this.value)" class="bg-slate-800 text-amber-200 border border-slate-600 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer"></select>
-            <button id="tsc-edit-btn" onclick="editFocusedStudentProfile()" class="hidden bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">✏️ Sửa hồ sơ</button>
-          </div>
+          <div id="tsc-quick-nav" class="hidden flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/10"></div>
         </div>
 
         <!-- HERO BANNER + INTERACTIVE STEPPER (Shown inside Lesson 1 & Lesson 2) -->
@@ -1900,7 +1908,7 @@
 
   <script>
     // ================= 1. STATE, CONSTANTS & HELPERS =================
-    const APP_VERSION = 'v3.1';
+    const APP_VERSION = 'v3.2';
     const APP_UPDATED_AT = '21/12/2026';
     const LIBRARY_STORAGE_KEY = 'eduhub_library';
     const STUDENTS_STORAGE_KEY = 'eduhub_students';
@@ -2852,6 +2860,7 @@
       document.getElementById('sticky-footer').classList.toggle('hidden', !isLessonStep);
       document.getElementById('top-fs-btn')?.classList.toggle('hidden', !isAnyLesson);
       updateCheatBadgeVisibility();
+      renderTutorStudentSelector();
       renderTutorStudentContextBar();
 
       if (isLessonStep) renderBannerAndStepper();
@@ -4408,6 +4417,8 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
         if (idx >= 0) students[idx] = { ...students[idx], ...record };
       } else {
         students.unshift(record);
+        expandedSidebarStudentId = record.id;
+        expandedStudentCards.add(record.id);
       }
 
       saveStudents(students);
@@ -4462,7 +4473,8 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
       if (!target) return;
       if (!confirm(`Xóa tài khoản học sinh "${target.fullName}" (@${target.username})?`)) return;
       saveStudents(students.filter(s => s.id !== studentId));
-      renderStudentsView();
+      expandedStudentCards.delete(studentId);
+      refreshAllLibraryUI();
       showToast(`🗑️ Đã xóa tài khoản ${target.fullName}.`);
     }
 
@@ -4494,48 +4506,89 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
         return;
       }
 
+      const focusStuId = getTutorFocusStudentId();
       box.innerHTML = filtered.map(s => {
         const isActive = s.active !== false;
         const showPass = revealedStudentPasswords.has(s.id);
-        const grantedCourses = (s.courseIds || [])
-          .map(cid => lib.courses.find(c => c.id === cid))
-          .filter(Boolean);
+        const isExpanded = expandedStudentCards.has(s.id);
+        const isFocused = focusStuId === s.id;
+        const st = getStudentStats(s);
+        const grantedCourses = st.courses;
 
         const coursePills = grantedCourses.length
-          ? grantedCourses.map(c => `<span class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(c.icon || '🎓')} ${escapeHtml(c.title)}</span>`).join('')
+          ? grantedCourses.map(c => `<button type="button" onclick="event.stopPropagation(); openStudentSubView('${escapeHtml(s.id)}', 'courses', '${escapeHtml(c.id)}')" class="inline-flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full transition cursor-pointer" title="Mở khóa học này cho ${escapeHtml(s.fullName)}">${escapeHtml(c.icon || '🎓')} ${escapeHtml(c.title)}</button>`).join('')
           : `<span class="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">⚠️ Chưa cấp khóa nào</span>`;
 
-        return `<div class="p-4 rounded-2xl border ${isActive ? 'border-slate-200 bg-white' : 'border-rose-200 bg-rose-50/30'} shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div class="space-y-2 min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="w-9 h-9 rounded-full ${isActive ? 'bg-blue-600' : 'bg-slate-400'} text-white font-extrabold text-xs flex items-center justify-center shrink-0">${escapeHtml(s.fullName.slice(0, 2).toUpperCase())}</div>
-              <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-extrabold text-slate-900 text-sm sm:text-base">${escapeHtml(s.fullName)}</span>
-                  <span class="text-xs font-mono font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">@${escapeHtml(s.username)}</span>
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${isActive ? '🟢 Hoạt động' : '🔴 Đã khóa'}</span>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-0.5">
-                  <span>Mật khẩu: <strong class="font-mono text-slate-800">${showPass ? escapeHtml(s.password) : '••••••'}</strong></span>
-                  <button onclick="toggleRevealStudentPass('${escapeHtml(s.id)}')" class="text-blue-600 hover:underline font-bold cursor-pointer">${showPass ? 'Ẩn' : '👁️ Hiện'}</button>
-                  ${s.note ? `<span>· ${escapeHtml(s.note)}</span>` : ''}
+        return `<div class="rounded-2xl border-2 transition ${isExpanded ? 'border-blue-400 bg-white shadow-md' : (isFocused ? 'border-amber-300 bg-white shadow-xs' : (isActive ? 'border-slate-200 bg-white hover:border-blue-300' : 'border-rose-200 bg-rose-50/30'))}">
+          <!-- Clickable Student Header -->
+          <div onclick="toggleStudentCardExpand('${escapeHtml(s.id)}')" class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer select-none">
+            <div class="space-y-1.5 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <div class="w-10 h-10 rounded-full ${isActive ? 'bg-blue-600' : 'bg-slate-400'} text-white font-extrabold text-xs flex items-center justify-center shrink-0">${escapeHtml(s.fullName.slice(0, 2).toUpperCase())}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-extrabold text-slate-900 text-sm sm:text-base">${escapeHtml(s.fullName)}</span>
+                    <span class="text-xs font-mono font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">@${escapeHtml(s.username)}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${isActive ? '🟢 Hoạt động' : '🔴 Đã khóa'}</span>
+                    <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isExpanded ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}">${isExpanded ? '▴ Thu gọn mục con' : '▾ Nhấn để mở mục con'}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-0.5">
+                    <span>Mật khẩu: <strong class="font-mono text-slate-800">${showPass ? escapeHtml(s.password) : '••••••'}</strong></span>
+                    <button type="button" onclick="event.stopPropagation(); toggleRevealStudentPass('${escapeHtml(s.id)}')" class="text-blue-600 hover:underline font-bold cursor-pointer">${showPass ? 'Ẩn' : '👁️ Hiện'}</button>
+                    ${s.note ? `<span>· ${escapeHtml(s.note)}</span>` : ''}
+                  </div>
                 </div>
               </div>
+              ${s.learningStyle ? `<div class="text-xs text-violet-800 bg-violet-50 border border-violet-100 rounded-xl px-3 py-1.5 mt-1">🧩 <strong>Phong cách học:</strong> ${escapeHtml(s.learningStyle)}</div>` : ''}
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 pt-1">
-              <span class="text-[11px] font-bold text-slate-400 mr-1">Quyền khóa học:</span>
-              ${coursePills}
+
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+              <button type="button" onclick="openStudentModal('${escapeHtml(s.id)}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">✏️ Sửa & Cấp quyền</button>
+              <button type="button" onclick="copyStudentInvite('${escapeHtml(s.id)}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer" title="Sao chép tài khoản gửi Zalo">📋 Copy Zalo</button>
+              <button type="button" onclick="toggleStudentActive('${escapeHtml(s.id)}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-2 rounded-xl cursor-pointer" title="${isActive ? 'Tạm khóa tài khoản' : 'Mở lại tài khoản'}">${isActive ? '🔒' : '🔓'}</button>
+              <button type="button" onclick="deleteStudent('${escapeHtml(s.id)}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-2 rounded-xl cursor-pointer" title="Xóa tài khoản">🗑️</button>
             </div>
-            ${s.learningStyle ? `<div class="text-xs text-violet-800 bg-violet-50 border border-violet-100 rounded-xl px-3 py-1.5 mt-1">🧩 <strong>Phong cách học:</strong> ${escapeHtml(s.learningStyle)}</div>` : ''}
           </div>
 
-          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-            <button onclick="focusStudentAndInspect('${escapeHtml(s.id)}')" class="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-xl cursor-pointer" title="Quản lý riêng lịch dạy, ghi âm & lỗi sai của em này">🎯 Quản lý riêng</button>
-            <button onclick="openStudentModal('${escapeHtml(s.id)}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">✏️ Sửa & Cấp quyền</button>
-            <button onclick="copyStudentInvite('${escapeHtml(s.id)}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer" title="Sao chép tài khoản gửi Zalo">📋 Copy Zalo</button>
-            <button onclick="toggleStudentActive('${escapeHtml(s.id)}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-2 rounded-xl cursor-pointer" title="${isActive ? 'Tạm khóa tài khoản' : 'Mở lại tài khoản'}">${isActive ? '🔒' : '🔓'}</button>
-            <button onclick="deleteStudent('${escapeHtml(s.id)}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-2 rounded-xl cursor-pointer" title="Xóa tài khoản">🗑️</button>
-          </div>
+          <!-- Expanded Sub-Fields Panel (Nhảy ra khi nhấn vào tài khoản học sinh) -->
+          ${isExpanded ? `<div class="px-4 pb-4 pt-3 border-t border-blue-100 bg-gradient-to-b from-blue-50/50 to-slate-50/60 rounded-b-2xl space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700">📂 Hồ sơ cá thể hóa của ${escapeHtml(s.fullName)} — Chọn mục cần xem</div>
+              <div class="flex flex-wrap items-center gap-1.5">${coursePills}</div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              <button type="button" onclick="openStudentSubView('${escapeHtml(s.id)}', 'courses')" class="text-left p-3 rounded-xl bg-white hover:bg-blue-50 border border-blue-200/80 hover:border-blue-400 shadow-xs transition cursor-pointer group">
+                <div class="flex items-center justify-between"><span class="text-lg">📚</span><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">${st.courses.length}</span></div>
+                <div class="text-xs font-extrabold text-slate-800 group-hover:text-blue-700 mt-1.5">Khóa học</div>
+                <div class="text-[10px] text-slate-500 mt-0.5 truncate">${st.courses.length ? escapeHtml(st.courses[0].title) : 'Chưa cấp khóa'}</div>
+              </button>
+              <button type="button" onclick="openStudentSubView('${escapeHtml(s.id)}', 'calendar')" class="text-left p-3 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200/80 hover:border-emerald-400 shadow-xs transition cursor-pointer group">
+                <div class="flex items-center justify-between"><span class="text-lg">📅</span><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">${st.calMonth}</span></div>
+                <div class="text-xs font-extrabold text-slate-800 group-hover:text-emerald-700 mt-1.5">Lịch học</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">${st.calMonth} buổi tháng · ${st.calTotal} tổng</div>
+              </button>
+              <button type="button" onclick="openStudentSubView('${escapeHtml(s.id)}', 'voice-archive')" class="text-left p-3 rounded-xl bg-white hover:bg-violet-50 border border-violet-200/80 hover:border-violet-400 shadow-xs transition cursor-pointer group">
+                <div class="flex items-center justify-between"><span class="text-lg">🎧</span><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">${st.voiceCount}</span></div>
+                <div class="text-xs font-extrabold text-slate-800 group-hover:text-violet-700 mt-1.5">Kho ghi âm</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">So sánh tiến bộ A/B</div>
+              </button>
+              <button type="button" onclick="openStudentSubView('${escapeHtml(s.id)}', 'insights')" class="text-left p-3 rounded-xl bg-white hover:bg-rose-50 border border-rose-200/80 hover:border-rose-400 shadow-xs transition cursor-pointer group">
+                <div class="flex items-center justify-between"><span class="text-lg">🧠</span><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${st.mistakeCount}</span></div>
+                <div class="text-xs font-extrabold text-slate-800 group-hover:text-rose-700 mt-1.5">Lỗi sai</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">${st.mistakeCount > 0 ? 'Cần tạo bài ôn' : 'Chưa có lỗi tồn'}</div>
+              </button>
+              <button type="button" onclick="openStudentSubView('${escapeHtml(s.id)}', 'homework')" class="text-left p-3 rounded-xl bg-white hover:bg-sky-50 border border-sky-200/80 hover:border-sky-400 shadow-xs transition cursor-pointer group">
+                <div class="flex items-center justify-between"><span class="text-lg">📝</span><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">${st.hwCount}</span></div>
+                <div class="text-xs font-extrabold text-slate-800 group-hover:text-sky-700 mt-1.5">Bài tập</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">${st.hwUngraded > 0 ? `${st.hwUngraded} bài chờ chấm` : 'Giao & chấm bài'}</div>
+              </button>
+              <button type="button" onclick="openStudentSubView('${escapeHtml(s.id)}', 'gradebook')" class="text-left p-3 rounded-xl bg-white hover:bg-amber-50 border border-amber-200/80 hover:border-amber-400 shadow-xs transition cursor-pointer group">
+                <div class="flex items-center justify-between"><span class="text-lg">📊</span><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${st.gradeCount}</span></div>
+                <div class="text-xs font-extrabold text-slate-800 group-hover:text-amber-800 mt-1.5">Bảng điểm</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Lịch sử Quiz & bài nộp</div>
+              </button>
+            </div>
+          </div>` : ''}
         </div>`;
       }).join('');
     }
@@ -6409,6 +6462,11 @@ function doPost(e) {
     // ================= 13D. STUDENT-FIRST PERSONALIZATION, CALENDAR, VOICE A/B, MISTAKE BANK & SKETCHPAD =================
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth(); // 0..11
+    let expandedSidebarStudentId = localStorage.getItem(TUTOR_FOCUS_STUDENT_KEY) && localStorage.getItem(TUTOR_FOCUS_STUDENT_KEY) !== 'ALL'
+      ? localStorage.getItem(TUTOR_FOCUS_STUDENT_KEY)
+      : null;
+    let sidebarAllOverviewOpen = false;
+    const expandedStudentCards = new Set(expandedSidebarStudentId ? [expandedSidebarStudentId] : []);
 
     function getTutorFocusStudentId() {
       return localStorage.getItem(TUTOR_FOCUS_STUDENT_KEY) || 'ALL';
@@ -6420,28 +6478,126 @@ function doPost(e) {
       return loadStudents().find(s => s.id === id) || null;
     }
 
+    function studentMatchesItem(stu, item) {
+      if (!stu || !item) return true;
+      if (item.studentId && item.studentId === stu.id) return true;
+      const recName = normalizeAnswer(item.studentName || item.student || '');
+      return Boolean(recName && recName === normalizeAnswer(stu.fullName));
+    }
+
     function matchesTutorFocusStudent(item) {
       if (currentRole !== 'tutor') return true;
       const stu = getTutorFocusStudent();
       if (!stu) return true;
-      if (item.studentId && item.studentId === stu.id) return true;
-      const recName = normalizeAnswer(item.studentName || item.student || '');
-      return recName && recName === normalizeAnswer(stu.fullName);
+      return studentMatchesItem(stu, item);
+    }
+
+    function getStudentStats(stu) {
+      const lib = loadLibrary();
+      const courses = (stu.courseIds || []).map(cid => lib.courses.find(c => c.id === cid)).filter(Boolean);
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const calAll = loadCalendarSessions().filter(c => studentMatchesItem(stu, c));
+      const calMonth = calAll.filter(c => String(c.date || '').startsWith(ym)).length;
+      const voiceCount = loadVoiceArchive().filter(v => studentMatchesItem(stu, v)).length;
+      const mistakeCount = loadMistakeBank().filter(m => !m.mastered && studentMatchesItem(stu, m)).length;
+      const hwAll = loadAssignments().filter(a => a.targetAll !== false || (Array.isArray(a.targetStudentIds) && a.targetStudentIds.includes(stu.id)));
+      const hwUngraded = loadHwSubmissions().filter(s => !s.score && studentMatchesItem(stu, s)).length;
+      const gradeCount = JSON.parse(localStorage.getItem('eduhub_submissions') || '[]').filter(g => studentMatchesItem(stu, g)).length;
+      return {
+        courses,
+        calMonth,
+        calTotal: calAll.length,
+        voiceCount,
+        mistakeCount,
+        hwCount: hwAll.length,
+        hwUngraded,
+        gradeCount
+      };
     }
 
     function setTutorFocusStudent(studentId) {
-      localStorage.setItem(TUTOR_FOCUS_STUDENT_KEY, studentId || 'ALL');
+      const nextId = studentId || 'ALL';
+      localStorage.setItem(TUTOR_FOCUS_STUDENT_KEY, nextId);
+      if (nextId !== 'ALL') {
+        expandedSidebarStudentId = nextId;
+        expandedStudentCards.add(nextId);
+      }
       refreshAllLibraryUI();
       const stu = getTutorFocusStudent();
       showToast(stu ? `🎒 Đã chuyển hồ sơ quản lý sang: ${stu.fullName}` : '👥 Đang xem tổng quan tất cả học sinh');
     }
 
-    function focusStudentAndInspect(studentId) {
+    function toggleSidebarStudentAccordion(studentId) {
+      if (expandedSidebarStudentId === studentId) {
+        expandedSidebarStudentId = null;
+        renderTutorStudentSelector();
+        return;
+      }
+      expandedSidebarStudentId = studentId;
+      expandedStudentCards.add(studentId);
       localStorage.setItem(TUTOR_FOCUS_STUDENT_KEY, studentId);
       refreshAllLibraryUI();
+    }
+
+    function toggleSidebarAllOverview() {
+      sidebarAllOverviewOpen = !sidebarAllOverviewOpen;
+      const sub = document.getElementById('sidebar-all-submenu');
+      const chev = document.getElementById('sidebar-all-chevron');
+      if (sub) sub.classList.toggle('hidden', !sidebarAllOverviewOpen);
+      if (chev) chev.innerText = sidebarAllOverviewOpen ? '▾' : '▸';
+    }
+
+    function toggleStudentCardExpand(studentId) {
+      if (expandedStudentCards.has(studentId)) {
+        expandedStudentCards.delete(studentId);
+      } else {
+        expandedStudentCards.add(studentId);
+        expandedSidebarStudentId = studentId;
+        localStorage.setItem(TUTOR_FOCUS_STUDENT_KEY, studentId);
+        renderTutorStudentSelector();
+        updateHomeworkSidebarBadge();
+        updateTutorToolsSidebarBadges();
+      }
+      renderStudentsView();
+    }
+
+    function openStudentSubView(studentId, target, courseId = '') {
+      localStorage.setItem(TUTOR_FOCUS_STUDENT_KEY, studentId);
+      expandedSidebarStudentId = studentId;
+      expandedStudentCards.add(studentId);
       const stu = getTutorFocusStudent();
-      openView('insights');
-      if (stu) showToast(`🎯 Đang quản lý riêng hồ sơ: ${stu.fullName}`);
+      if (target === 'courses') {
+        const lib = loadLibrary();
+        const chosenCourseId = courseId || (stu?.courseIds || []).find(cid => lib.courses.some(c => c.id === cid));
+        if (chosenCourseId && lib.activeCourseId !== chosenCourseId) {
+          lib.activeCourseId = chosenCourseId;
+          saveLibrary(lib);
+        }
+        refreshAllLibraryUI();
+        openView('dashboard');
+        if (stu) showToast(chosenCourseId ? `📚 Đang mở khóa học của ${stu.fullName}` : `⚠️ ${stu.fullName} chưa được cấp khóa học nào — bấm Sửa hồ sơ để cấp!`);
+        return;
+      }
+      refreshAllLibraryUI();
+      openView(target);
+      toggleMobileSidebar(false);
+    }
+
+    function openAllStudentsSubView(viewId) {
+      localStorage.setItem(TUTOR_FOCUS_STUDENT_KEY, 'ALL');
+      sidebarAllOverviewOpen = true;
+      const sub = document.getElementById('sidebar-all-submenu');
+      const chev = document.getElementById('sidebar-all-chevron');
+      if (sub) sub.classList.remove('hidden');
+      if (chev) chev.innerText = '▾';
+      refreshAllLibraryUI();
+      openView(viewId);
+      toggleMobileSidebar(false);
+    }
+
+    function focusStudentAndInspect(studentId) {
+      openStudentSubView(studentId, 'insights');
     }
 
     function editFocusedStudentProfile() {
@@ -6454,44 +6610,99 @@ function doPost(e) {
       const curId = getTutorFocusStudentId();
       const validId = (curId !== 'ALL' && students.some(s => s.id === curId)) ? curId : 'ALL';
       if (validId !== curId) localStorage.setItem(TUTOR_FOCUS_STUDENT_KEY, validId);
+      if (expandedSidebarStudentId && !students.some(s => s.id === expandedSidebarStudentId)) {
+        expandedSidebarStudentId = null;
+      }
 
       const opts = `<option value="ALL">👥 Tất cả học sinh (${students.length})</option>` +
         students.map(s => `<option value="${escapeHtml(s.id)}" ${s.id === validId ? 'selected' : ''}>🎒 ${escapeHtml(s.fullName)} (@${escapeHtml(s.username)})</option>`).join('');
 
-      const sideSel = document.getElementById('tutor-active-student-select');
-      if (sideSel) sideSel.innerHTML = opts;
       const barSel = document.getElementById('tsc-student-select');
       if (barSel) barSel.innerHTML = opts;
 
-      const stu = getTutorFocusStudent();
-      const hintEl = document.getElementById('sidebar-student-style-hint');
-      if (hintEl) {
-        if (stu) {
-          hintEl.classList.remove('hidden');
-          hintEl.innerHTML = `<span class="text-amber-300 font-bold">🧩 Cách học:</span> ${escapeHtml(stu.learningStyle || stu.note || 'Chưa ghi chú phong cách học')}`;
-        } else {
-          hintEl.classList.add('hidden');
-        }
+      const stuBadge = document.getElementById('sidebar-stu-count');
+      if (stuBadge) stuBadge.innerText = String(students.length);
+
+      const tree = document.getElementById('sidebar-student-tree');
+      if (!tree) return;
+      if (!students.length) {
+        tree.innerHTML = `<div class="px-3 py-2 text-[11px] text-slate-400 italic">Chưa có học sinh. Bấm + Tạo HS ở trên.</div>`;
+        return;
       }
+
+      tree.innerHTML = students.map(s => {
+        const isOpen = expandedSidebarStudentId === s.id;
+        const isFocused = validId === s.id;
+        const st = getStudentStats(s);
+        const subBtn = (viewKey, icon, label, countText, colorCls) => {
+          const isCur = isFocused && ((viewKey === 'courses' && currentView === 'dashboard') || currentView === viewKey);
+          const activeCls = isCur ? 'bg-blue-600 text-white shadow-xs' : `${colorCls} hover:bg-slate-800`;
+          return `<button type="button" onclick="openStudentSubView('${escapeHtml(s.id)}', '${viewKey}')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${activeCls}">
+            <span class="flex items-center gap-2 truncate"><span>${icon}</span><span class="truncate">${label}</span></span>
+            ${countText !== '' ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md font-bold ${isCur ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-300'}">${countText}</span>` : ''}
+          </button>`;
+        };
+
+        return `<div class="rounded-xl transition ${isOpen ? 'bg-slate-800/70 border border-amber-500/30 pb-1.5' : 'bg-slate-800/30 hover:bg-slate-800/60 border border-transparent'}">
+          <button type="button" onclick="toggleSidebarStudentAccordion('${escapeHtml(s.id)}')" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left transition cursor-pointer">
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-full ${isFocused ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-200'} font-extrabold text-[10px] flex items-center justify-center shrink-0">${escapeHtml(s.fullName.slice(0, 2).toUpperCase())}</span>
+              <span class="text-xs font-bold truncate ${isFocused ? 'text-amber-300' : 'text-slate-200'}">${escapeHtml(s.fullName)}</span>
+            </span>
+            <span class="text-[10px] font-bold ${isOpen ? 'text-amber-300' : 'text-slate-400'} shrink-0">${isOpen ? '▾' : '▸'}</span>
+          </button>
+          ${isOpen ? `<div class="pl-3 pr-1.5 ml-3 border-l border-amber-500/30 space-y-0.5 mt-0.5">
+            ${s.learningStyle ? `<div class="px-2 py-1 mb-1 rounded-lg bg-slate-900/70 text-[10px] text-slate-300 leading-snug line-clamp-2">🧩 ${escapeHtml(s.learningStyle)}</div>` : ''}
+            ${subBtn('courses', '📚', 'Khóa học', String(st.courses.length), 'text-sky-300')}
+            ${subBtn('calendar', '📅', 'Lịch học', String(st.calMonth), 'text-emerald-300')}
+            ${subBtn('voice-archive', '🎧', 'Kho ghi âm', String(st.voiceCount), 'text-violet-300')}
+            ${subBtn('insights', '🧠', 'Lỗi sai', String(st.mistakeCount), 'text-rose-300')}
+            ${subBtn('homework', '📝', 'Bài tập', st.hwUngraded > 0 ? `${st.hwCount}·${st.hwUngraded}` : String(st.hwCount), 'text-cyan-300')}
+            ${subBtn('gradebook', '📊', 'Bảng điểm', String(st.gradeCount), 'text-amber-300')}
+          </div>` : ''}
+        </div>`;
+      }).join('');
     }
 
     function renderTutorStudentContextBar() {
       const bar = document.getElementById('tutor-student-context-bar');
       if (!bar) return;
+      const stu = getTutorFocusStudent();
       const showViews = ['calendar', 'voice-archive', 'insights', 'gradebook', 'homework'];
-      const shouldShow = currentRole === 'tutor' && showViews.includes(currentView);
+      const shouldShow = currentRole === 'tutor' && (showViews.includes(currentView) || (currentView === 'dashboard' && Boolean(stu)));
       bar.classList.toggle('hidden', !shouldShow);
       if (!shouldShow) return;
 
-      const stu = getTutorFocusStudent();
       document.getElementById('tsc-avatar').innerText = stu ? (stu.fullName.slice(0, 2).toUpperCase() || 'HS') : '👥';
       document.getElementById('tsc-name').innerText = stu
         ? `${stu.fullName} (@${stu.username})`
         : 'Tất cả học sinh (Tổng quan)';
       document.getElementById('tsc-style').innerText = stu
         ? `🧩 Phong cách học: ${stu.learningStyle || 'Chưa cập nhật (bấm Sửa hồ sơ để thêm)'}${stu.note ? ' · 📌 ' + stu.note : ''}`
-        : 'Chọn 1 học sinh cụ thể để cá thể hóa Lịch dạy, Ghi âm A/B, Lỗi sai, Bài tập và Bảng điểm.';
+        : 'Chọn 1 học sinh cụ thể để cá thể hóa Khóa học, Lịch học, Ghi âm A/B, Lỗi sai, Bài tập và Bảng điểm.';
       document.getElementById('tsc-edit-btn')?.classList.toggle('hidden', !stu);
+
+      const qNav = document.getElementById('tsc-quick-nav');
+      if (qNav) {
+        if (!stu) {
+          qNav.classList.add('hidden');
+          qNav.innerHTML = '';
+        } else {
+          const st = getStudentStats(stu);
+          const pill = (key, label, cnt) => {
+            const active = (key === 'courses' && currentView === 'dashboard') || currentView === key;
+            return `<button type="button" onclick="openStudentSubView('${escapeHtml(stu.id)}', '${key}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${active ? 'bg-amber-400 text-slate-950' : 'bg-white/10 hover:bg-white/20 text-slate-200'}">${label} <span class="opacity-75">(${cnt})</span></button>`;
+          };
+          qNav.classList.remove('hidden');
+          qNav.innerHTML =
+            pill('courses', '📚 Khóa học', st.courses.length) +
+            pill('calendar', '📅 Lịch học', st.calMonth) +
+            pill('voice-archive', '🎧 Kho ghi âm', st.voiceCount) +
+            pill('insights', '🧠 Lỗi sai', st.mistakeCount) +
+            pill('homework', '📝 Bài tập', st.hwCount) +
+            pill('gradebook', '📊 Bảng điểm', st.gradeCount);
+        }
+      }
     }
 
     function loadCalendarSessions() {
@@ -6597,16 +6808,18 @@ function doPost(e) {
     function updateTutorToolsSidebarBadges() {
       const now = new Date();
       const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      const calMonthCnt = loadCalendarSessions().filter(c => String(c.date || '').startsWith(ym) && matchesTutorFocusStudent(c)).length;
+      const calMonthCnt = loadCalendarSessions().filter(c => String(c.date || '').startsWith(ym)).length;
       const calEl = document.getElementById('sidebar-cal-count');
       if (calEl) calEl.innerText = String(calMonthCnt);
 
       const vaEl = document.getElementById('sidebar-voice-count');
-      if (vaEl) vaEl.innerText = String(loadVoiceArchive().filter(v => matchesTutorFocusStudent(v)).length);
+      if (vaEl) vaEl.innerText = String(loadVoiceArchive().length);
 
-      const activeMistakes = loadMistakeBank().filter(m => !m.mastered && matchesTutorFocusStudent(m)).length;
+      const activeMistakes = loadMistakeBank().filter(m => !m.mastered).length;
       const mEl = document.getElementById('sidebar-mistake-count');
       if (mEl) mEl.innerText = String(activeMistakes);
+
+      renderTutorStudentSelector();
     }
 
     // ---- Spaced Repetition Helpers for Homework Modal ----
