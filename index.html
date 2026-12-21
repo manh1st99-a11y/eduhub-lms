@@ -659,18 +659,32 @@
     </div>
   </div>
 
-  <!-- ================= GOOGLE SHEET INTEGRATION MODAL (TUTOR) ================= -->
+  <!-- ================= GOOGLE CLOUD AUTO-SYNC MODAL (PHONE <-> PC) ================= -->
   <div id="gsheet-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
         <div>
-          <h3 class="text-lg font-extrabold text-slate-900">📊 Kết Nối Google Sheet & Google Drive</h3>
-          <p class="text-xs text-slate-500">Tự động lưu Bài tập giao, Điểm chấm và file Audio/Video học sinh nộp vào Google Sheet của bạn</p>
+          <h3 class="text-lg font-extrabold text-slate-900">☁️ Đồng Bộ Tự Động Điện Thoại ↔ Máy Tính</h3>
+          <p class="text-xs text-slate-500">Mọi tài khoản học sinh, khóa học, buổi học, lịch dạy, lỗi sai, bài tập & ghi âm tự động đồng bộ 2 chiều qua Google Sheet & Drive của riêng bạn</p>
         </div>
         <button onclick="closeGSheetModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
       </div>
 
       <div class="overflow-y-auto py-4 pr-1 space-y-4 flex-1">
+        <!-- Live Cloud Sync Status Panel -->
+        <div id="cloud-sync-status-panel" class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span id="cloud-modal-status-badge" class="text-xs font-extrabold text-slate-700">⚪ Chưa bật đồng bộ đám mây</span>
+              <span id="cloud-modal-rev-badge" class="hidden text-[10px] font-mono font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">Rev #0</span>
+            </div>
+            <div id="cloud-modal-last-time" class="text-[11px] text-slate-500">Dán URL Google Apps Script bên dưới để tự động đồng bộ mỗi khi thêm/sửa dữ liệu.</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="syncWithCloudNow(true)" id="btn-cloud-sync-now" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs shadow-xs transition cursor-pointer">🔄 Đồng bộ ngay (2 chiều)</button>
+          </div>
+        </div>
+
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2">
             <label class="text-xs font-extrabold text-slate-700">Đường dẫn Google Apps Script Web App URL</label>
@@ -680,24 +694,37 @@
           <div id="gsheet-test-result" class="hidden text-xs font-semibold px-3 py-2 rounded-xl border"></div>
         </div>
 
+        <!-- 1-Click Link Phone Section -->
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-2.5 text-xs text-slate-700">
+          <div class="font-extrabold text-emerald-900">📲 Kết nối Điện thoại trong 1 chạm (Không cần dán tay URL)</div>
+          <p class="text-[11px] text-emerald-800 leading-relaxed">Nếu bạn mở EduHub trên điện thoại qua link web (GitHub Pages), nhập link web đó vào ô dưới rồi bấm <strong>Copy Link đồng bộ gửi Zalo</strong>. Mở link đó 1 lần trên điện thoại là 2 máy tự động đồng bộ mãi mãi!</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="cloud-mobile-web-url" type="url" placeholder="VD: https://tenban.github.io/eduhub-lms/" class="flex-1 bg-white border border-emerald-300 rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:border-emerald-500">
+            <button type="button" onclick="copyPhoneSyncLink()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer shrink-0">📲 Copy Link gửi ĐT</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="copyRawSyncUrl()" class="bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold px-3 py-1.5 rounded-xl text-[11px] cursor-pointer">🔗 Copy riêng URL Apps Script</button>
+          </div>
+        </div>
+
         <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-4 space-y-2 text-xs text-slate-700 leading-relaxed">
-          <div class="font-extrabold text-blue-900">⚡ Cách thiết lập Google Sheet miễn phí (chỉ làm 1 lần, mất ~2 phút):</div>
+          <div class="font-extrabold text-blue-900">⚡ Cách thiết lập / cập nhật mã Đồng bộ 2 chiều v3.3 (miễn phí, riêng tư 100%):</div>
           <ol class="list-decimal list-inside space-y-1">
-            <li>Tạo 1 bảng tính <strong>Google Sheet</strong> mới trên Google Drive của bạn.</li>
+            <li>Mở <strong>Google Sheet</strong> của bạn (hoặc tạo 1 bảng tính mới trên Google Drive).</li>
             <li>Chọn menu <strong>Tiện ích mở rộng (Extensions) → Apps Script</strong>.</li>
-            <li>Xóa code mẫu, bấm nút <strong>📋 Copy mã Apps Script</strong> bên dưới rồi dán vào và bấm <strong>Lưu (Ctrl+S)</strong>.</li>
-            <li>Bấm <strong>Triển khai (Deploy) → Tùy chọn triển khai mới → Ứng dụng web (Web app)</strong> → chọn quyền truy cập <strong>Bất kỳ ai (Anyone)</strong> → Cấp quyền → Copy đường dẫn <code>.../exec</code> dán vào ô trên và bấm <strong>Lưu</strong>!</li>
+            <li>Bấm nút <strong>📋 Copy mã Apps Script v3.3</strong> bên dưới, xóa code cũ và dán toàn bộ vào → bấm <strong>Lưu (Ctrl+S)</strong>.</li>
+            <li><strong>Lần đầu:</strong> Bấm <strong>Triển khai (Deploy) → Tùy chọn triển khai mới → Ứng dụng web (Web app)</strong> → Quyền truy cập: <strong>Bất kỳ ai (Anyone)</strong> → Copy link <code>.../exec</code> dán vào ô trên.<br><strong>Nếu đã từng triển khai trước đó:</strong> Bấm <strong>Triển khai → Quản lý các bản triển khai → biểu tượng ✏️ → Phiên bản: Phiên bản mới → Triển khai</strong> (giữ nguyên link cũ!).</li>
           </ol>
           <div class="flex flex-wrap gap-2 pt-2">
-            <button type="button" onclick="copyGSheetAppsScript()" class="bg-slate-900 hover:bg-blue-600 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">📋 Copy mã Google Apps Script</button>
-            <button type="button" onclick="syncAllPendingToGSheet()" id="btn-sync-pending-gs" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">☁️ Đồng bộ các bài chưa gửi lên Sheet</button>
+            <button type="button" onclick="copyGSheetAppsScript()" class="bg-slate-900 hover:bg-blue-600 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">📋 Copy mã Apps Script v3.3</button>
+            <button type="button" onclick="syncAllPendingToGSheet()" id="btn-sync-pending-gs" class="bg-violet-600 hover:bg-violet-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">📬 Đẩy các bài nộp cũ lên Sheet</button>
           </div>
         </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 shrink-0">
-        <button onclick="clearGSheetUrl()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer">Ngắt kết nối</button>
-        <button onclick="saveGSheetModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2 rounded-xl text-xs shadow-sm cursor-pointer">💾 Lưu liên kết Sheet</button>
+        <button onclick="clearGSheetUrl()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer">Ngắt đồng bộ</button>
+        <button onclick="saveGSheetModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2 rounded-xl text-xs shadow-sm cursor-pointer">💾 Lưu & Đồng bộ ngay</button>
       </div>
     </div>
   </div>
@@ -879,12 +906,16 @@
               <span class="flex items-center gap-3"><span>🤖</span> <span>Trợ lý AI Gemini</span></span>
               <span id="sidebar-api-dot" class="w-2 h-2 rounded-full bg-slate-600" title="Chưa gắn API Key"></span>
             </button>
+            <button onclick="openGSheetModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-sky-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="flex items-center gap-3"><span>☁️</span> <span>Đồng bộ ĐT ↔ Máy tính</span></span>
+              <span id="sidebar-sync-dot" class="w-2.5 h-2.5 rounded-full bg-slate-600" title="Chưa bật đồng bộ tự động"></span>
+            </button>
             <button onclick="openSettingsModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
               <span>⚙️</span> <span>Cài đặt & API Key</span>
             </button>
             <button onclick="openUpdateModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
               <span class="flex items-center gap-3"><span>🔄</span> <span>Cập nhật & Sao lưu</span></span>
-              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v3.2</span>
+              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v3.3</span>
             </button>
           </div>
         </div>
@@ -986,6 +1017,10 @@
           </div>
 
           <span id="cheat-badge" class="hidden bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-1 rounded-full" title="Chỉ đếm khi đang làm bài kiểm tra Quiz">⚠️ Rời tab Quiz: 0</span>
+          <button onclick="handleTopSyncPillClick()" id="top-sync-pill" class="tutor-only hidden inline-flex items-center gap-1.5 bg-slate-100 hover:bg-blue-50 text-slate-600 border border-slate-200 text-xs font-bold px-2.5 py-1 rounded-full transition cursor-pointer" title="Trạng thái đồng bộ tự động Điện thoại ↔ Máy tính">
+            <span id="top-sync-icon">☁️</span>
+            <span id="top-sync-text">Đồng bộ ĐT↔MT</span>
+          </button>
           <button onclick="openUpdateModal()" id="top-update-btn" class="tutor-only hidden inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-full transition cursor-pointer" title="Kiểm tra & tải lại bản nâng cấp mới nhất">
             🔄 <span>Cập nhật</span>
           </button>
@@ -1908,7 +1943,7 @@
 
   <script>
     // ================= 1. STATE, CONSTANTS & HELPERS =================
-    const APP_VERSION = 'v3.2';
+    const APP_VERSION = 'v3.3';
     const APP_UPDATED_AT = '21/12/2026';
     const LIBRARY_STORAGE_KEY = 'eduhub_library';
     const STUDENTS_STORAGE_KEY = 'eduhub_students';
@@ -1919,6 +1954,13 @@
     const VOICE_ARCHIVE_STORAGE_KEY = 'eduhub_voice_archive';
     const MISTAKE_BANK_STORAGE_KEY = 'eduhub_mistake_bank';
     const TUTOR_FOCUS_STUDENT_KEY = 'eduhub_tutor_focus_student';
+    const CLOUD_SYNC_META_KEY = 'eduhub_cloud_sync_meta';
+    const MOBILE_WEB_URL_KEY = 'eduhub_mobile_web_url';
+    let isApplyingCloudSync = false;
+    let cloudSyncInFlight = false;
+    let cloudPushDebounceTimer = null;
+    let cloudSyncPollTimer = null;
+    let lastCloudPullAttemptAt = 0;
     let currentRole = 'student';
     let currentUserName = 'Học sinh Lớp 8';
     let currentStudentId = null;
@@ -2137,6 +2179,7 @@
 
       updateApiKeyIndicators();
       closeSettingsModal();
+      if (currentRole === 'tutor') markLocalChangeForCloudSync();
       showToast('Đã lưu cài đặt hệ thống!');
     }
 
@@ -2643,9 +2686,13 @@
     }
 
     function saveStudents(list) {
-      localStorage.setItem(STUDENTS_STORAGE_KEY, JSON.stringify(list));
+      let prev = null;
+      try { prev = JSON.parse(localStorage.getItem(STUDENTS_STORAGE_KEY) || 'null'); } catch (e) {}
+      const stamped = stampEntityTimestamps(list, prev);
+      localStorage.setItem(STUDENTS_STORAGE_KEY, JSON.stringify(stamped));
       const badge = document.getElementById('sidebar-stu-count');
-      if (badge) badge.innerText = String(list.length);
+      if (badge) badge.innerText = String(stamped.length);
+      markLocalChangeForCloudSync();
     }
 
     function getCurrentStudentRecord() {
@@ -2757,6 +2804,7 @@
       document.querySelectorAll('.tutor-only').forEach(el => el.classList.toggle('hidden', role !== 'tutor'));
       updateCheatBadgeVisibility();
       refreshAllLibraryUI();
+      updateCloudSyncUI('auto');
       if (role === 'tutor') {
         const stuBadge = document.getElementById('sidebar-stu-count');
         if (stuBadge) stuBadge.innerText = String(loadStudents().length);
@@ -3246,7 +3294,7 @@
       const audioId = 'audio_' + Date.now();
       try {
         await saveAudioBlobToDB(audioId, storyAudioBlob);
-        addVoiceArchiveEntry({
+        const vaId = addVoiceArchiveEntry({
           studentId: currentStudentId || '',
           studentName: currentUserName || 'Học sinh Lớp 8',
           sessionNum: 2,
@@ -3256,6 +3304,7 @@
           durationSec: storyRecSec,
           blobId: audioId
         });
+        uploadVoiceBlobInBackground(vaId, storyAudioBlob, `ThuAm_Buoi2_${Date.now()}.webm`);
         saveSubmissionLocal({
           category: 'Thu âm kể chuyện Buổi 2',
           score: `${storyRecSec}s`,
@@ -3482,6 +3531,8 @@
     function saveSubmissionLocal(entry) {
       const list = JSON.parse(localStorage.getItem('eduhub_submissions') || '[]');
       list.unshift({
+        id: entry.id || ('sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        _updatedAt: Date.now(),
         time: new Date().toLocaleString('vi-VN'),
         studentId: currentStudentId || '',
         student: currentUserName || 'Học sinh Lớp 8',
@@ -3490,6 +3541,7 @@
       });
       localStorage.setItem('eduhub_submissions', JSON.stringify(list));
       updateDashboardStats();
+      markLocalChangeForCloudSync();
     }
 
     async function loadGradebookAudio(audioId, containerId) {
@@ -4015,7 +4067,12 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
     }
 
     function saveLibrary(lib) {
+      let prevLib = null;
+      try { prevLib = JSON.parse(localStorage.getItem(LIBRARY_STORAGE_KEY) || 'null'); } catch (e) {}
+      if (lib && Array.isArray(lib.courses)) lib.courses = stampEntityTimestamps(lib.courses, prevLib?.courses);
+      if (lib && Array.isArray(lib.lessons)) lib.lessons = stampEntityTimestamps(lib.lessons, prevLib?.lessons);
       localStorage.setItem(LIBRARY_STORAGE_KEY, JSON.stringify(lib));
+      markLocalChangeForCloudSync();
     }
 
     function getActiveCourse(lib = loadLibrary()) {
@@ -4472,6 +4529,7 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
       const target = students.find(s => s.id === studentId);
       if (!target) return;
       if (!confirm(`Xóa tài khoản học sinh "${target.fullName}" (@${target.username})?`)) return;
+      recordCloudDeletedId(studentId);
       saveStudents(students.filter(s => s.id !== studentId));
       expandedStudentCards.delete(studentId);
       refreshAllLibraryUI();
@@ -4657,6 +4715,8 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
       }
       if (!confirm(`Xóa khóa học "${course?.title}" cùng toàn bộ ${lessonsInCourse.length} buổi học bên trong?`)) return;
 
+      recordCloudDeletedId(courseId);
+      lessonsInCourse.forEach(l => recordCloudDeletedId(l.id));
       lib.courses = lib.courses.filter(c => c.id !== courseId);
       lib.lessons = lib.lessons.filter(l => l.courseId !== courseId);
       if (lib.activeCourseId === courseId) lib.activeCourseId = lib.courses[0].id;
@@ -4932,6 +4992,7 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
       const target = lib.lessons.find(l => l.id === lessonId);
       if (!target || target.builtinType) return;
       if (!confirm(`Bạn có chắc muốn xóa "Buổi ${target.order}: ${target.title}"?`)) return;
+      recordCloudDeletedId(lessonId);
       lib.lessons = lib.lessons.filter(l => l.id !== lessonId);
       saveLibrary(lib);
       refreshAllLibraryUI();
@@ -5434,6 +5495,8 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
     let hwDraftBlob = null, hwDraftMediaType = '', hwDraftMime = '', hwDraftFileName = '', hwDraftPreviewUrl = '';
 
     const GOOGLE_APPS_SCRIPT_TEMPLATE = `const DRIVE_FOLDER_NAME = 'EduHub_BaiNop_HocSinh';
+const CLOUD_STATE_SHEET = 'EduHub_CloudState';
+const CHUNK_SIZE = 40000;
 
 function getOrCreateSheet(name, headers) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -5457,19 +5520,98 @@ function jsonResponse(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function doGet(e) {
+function readCloudState() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  return jsonResponse({ ok: true, sheetName: ss ? ss.getName() : 'Google Sheet', time: new Date().toISOString() });
+  const sheet = ss.getSheetByName(CLOUD_STATE_SHEET);
+  if (!sheet || sheet.getLastRow() < 2) return { hasData: false, revision: 0, updatedAt: 0, updatedBy: '', state: null };
+  const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues();
+  let meta = { revision: 0, updatedAt: 0, updatedBy: '', chunkCount: 0 };
+  const chunks = [];
+  for (let i = 0; i < values.length; i++) {
+    const key = String(values[i][0] || '');
+    const val = String(values[i][1] || '');
+    if (key === 'meta') { try { meta = JSON.parse(val); } catch (e) {} }
+    else if (key.indexOf('chunk_') === 0) {
+      const idx = parseInt(key.replace('chunk_', ''), 10);
+      if (!isNaN(idx)) chunks[idx] = val;
+    }
+  }
+  const rawJson = chunks.join('');
+  let state = null;
+  if (rawJson) { try { state = JSON.parse(rawJson); } catch (e) {} }
+  return { hasData: Boolean(state), revision: Number(meta.revision) || 0, updatedAt: Number(meta.updatedAt) || 0, updatedBy: meta.updatedBy || '', state: state };
+}
+
+function writeCloudState(stateObj, revision, updatedAt, updatedBy) {
+  const sheet = getOrCreateSheet(CLOUD_STATE_SHEET, ['Key', 'Value']);
+  const rawJson = JSON.stringify(stateObj || {});
+  const chunkCount = Math.max(1, Math.ceil(rawJson.length / CHUNK_SIZE));
+  const meta = { revision: revision, updatedAt: updatedAt, updatedBy: updatedBy || 'EduHub', chunkCount: chunkCount, savedAtIso: new Date().toISOString() };
+  const rows = [['meta', JSON.stringify(meta)]];
+  for (let i = 0; i < chunkCount; i++) rows.push(['chunk_' + i, rawJson.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE)]);
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) sheet.getRange(2, 1, lastRow - 1, 2).clearContent();
+  sheet.getRange(2, 1, rows.length, 2).setValues(rows);
+  return meta;
+}
+
+function uploadBase64ToDrive(base64, mimeType, fileName) {
+  const folder = getOrCreateMediaFolder();
+  const bytes = Utilities.base64Decode(base64);
+  const safeName = (fileName || ('EduHub_' + Date.now() + '.webm')).replace(/[^\\w.\\-]/g, '_');
+  const file = folder.createFile(Utilities.newBlob(bytes, mimeType || 'audio/webm', safeName));
+  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (err) {}
+  return file.getUrl();
+}
+
+function doGet(e) {
+  try {
+    const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'ping';
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (action === 'pull_state') {
+      const res = readCloudState();
+      return jsonResponse({ ok: true, sheetName: ss ? ss.getName() : 'Google Sheet', hasData: res.hasData, revision: res.revision, updatedAt: res.updatedAt, updatedBy: res.updatedBy, state: res.state });
+    }
+    return jsonResponse({ ok: true, supportsCloudSync: true, sheetName: ss ? ss.getName() : 'Google Sheet', time: new Date().toISOString() });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
 }
 
 function doPost(e) {
   try {
     const data = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');
     const action = data.action || 'submit_homework';
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
 
     if (action === 'ping') {
-      const ss = SpreadsheetApp.getActiveSpreadsheet();
-      return jsonResponse({ ok: true, sheetName: ss ? ss.getName() : 'Google Sheet' });
+      return jsonResponse({ ok: true, supportsCloudSync: true, sheetName: ss ? ss.getName() : 'Google Sheet', time: new Date().toISOString() });
+    }
+
+    if (action === 'pull_state') {
+      const res = readCloudState();
+      return jsonResponse({ ok: true, sheetName: ss ? ss.getName() : 'Google Sheet', hasData: res.hasData, revision: res.revision, updatedAt: res.updatedAt, updatedBy: res.updatedBy, state: res.state });
+    }
+
+    if (action === 'push_state') {
+      const lock = LockService.getScriptLock();
+      lock.waitLock(12000);
+      try {
+        const current = readCloudState();
+        const baseRev = Number(data.baseRevision) || 0;
+        if (!data.force && current.hasData && current.revision > baseRev) {
+          return jsonResponse({ ok: true, conflict: true, revision: current.revision, updatedAt: current.updatedAt, updatedBy: current.updatedBy, state: current.state });
+        }
+        const nextRev = (current.revision || 0) + 1;
+        const nowTs = Number(data.updatedAt) || Date.now();
+        writeCloudState(data.state || {}, nextRev, nowTs, data.deviceLabel || 'EduHub');
+        return jsonResponse({ ok: true, conflict: false, revision: nextRev, updatedAt: nowTs });
+      } finally { lock.releaseLock(); }
+    }
+
+    if (action === 'upload_voice') {
+      if (!data.mediaBase64) return jsonResponse({ ok: false, error: 'Missing mediaBase64' });
+      return jsonResponse({ ok: true, driveUrl: uploadBase64ToDrive(data.mediaBase64, data.mediaMime || 'audio/webm', data.fileName) });
     }
 
     if (action === 'create_assignment') {
@@ -5513,12 +5655,7 @@ function doPost(e) {
 
     let driveUrl = data.driveUrl || '';
     if (data.mediaBase64 && data.mediaMime) {
-      const folder = getOrCreateMediaFolder();
-      const bytes = Utilities.base64Decode(data.mediaBase64);
-      const safeName = (data.fileName || ('EduHub_' + Date.now() + '.webm')).replace(/[^\\w.\\-]/g, '_');
-      const file = folder.createFile(Utilities.newBlob(bytes, data.mediaMime, safeName));
-      try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (err) {}
-      driveUrl = file.getUrl();
+      driveUrl = uploadBase64ToDrive(data.mediaBase64, data.mediaMime, data.fileName);
     }
 
     const sheet = getOrCreateSheet('BaiNop', ['Thoi gian nop', 'ID Bai nop', 'Hoc sinh', 'Username', 'Khoa hoc', 'Bai tap', 'Ghi chu hoc sinh', 'Loai file', 'Link Audio/Video (Drive)', 'Trang thai', 'Diem', 'Nhan xet Gia su']);
@@ -5571,8 +5708,11 @@ function doPost(e) {
     }
 
     function saveAssignments(list) {
-      localStorage.setItem(ASSIGNMENTS_STORAGE_KEY, JSON.stringify(list));
+      let prev = null;
+      try { prev = JSON.parse(localStorage.getItem(ASSIGNMENTS_STORAGE_KEY) || 'null'); } catch (e) {}
+      localStorage.setItem(ASSIGNMENTS_STORAGE_KEY, JSON.stringify(stampEntityTimestamps(list, prev)));
       updateHomeworkSidebarBadge();
+      markLocalChangeForCloudSync();
     }
 
     function loadHwSubmissions() {
@@ -5585,8 +5725,11 @@ function doPost(e) {
     }
 
     function saveHwSubmissions(list) {
-      localStorage.setItem(HW_SUBMISSIONS_STORAGE_KEY, JSON.stringify(list));
+      let prev = null;
+      try { prev = JSON.parse(localStorage.getItem(HW_SUBMISSIONS_STORAGE_KEY) || 'null'); } catch (e) {}
+      localStorage.setItem(HW_SUBMISSIONS_STORAGE_KEY, JSON.stringify(stampEntityTimestamps(list, prev)));
       updateHomeworkSidebarBadge();
+      markLocalChangeForCloudSync();
     }
 
     function getVisibleAssignments() {
@@ -5650,11 +5793,500 @@ function doPost(e) {
       return parsed || { ok: true };
     }
 
-    // ---- Google Sheet Connection Modal ----
+    // ---- Google Cloud Auto-Sync Modal & 2-Way Sync Engine (Phone <-> PC) ----
+    function loadCloudMeta() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CLOUD_SYNC_META_KEY) || '{}');
+        return {
+          revision: Number(parsed.revision) || 0,
+          localUpdatedAt: Number(parsed.localUpdatedAt) || 0,
+          lastSyncedAt: Number(parsed.lastSyncedAt) || 0,
+          dirty: Boolean(parsed.dirty),
+          deletedIds: (parsed.deletedIds && typeof parsed.deletedIds === 'object') ? parsed.deletedIds : {}
+        };
+      } catch (e) {
+        return { revision: 0, localUpdatedAt: 0, lastSyncedAt: 0, dirty: false, deletedIds: {} };
+      }
+    }
+
+    function saveCloudMeta(meta) {
+      localStorage.setItem(CLOUD_SYNC_META_KEY, JSON.stringify(meta));
+    }
+
+    function recordCloudDeletedId(id) {
+      if (!id || isApplyingCloudSync) return;
+      const meta = loadCloudMeta();
+      meta.deletedIds[String(id)] = Date.now();
+      saveCloudMeta(meta);
+    }
+
+    function stampEntityTimestamps(list, prevList = null) {
+      if (!Array.isArray(list)) return [];
+      const now = Date.now();
+      const prevMap = new Map();
+      if (Array.isArray(prevList)) {
+        prevList.forEach(p => { if (p && p.id) prevMap.set(String(p.id), p); });
+      }
+      return list.map(item => {
+        if (!item || typeof item !== 'object') return item;
+        const prev = item.id ? prevMap.get(String(item.id)) : null;
+        if (!prev) return { ...item, _updatedAt: item._updatedAt || now };
+        const { _updatedAt: _a, ...curRest } = item;
+        const { _updatedAt: _b, ...prevRest } = prev;
+        const changed = JSON.stringify(curRest) !== JSON.stringify(prevRest);
+        return { ...item, _updatedAt: changed ? now : (item._updatedAt || prev._updatedAt || now) };
+      });
+    }
+
+    function getDeviceLabel() {
+      const ua = navigator.userAgent || '';
+      if (/iPhone|iPad|iPod/i.test(ua)) return 'iPhone/iPad';
+      if (/Android/i.test(ua)) return 'Android';
+      return 'May tinh';
+    }
+
+    function collectLocalCloudState() {
+      const meta = loadCloudMeta();
+      const lib = loadLibrary();
+      return {
+        schemaVersion: 2,
+        localUpdatedAt: meta.localUpdatedAt || Date.now(),
+        deletedIds: meta.deletedIds || {},
+        eduhub_library: lib,
+        eduhub_students: loadStudents(),
+        eduhub_assignments: loadAssignments(),
+        eduhub_hw_submissions: loadHwSubmissions(),
+        eduhub_calendar: loadCalendarSessions(),
+        eduhub_voice_archive: loadVoiceArchive(),
+        eduhub_mistake_bank: loadMistakeBank(),
+        eduhub_submissions: JSON.parse(localStorage.getItem('eduhub_submissions') || '[]'),
+        eduhub_tutor_pin: localStorage.getItem('eduhub_tutor_pin') || '',
+        eduhub_student_pin: localStorage.getItem('eduhub_student_pin') || ''
+      };
+    }
+
+    function mergeDeletedIdsMap(localDel = {}, remoteDel = {}) {
+      const out = {};
+      const cutoff = Date.now() - 90 * 86400000;
+      const keys = new Set([...Object.keys(localDel || {}), ...Object.keys(remoteDel || {})]);
+      keys.forEach(k => {
+        const ts = Math.max(Number(localDel[k]) || 0, Number(remoteDel[k]) || 0);
+        if (ts > cutoff) out[k] = ts;
+      });
+      return out;
+    }
+
+    function mergeEntityListById(localList = [], remoteList = [], deletedIds = {}, preferRemoteTie = true) {
+      const map = new Map();
+      const ingest = (list, isRemote) => {
+        if (!Array.isArray(list)) return;
+        list.forEach(item => {
+          if (!item || typeof item !== 'object') return;
+          const id = String(item.id || '');
+          if (!id) return;
+          const itemTs = Number(item._updatedAt || item.updatedAt || 0);
+          const delTs = Number(deletedIds[id] || 0);
+          if (delTs && delTs >= itemTs) return;
+          if (!map.has(id)) {
+            map.set(id, { ...item });
+            return;
+          }
+          const prev = map.get(id);
+          const prevTs = Number(prev._updatedAt || prev.updatedAt || 0);
+          let winner = itemTs > prevTs ? { ...item } : (itemTs < prevTs ? { ...prev } : (isRemote && preferRemoteTie ? { ...item } : { ...prev }));
+          // Preserve Google Drive link & local blobId across devices
+          if (!winner.driveUrl && (prev.driveUrl || item.driveUrl)) winner.driveUrl = prev.driveUrl || item.driveUrl;
+          if (!winner.blobId && (prev.blobId || item.blobId)) winner.blobId = prev.blobId || item.blobId;
+          if (!winner.mediaBlobId && (prev.mediaBlobId || item.mediaBlobId)) winner.mediaBlobId = prev.mediaBlobId || item.mediaBlobId;
+          if (prev.syncedGSheet || item.syncedGSheet) winner.syncedGSheet = true;
+          map.set(id, winner);
+        });
+      };
+      ingest(localList, false);
+      ingest(remoteList, true);
+      return Array.from(map.values());
+    }
+
+    function mergeGradebookSubmissions(localList = [], remoteList = []) {
+      const seen = new Set();
+      const out = [];
+      const addList = list => {
+        if (!Array.isArray(list)) return;
+        list.forEach(item => {
+          if (!item || typeof item !== 'object') return;
+          const key = item.id || `${item.time || ''}|${item.student || ''}|${item.category || ''}|${item.score || ''}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          out.push(item);
+        });
+      };
+      addList(localList);
+      addList(remoteList);
+      return out.slice(0, 300);
+    }
+
+    function mergeCloudStates(localState, remoteState) {
+      if (!remoteState || typeof remoteState !== 'object') return localState;
+      const deletedIds = mergeDeletedIdsMap(localState.deletedIds, remoteState.deletedIds);
+      const remoteNewer = (Number(remoteState.localUpdatedAt) || 0) >= (Number(localState.localUpdatedAt) || 0);
+
+      const localLib = localState.eduhub_library || getDefaultLibrary();
+      const remoteLib = remoteState.eduhub_library || getDefaultLibrary();
+      const mergedCourses = mergeEntityListById(localLib.courses, remoteLib.courses, deletedIds, remoteNewer);
+      const mergedLessons = mergeEntityListById(localLib.lessons, remoteLib.lessons, deletedIds, remoteNewer);
+      const activeCourseId = mergedCourses.some(c => c.id === localLib.activeCourseId)
+        ? localLib.activeCourseId
+        : (mergedCourses[0]?.id || 'course-tprs-g8');
+
+      return {
+        schemaVersion: 2,
+        localUpdatedAt: Math.max(Number(localState.localUpdatedAt) || 0, Number(remoteState.localUpdatedAt) || 0, Date.now()),
+        deletedIds,
+        eduhub_library: {
+          courses: mergedCourses.length ? mergedCourses : getDefaultLibrary().courses,
+          lessons: mergedLessons.length ? mergedLessons : getDefaultLibrary().lessons,
+          activeCourseId
+        },
+        eduhub_students: mergeEntityListById(localState.eduhub_students, remoteState.eduhub_students, deletedIds, remoteNewer),
+        eduhub_assignments: mergeEntityListById(localState.eduhub_assignments, remoteState.eduhub_assignments, deletedIds, remoteNewer),
+        eduhub_hw_submissions: mergeEntityListById(localState.eduhub_hw_submissions, remoteState.eduhub_hw_submissions, deletedIds, remoteNewer),
+        eduhub_calendar: mergeEntityListById(localState.eduhub_calendar, remoteState.eduhub_calendar, deletedIds, remoteNewer),
+        eduhub_voice_archive: mergeEntityListById(localState.eduhub_voice_archive, remoteState.eduhub_voice_archive, deletedIds, remoteNewer),
+        eduhub_mistake_bank: mergeEntityListById(localState.eduhub_mistake_bank, remoteState.eduhub_mistake_bank, deletedIds, remoteNewer),
+        eduhub_submissions: mergeGradebookSubmissions(localState.eduhub_submissions, remoteState.eduhub_submissions),
+        eduhub_tutor_pin: remoteNewer ? (remoteState.eduhub_tutor_pin || localState.eduhub_tutor_pin || '') : (localState.eduhub_tutor_pin || remoteState.eduhub_tutor_pin || ''),
+        eduhub_student_pin: remoteNewer ? (remoteState.eduhub_student_pin || localState.eduhub_student_pin || '') : (localState.eduhub_student_pin || remoteState.eduhub_student_pin || '')
+      };
+    }
+
+    function applyMergedStateLocally(merged, revision) {
+      isApplyingCloudSync = true;
+      try {
+        if (merged.eduhub_library) localStorage.setItem(LIBRARY_STORAGE_KEY, JSON.stringify(merged.eduhub_library));
+        if (Array.isArray(merged.eduhub_students)) localStorage.setItem(STUDENTS_STORAGE_KEY, JSON.stringify(merged.eduhub_students));
+        if (Array.isArray(merged.eduhub_assignments)) localStorage.setItem(ASSIGNMENTS_STORAGE_KEY, JSON.stringify(merged.eduhub_assignments));
+        if (Array.isArray(merged.eduhub_hw_submissions)) localStorage.setItem(HW_SUBMISSIONS_STORAGE_KEY, JSON.stringify(merged.eduhub_hw_submissions));
+        if (Array.isArray(merged.eduhub_calendar)) localStorage.setItem(CALENDAR_STORAGE_KEY, JSON.stringify(merged.eduhub_calendar));
+        if (Array.isArray(merged.eduhub_voice_archive)) localStorage.setItem(VOICE_ARCHIVE_STORAGE_KEY, JSON.stringify(merged.eduhub_voice_archive));
+        if (Array.isArray(merged.eduhub_mistake_bank)) localStorage.setItem(MISTAKE_BANK_STORAGE_KEY, JSON.stringify(merged.eduhub_mistake_bank));
+        if (Array.isArray(merged.eduhub_submissions)) localStorage.setItem('eduhub_submissions', JSON.stringify(merged.eduhub_submissions));
+        if (merged.eduhub_tutor_pin) localStorage.setItem('eduhub_tutor_pin', merged.eduhub_tutor_pin);
+        if (merged.eduhub_student_pin) localStorage.setItem('eduhub_student_pin', merged.eduhub_student_pin);
+
+        const meta = loadCloudMeta();
+        meta.revision = Number(revision) || meta.revision;
+        meta.deletedIds = merged.deletedIds || {};
+        meta.lastSyncedAt = Date.now();
+        saveCloudMeta(meta);
+
+        refreshAllLibraryUI();
+        if (currentView === 'homework') renderHomeworkView();
+        if (currentView === 'gradebook') renderGradebook();
+        if (currentView === 'students') renderStudentsView();
+        if (currentView === 'calendar') renderCalendarView();
+        if (currentView === 'voice-archive') renderVoiceArchiveView();
+        if (currentView === 'insights') renderInsightsView();
+      } finally {
+        isApplyingCloudSync = false;
+      }
+    }
+
+    function updateCloudSyncUI(mode = 'auto', detailMsg = '') {
+      const url = getGSheetUrl();
+      const meta = loadCloudMeta();
+      const pill = document.getElementById('top-sync-pill');
+      const icon = document.getElementById('top-sync-icon');
+      const text = document.getElementById('top-sync-text');
+      const dot = document.getElementById('sidebar-sync-dot');
+      const modalBadge = document.getElementById('cloud-modal-status-badge');
+      const modalRev = document.getElementById('cloud-modal-rev-badge');
+      const modalTime = document.getElementById('cloud-modal-last-time');
+
+      let state = mode;
+      if (state === 'auto') {
+        if (!url) state = 'off';
+        else if (cloudSyncInFlight) state = 'syncing';
+        else if (meta.dirty) state = 'pending';
+        else state = 'synced';
+      }
+
+      const fmtTime = meta.lastSyncedAt ? new Date(meta.lastSyncedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
+
+      if (pill && icon && text) {
+        pill.className = 'tutor-only inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full transition cursor-pointer border ' +
+          (currentRole !== 'tutor' ? 'hidden ' : '') +
+          (state === 'synced' ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'
+            : state === 'syncing' ? 'bg-blue-50 text-blue-700 border-blue-200 animate-pulse'
+            : state === 'pending' ? 'bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200'
+            : state === 'error' ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
+            : 'bg-slate-100 hover:bg-blue-50 text-slate-600 border-slate-200');
+        icon.innerText = state === 'synced' ? '☁️' : (state === 'syncing' ? '🔄' : (state === 'pending' ? '⏳' : (state === 'error' ? '⚠️' : '☁️')));
+        text.innerText = state === 'synced' ? (fmtTime ? `Đã đồng bộ ${fmtTime}` : 'Đã đồng bộ')
+          : state === 'syncing' ? 'Đang đồng bộ...'
+          : state === 'pending' ? 'Đang lưu...'
+          : state === 'error' ? 'Lỗi đồng bộ'
+          : 'Bật đồng bộ ĐT↔MT';
+      }
+
+      if (dot) {
+        dot.className = 'w-2.5 h-2.5 rounded-full ' + (state === 'synced' ? 'bg-emerald-400' : (state === 'syncing' ? 'bg-blue-400 animate-ping' : (state === 'pending' ? 'bg-amber-400' : (state === 'error' ? 'bg-rose-400' : 'bg-slate-600'))));
+      }
+
+      if (modalBadge) {
+        modalBadge.innerText = state === 'synced' ? '🟢 Đang tự động đồng bộ 2 chiều (Điện thoại ↔ Máy tính)'
+          : state === 'syncing' ? '🔵 Đang đồng bộ dữ liệu với Google Cloud...'
+          : state === 'pending' ? '🟡 Có thay đổi mới — đang chờ đẩy lên Cloud...'
+          : state === 'error' ? `🔴 Lỗi đồng bộ${detailMsg ? ': ' + detailMsg : ''}`
+          : '⚪ Chưa bật đồng bộ đám mây';
+      }
+      if (modalRev) {
+        modalRev.classList.toggle('hidden', !url);
+        modalRev.innerText = `Rev #${meta.revision}`;
+      }
+      if (modalTime) {
+        modalTime.innerText = !url
+          ? 'Dán URL Google Apps Script bên dưới để tự động đồng bộ mỗi khi thêm/sửa dữ liệu.'
+          : (fmtTime ? `Lần đồng bộ gần nhất: ${fmtTime} · Tự động cập nhật mỗi 20 giây & ngay khi thêm/sửa.` : 'Đã lưu URL — bấm "Đồng bộ ngay" để khởi chạy lần đầu.');
+      }
+    }
+
+    function markLocalChangeForCloudSync() {
+      if (isApplyingCloudSync) return;
+      const meta = loadCloudMeta();
+      meta.localUpdatedAt = Date.now();
+      meta.dirty = true;
+      saveCloudMeta(meta);
+      if (!getGSheetUrl()) return;
+      updateCloudSyncUI('pending');
+      clearTimeout(cloudPushDebounceTimer);
+      cloudPushDebounceTimer = setTimeout(() => {
+        syncWithCloudNow(false);
+      }, 1200);
+    }
+
+    function handleTopSyncPillClick() {
+      if (!getGSheetUrl()) {
+        openGSheetModal();
+        return;
+      }
+      syncWithCloudNow(true);
+    }
+
+    async function syncWithCloudNow(manual = false) {
+      const url = getGSheetUrl();
+      if (!url) {
+        if (manual) openGSheetModal();
+        return;
+      }
+      if (!navigator.onLine) {
+        updateCloudSyncUI('error', 'Mất mạng');
+        if (manual) showToast('Đang ngoại tuyến — dữ liệu sẽ tự đồng bộ khi có mạng lại!', true);
+        return;
+      }
+      if (cloudSyncInFlight) return;
+
+      cloudSyncInFlight = true;
+      updateCloudSyncUI('syncing');
+      try {
+        const meta = loadCloudMeta();
+        const localState = collectLocalCloudState();
+
+        if (!meta.dirty) {
+          // Pull-only check first (lightweight when no local edits)
+          const pulled = await sendToGSheet({ action: 'pull_state' }, url);
+          if (pulled && pulled.hasData && pulled.state) {
+            if (Number(pulled.revision) > meta.revision || meta.revision === 0) {
+              const merged = mergeCloudStates(localState, pulled.state);
+              const changedComparedToRemote = JSON.stringify(merged.eduhub_students) !== JSON.stringify(pulled.state.eduhub_students || [])
+                || JSON.stringify(merged.eduhub_library?.courses) !== JSON.stringify(pulled.state.eduhub_library?.courses || [])
+                || JSON.stringify(merged.eduhub_library?.lessons) !== JSON.stringify(pulled.state.eduhub_library?.lessons || [])
+                || JSON.stringify(merged.eduhub_calendar) !== JSON.stringify(pulled.state.eduhub_calendar || []);
+
+              applyMergedStateLocally(merged, pulled.revision);
+              if (changedComparedToRemote && meta.revision === 0) {
+                // First sync on a device that already had local items -> push merged back up!
+                const pushed = await sendToGSheet({
+                  action: 'push_state',
+                  baseRevision: pulled.revision,
+                  updatedAt: Date.now(),
+                  deviceLabel: getDeviceLabel(),
+                  state: merged
+                }, url);
+                if (pushed && pushed.revision) {
+                  const m2 = loadCloudMeta();
+                  m2.revision = pushed.revision;
+                  m2.dirty = false;
+                  m2.lastSyncedAt = Date.now();
+                  saveCloudMeta(m2);
+                }
+              }
+              if (manual) showToast('☁️ Đã đồng bộ dữ liệu mới nhất giữa Điện thoại & Máy tính!');
+            } else {
+              meta.lastSyncedAt = Date.now();
+              saveCloudMeta(meta);
+              if (manual) showToast('✅ Dữ liệu đã là mới nhất (Rev #' + meta.revision + ')!');
+            }
+          } else {
+            // Cloud is empty -> bootstrap cloud with our current local state
+            const pushed = await sendToGSheet({
+              action: 'push_state',
+              baseRevision: 0,
+              updatedAt: Date.now(),
+              deviceLabel: getDeviceLabel(),
+              state: localState
+            }, url);
+            const m2 = loadCloudMeta();
+            m2.revision = Number(pushed?.revision) || 1;
+            m2.dirty = false;
+            m2.lastSyncedAt = Date.now();
+            saveCloudMeta(m2);
+            if (manual) showToast('☁️ Đã khởi tạo bản đồng bộ đám mây thành công!');
+          }
+        } else {
+          // Local has unsynced edits -> push with conflict-safe merge!
+          let res = await sendToGSheet({
+            action: 'push_state',
+            baseRevision: meta.revision,
+            updatedAt: meta.localUpdatedAt || Date.now(),
+            deviceLabel: getDeviceLabel(),
+            state: localState
+          }, url);
+
+          if (res && res.conflict && res.state) {
+            const merged = mergeCloudStates(localState, res.state);
+            applyMergedStateLocally(merged, res.revision);
+            res = await sendToGSheet({
+              action: 'push_state',
+              baseRevision: res.revision,
+              updatedAt: Date.now(),
+              deviceLabel: getDeviceLabel(),
+              state: merged,
+              force: true
+            }, url);
+          }
+
+          const m2 = loadCloudMeta();
+          m2.revision = Number(res?.revision) || (meta.revision + 1);
+          m2.dirty = false;
+          m2.lastSyncedAt = Date.now();
+          saveCloudMeta(m2);
+          if (manual) showToast('☁️ Đã đẩy thay đổi & đồng bộ 2 chiều thành công!');
+        }
+        updateCloudSyncUI('synced');
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        updateCloudSyncUI('error', msg);
+        if (manual) {
+          showToast('⚠️ Chưa đồng bộ được (' + msg + '). Hãy kiểm tra đã cập nhật mã Apps Script v3.3 chưa!', true);
+        }
+      } finally {
+        cloudSyncInFlight = false;
+      }
+    }
+
+    function pullFromCloudIfNeeded() {
+      if (!getGSheetUrl() || !navigator.onLine || cloudSyncInFlight) return;
+      const now = Date.now();
+      if (now - lastCloudPullAttemptAt < 5000) return;
+      lastCloudPullAttemptAt = now;
+      syncWithCloudNow(false);
+    }
+
+    async function uploadVoiceBlobInBackground(vaEntryId, blob, fileName) {
+      const url = getGSheetUrl();
+      if (!url || !blob || !vaEntryId) return;
+      if (blob.size > 14 * 1024 * 1024) return;
+      try {
+        const base64 = await blobToBase64(blob);
+        const res = await sendToGSheet({
+          action: 'upload_voice',
+          fileName: fileName || ('EduHub_Voice_' + Date.now() + '.webm'),
+          mediaMime: blob.type || 'audio/webm',
+          mediaBase64: base64
+        }, url);
+        if (res && res.driveUrl) {
+          const list = loadVoiceArchive();
+          const item = list.find(v => v.id === vaEntryId);
+          if (item) {
+            item.driveUrl = res.driveUrl;
+            item._updatedAt = Date.now();
+            saveVoiceArchive(list);
+            if (currentView === 'voice-archive') renderVoiceArchiveView();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function captureSyncUrlFromQuery() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        let syncParam = params.get('sync') || '';
+        if (!syncParam && window.location.hash && window.location.hash.includes('sync=')) {
+          const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+          syncParam = hashParams.get('sync') || '';
+        }
+        if (syncParam && /^https:\/\/script\.google\.com\//i.test(syncParam.trim())) {
+          localStorage.setItem(GSHEET_URL_STORAGE_KEY, syncParam.trim());
+          // Clean URL bar so reload doesn't keep long query
+          if (window.history && window.history.replaceState) {
+            const cleanUrl = window.location.origin + window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+          }
+          setTimeout(() => showToast('📲 Đã liên kết đồng bộ tự động! Đang tải dữ liệu từ đám mây...'), 400);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function copyPhoneSyncLink() {
+      const syncUrl = (document.getElementById('gsheet-url-input')?.value || getGSheetUrl()).trim();
+      if (!syncUrl || !/^https:\/\/script\.google\.com\//i.test(syncUrl)) {
+        showToast('Hãy dán URL Google Apps Script (.../exec) hợp lệ trước!', true);
+        return;
+      }
+      localStorage.setItem(GSHEET_URL_STORAGE_KEY, syncUrl);
+      const inputWeb = (document.getElementById('cloud-mobile-web-url')?.value || '').trim();
+      let baseWeb = inputWeb;
+      if (!baseWeb && /^https?:\/\//i.test(window.location.href)) {
+        baseWeb = window.location.origin + window.location.pathname;
+      }
+      if (!baseWeb) {
+        showToast('Hãy nhập đường dẫn web EduHub (VD: https://tenban.github.io/eduhub-lms/) vào ô bên cạnh!', true);
+        document.getElementById('cloud-mobile-web-url')?.focus();
+        return;
+      }
+      localStorage.setItem(MOBILE_WEB_URL_KEY, baseWeb);
+      const sep = baseWeb.includes('?') ? '&' : '?';
+      const magicLink = `${baseWeb}${sep}sync=${encodeURIComponent(syncUrl)}`;
+      try {
+        await navigator.clipboard.writeText(magicLink);
+        showToast('📲 Đã copy Link kết nối Điện thoại! Gửi link này qua Zalo rồi mở 1 lần trên ĐT là tự đồng bộ.');
+      } catch (e) {
+        prompt('Copy link kết nối gửi sang Điện thoại:', magicLink);
+      }
+    }
+
+    async function copyRawSyncUrl() {
+      const syncUrl = (document.getElementById('gsheet-url-input')?.value || getGSheetUrl()).trim();
+      if (!syncUrl) { showToast('Chưa có URL Apps Script để copy!', true); return; }
+      try {
+        await navigator.clipboard.writeText(syncUrl);
+        showToast('🔗 Đã sao chép URL Google Apps Script!');
+      } catch (e) {
+        prompt('Sao chép URL Apps Script:', syncUrl);
+      }
+    }
+
     function openGSheetModal() {
       if (!requireTutor()) return;
       document.getElementById('gsheet-url-input').value = getGSheetUrl();
+      const mobInput = document.getElementById('cloud-mobile-web-url');
+      if (mobInput) {
+        mobInput.value = localStorage.getItem(MOBILE_WEB_URL_KEY) || (/^https?:\/\//i.test(window.location.href) ? (window.location.origin + window.location.pathname) : '');
+      }
       document.getElementById('gsheet-test-result').classList.add('hidden');
+      updateCloudSyncUI('auto');
       document.getElementById('gsheet-modal').classList.remove('hidden');
     }
 
@@ -5669,26 +6301,35 @@ function doPost(e) {
         showToast('Đường dẫn cần bắt đầu bằng https://script.google.com/...', true);
         return;
       }
+      const mobUrl = (document.getElementById('cloud-mobile-web-url')?.value || '').trim();
+      if (mobUrl) localStorage.setItem(MOBILE_WEB_URL_KEY, mobUrl);
+
       if (url) localStorage.setItem(GSHEET_URL_STORAGE_KEY, url);
       else localStorage.removeItem(GSHEET_URL_STORAGE_KEY);
       closeGSheetModal();
       renderHomeworkView();
-      showToast(url ? '✅ Đã lưu liên kết Google Sheet!' : 'Đã ngắt kết nối Google Sheet.');
+      updateCloudSyncUI('auto');
+      if (url) {
+        syncWithCloudNow(true);
+      } else {
+        showToast('Đã ngắt đồng bộ đám mây.');
+      }
     }
 
     function clearGSheetUrl() {
       localStorage.removeItem(GSHEET_URL_STORAGE_KEY);
       document.getElementById('gsheet-url-input').value = '';
       renderHomeworkView();
-      showToast('Đã ngắt kết nối Google Sheet.');
+      updateCloudSyncUI('off');
+      showToast('Đã ngắt kết nối đồng bộ đám mây.');
     }
 
     async function copyGSheetAppsScript() {
       try {
         await navigator.clipboard.writeText(GOOGLE_APPS_SCRIPT_TEMPLATE);
-        showToast('📋 Đã sao chép mã Google Apps Script! Dán vào Extensions → Apps Script.');
+        showToast('📋 Đã sao chép mã Apps Script v3.3! Dán vào Extensions → Apps Script.');
       } catch (e) {
-        prompt('Sao chép mã Google Apps Script:', GOOGLE_APPS_SCRIPT_TEMPLATE);
+        prompt('Sao chép mã Google Apps Script v3.3:', GOOGLE_APPS_SCRIPT_TEMPLATE);
       }
     }
 
@@ -5696,7 +6337,7 @@ function doPost(e) {
       const btn = document.getElementById('btn-test-gsheet');
       const box = document.getElementById('gsheet-test-result');
       const url = document.getElementById('gsheet-url-input').value.trim();
-      box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-rose-50', 'border-rose-200', 'text-rose-700', 'bg-blue-50', 'border-blue-200', 'text-blue-700');
+      box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-rose-50', 'border-rose-200', 'text-rose-700', 'bg-blue-50', 'border-blue-200', 'text-blue-700', 'bg-amber-50', 'border-amber-200', 'text-amber-800');
       if (!url) {
         box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-700');
         box.innerText = '⚠️ Hãy dán URL Google Apps Script Web App (.../exec) vào ô bên dưới trước!';
@@ -5710,9 +6351,15 @@ function doPost(e) {
         const res = await sendToGSheet({ action: 'ping' }, url);
         localStorage.setItem(GSHEET_URL_STORAGE_KEY, url);
         box.classList.remove('bg-blue-50', 'border-blue-200', 'text-blue-700');
-        box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
-        box.innerText = `✅ Kết nối thành công với Google Sheet: "${res.sheetName || 'Google Sheet'}"!`;
+        if (res.supportsCloudSync) {
+          box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+          box.innerText = `✅ Kết nối thành công với Google Sheet "${res.sheetName || 'Google Sheet'}" — Hỗ trợ Đồng bộ 2 chiều v3.3!`;
+        } else {
+          box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+          box.innerText = `⚠️ Đã kết nối Sheet "${res.sheetName || 'Google Sheet'}" nhưng đang chạy mã Apps Script bản cũ. Hãy bấm "Copy mã Apps Script v3.3" bên dưới, dán cập nhật và chọn Triển khai → Quản lý → Phiên bản mới!`;
+        }
         renderHomeworkView();
+        updateCloudSyncUI('auto');
       } catch (e) {
         box.classList.remove('bg-blue-50', 'border-blue-200', 'text-blue-700');
         box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-700');
@@ -5892,6 +6539,7 @@ function doPost(e) {
       const target = list.find(a => a.id === assignmentId);
       if (!target) return;
       if (!confirm(`Xóa bài tập "${target.title}"?`)) return;
+      recordCloudDeletedId(assignmentId);
       saveAssignments(list.filter(a => a.id !== assignmentId));
       renderHomeworkView();
       showToast('🗑️ Đã xóa bài tập.');
@@ -6262,6 +6910,7 @@ function doPost(e) {
     function deleteHwSubmission(submissionId) {
       if (!requireTutor()) return;
       if (!confirm('Xóa bài nộp này khỏi danh sách cục bộ?')) return;
+      recordCloudDeletedId(submissionId);
       saveHwSubmissions(loadHwSubmissions().filter(s => s.id !== submissionId));
       renderHomeworkView();
       showToast('🗑️ Đã xóa bài nộp.');
@@ -6713,8 +7362,11 @@ function doPost(e) {
     }
 
     function saveCalendarSessions(list) {
-      localStorage.setItem(CALENDAR_STORAGE_KEY, JSON.stringify(list));
+      let prev = null;
+      try { prev = JSON.parse(localStorage.getItem(CALENDAR_STORAGE_KEY) || 'null'); } catch (e) {}
+      localStorage.setItem(CALENDAR_STORAGE_KEY, JSON.stringify(stampEntityTimestamps(list, prev)));
       updateTutorToolsSidebarBadges();
+      markLocalChangeForCloudSync();
     }
 
     function loadVoiceArchive() {
@@ -6725,14 +7377,19 @@ function doPost(e) {
     }
 
     function saveVoiceArchive(list) {
-      localStorage.setItem(VOICE_ARCHIVE_STORAGE_KEY, JSON.stringify(list));
+      let prev = null;
+      try { prev = JSON.parse(localStorage.getItem(VOICE_ARCHIVE_STORAGE_KEY) || 'null'); } catch (e) {}
+      localStorage.setItem(VOICE_ARCHIVE_STORAGE_KEY, JSON.stringify(stampEntityTimestamps(list, prev)));
       updateTutorToolsSidebarBadges();
+      markLocalChangeForCloudSync();
     }
 
     function addVoiceArchiveEntry(entry) {
       const list = loadVoiceArchive();
+      const newId = 'va-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
       list.unshift({
-        id: 'va-' + Date.now(),
+        id: newId,
+        _updatedAt: Date.now(),
         createdAt: new Date().toLocaleString('vi-VN'),
         dateIso: new Date().toISOString().slice(0, 10),
         studentId: entry.studentId || '',
@@ -6747,6 +7404,7 @@ function doPost(e) {
         driveUrl: entry.driveUrl || ''
       });
       saveVoiceArchive(list);
+      return newId;
     }
 
     function loadMistakeBank() {
@@ -6757,8 +7415,11 @@ function doPost(e) {
     }
 
     function saveMistakeBank(list) {
-      localStorage.setItem(MISTAKE_BANK_STORAGE_KEY, JSON.stringify(list));
+      let prev = null;
+      try { prev = JSON.parse(localStorage.getItem(MISTAKE_BANK_STORAGE_KEY) || 'null'); } catch (e) {}
+      localStorage.setItem(MISTAKE_BANK_STORAGE_KEY, JSON.stringify(stampEntityTimestamps(list, prev)));
       updateTutorToolsSidebarBadges();
+      markLocalChangeForCloudSync();
     }
 
     function recordSessionMistakes({ courseId, lessonTitle, studentName, studentId, mistakes }) {
@@ -6971,6 +7632,7 @@ function doPost(e) {
     function deleteCalendarSessionFromModal() {
       const id = document.getElementById('cal-edit-id').value.trim();
       if (!id || !confirm('Xóa buổi dạy này khỏi lịch?')) return;
+      recordCloudDeletedId(id);
       saveCalendarSessions(loadCalendarSessions().filter(x => x.id !== id));
       closeCalendarModal();
       renderCalendarView();
@@ -7071,7 +7733,7 @@ function doPost(e) {
           const matchedStu = focused || loadStudents().find(s => normalizeAnswer(s.fullName) === normalizeAnswer(stuName));
           const sessionNum = Math.max(1, parseInt(document.getElementById('va-rec-session').value, 10) || 1);
           const label = document.getElementById('va-rec-label').value.trim() || `Mốc ghi âm Buổi ${sessionNum}`;
-          addVoiceArchiveEntry({
+          const vaId = addVoiceArchiveEntry({
             studentId: matchedStu?.id || '',
             studentName: stuName,
             sessionNum,
@@ -7081,6 +7743,7 @@ function doPost(e) {
             fileSizeMB: (blob.size / (1024 * 1024)).toFixed(2),
             blobId
           });
+          uploadVoiceBlobInBackground(vaId, blob, `EduHub_Voice_B${sessionNum}_${Date.now()}.webm`);
           renderVoiceArchiveView();
           showToast(`🎙️ Đã lưu bản ghi "${label}" (Buổi ${sessionNum}) vào Kho so sánh A/B!`);
         };
@@ -7120,7 +7783,11 @@ function doPost(e) {
         } catch (e) {}
       }
       if (!playerHtml && item.driveUrl) {
-        playerHtml = `<a href="${escapeHtml(item.driveUrl)}" target="_blank" rel="noopener" class="inline-block mt-2 bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">🔗 Mở bản ghi trên Google Drive</a>`;
+        const driveIdMatch = String(item.driveUrl).match(/\/d\/([a-zA-Z0-9_-]+)/);
+        const previewFrame = driveIdMatch
+          ? `<iframe src="https://drive.google.com/file/d/${driveIdMatch[1]}/preview" class="w-full h-24 rounded-xl bg-slate-950 border border-slate-700 mt-2" allow="autoplay"></iframe>`
+          : '';
+        playerHtml = `${previewFrame}<a href="${escapeHtml(item.driveUrl)}" target="_blank" rel="noopener" class="inline-block mt-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs">☁️ Mở bản ghi trên Google Drive</a>`;
       }
       if (!playerHtml) {
         playerHtml = `<div class="text-amber-300 mt-2">⚠️ File cục bộ không có trên máy này.</div>`;
@@ -7135,6 +7802,7 @@ function doPost(e) {
 
     function deleteVoiceArchiveEntry(id) {
       if (!confirm('Xóa bản ghi này khỏi Kho so sánh?')) return;
+      recordCloudDeletedId(id);
       saveVoiceArchive(loadVoiceArchive().filter(v => v.id !== id));
       renderVoiceArchiveView();
       showToast('🗑️ Đã xóa bản ghi.');
@@ -7216,6 +7884,7 @@ function doPost(e) {
     }
 
     function deleteMistakeItem(id) {
+      recordCloudDeletedId(id);
       saveMistakeBank(loadMistakeBank().filter(x => x.id !== id));
       renderInsightsView();
     }
@@ -7551,8 +8220,10 @@ function doPost(e) {
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      const capturedSync = captureSyncUrlFromQuery();
       renderDynamicDate();
       updateApiKeyIndicators();
+      updateCloudSyncUI('auto');
       refreshAllLibraryUI();
       renderPronounceGrid();
       renderSamples(l1Samples, 'l1-retell-samples');
@@ -7588,6 +8259,24 @@ function doPost(e) {
         selectRole('student');
       }
       openView('dashboard');
+      updateCloudSyncUI('auto');
+
+      // Automatic 2-way Cloud Sync (on open, tab focus, reconnect & every 20s)
+      if (getGSheetUrl()) {
+        syncWithCloudNow(capturedSync);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') pullFromCloudIfNeeded();
+      });
+      window.addEventListener('focus', () => pullFromCloudIfNeeded());
+      window.addEventListener('online', () => {
+        if (getGSheetUrl()) syncWithCloudNow(false);
+      });
+      cloudSyncPollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible' && navigator.onLine && getGSheetUrl()) {
+          pullFromCloudIfNeeded();
+        }
+      }, 20000);
 
       try {
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
