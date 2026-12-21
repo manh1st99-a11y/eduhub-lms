@@ -493,6 +493,198 @@
     </div>
   </div>
 
+  <!-- ================= HOMEWORK ASSIGNMENT EDITOR MODAL (TUTOR) ================= -->
+  <div id="homework-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+        <div>
+          <h3 id="hw-modal-title" class="text-lg font-extrabold text-slate-900">➕ Giao Bài Tập Mới</h3>
+          <p class="text-xs text-slate-500">Giao bài tập ghi âm / quay video và tự động lưu vào Google Sheet</p>
+        </div>
+        <button onclick="closeHomeworkModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="overflow-y-auto py-4 pr-1 space-y-3.5 flex-1">
+        <input type="hidden" id="hw-edit-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-700">Thuộc Khóa học *</label>
+            <select id="hw-edit-course" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold mt-1 bg-white focus:outline-none focus:border-blue-500"></select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">Hạn nộp bài</label>
+            <input id="hw-edit-due" type="datetime-local" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold mt-1 focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-slate-700">Tiêu đề bài tập *</label>
+          <input id="hw-edit-title" type="text" placeholder="VD: Quay video kể lại câu chuyện Kevin's Science Project" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold mt-1 focus:outline-none focus:border-blue-500">
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-slate-700">Hướng dẫn & yêu cầu chi tiết</label>
+          <textarea id="hw-edit-instructions" rows="3" placeholder="VD: Học sinh thu âm hoặc quay video 1–2 phút, sử dụng ít nhất 5 chunks đã học..." class="w-full border border-slate-300 rounded-xl p-3 text-sm mt-1 focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+          <div class="text-xs font-extrabold text-slate-700">Hình thức nộp bài cho phép</div>
+          <div class="flex flex-wrap gap-3 text-xs font-bold text-slate-700">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="hw-allow-audio" type="checkbox" checked class="accent-blue-600 w-4 h-4"> 🎙️ Ghi âm (Audio)</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="hw-allow-video" type="checkbox" checked class="accent-blue-600 w-4 h-4"> 🎬 Video</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="hw-allow-text" type="checkbox" checked class="accent-blue-600 w-4 h-4"> ✍️ Ghi chú / Bài viết</label>
+          </div>
+        </div>
+
+        <div class="bg-blue-50/60 border border-blue-100 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-blue-900">👥 Giao cho học sinh</span>
+            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 cursor-pointer">
+              <input id="hw-target-all" type="checkbox" checked onchange="toggleHwTargetStudentsBox()" class="accent-blue-600 w-4 h-4"> Tất cả học sinh trong khóa
+            </label>
+          </div>
+          <div id="hw-target-students-box" class="hidden space-y-1.5 max-h-36 overflow-y-auto pt-1"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 shrink-0">
+        <button onclick="closeHomeworkModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">Hủy</button>
+        <button onclick="saveHomeworkFromModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2 rounded-xl text-xs shadow-sm cursor-pointer">🚀 Lưu & Giao Bài</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= STUDENT HOMEWORK SUBMISSION MODAL (AUDIO + VIDEO) ================= -->
+  <div id="hw-submit-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[92vh]">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3 shrink-0">
+        <div>
+          <span id="hws-course-badge" class="inline-block text-[10px] font-extrabold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full mb-1">Khóa học</span>
+          <h3 id="hws-title" class="text-base sm:text-lg font-extrabold text-slate-900">Nộp bài tập</h3>
+          <p id="hws-instructions" class="text-xs text-slate-500 mt-0.5 whitespace-pre-line"></p>
+        </div>
+        <button onclick="closeHwSubmitModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold shrink-0 cursor-pointer">✕</button>
+      </div>
+
+      <div class="overflow-y-auto py-4 pr-1 space-y-4 flex-1">
+        <input type="hidden" id="hws-assignment-id">
+
+        <!-- Media Mode Tabs -->
+        <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1 rounded-2xl">
+          <button type="button" onclick="setHwSubmitTab('audio')" id="hws-tab-audio" class="py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer">🎙️ Ghi âm</button>
+          <button type="button" onclick="setHwSubmitTab('video')" id="hws-tab-video" class="py-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer">🎬 Quay Video</button>
+          <button type="button" onclick="setHwSubmitTab('upload')" id="hws-tab-upload" class="py-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer">📁 Tải file</button>
+        </div>
+
+        <!-- Pane 1: Live Audio Recorder -->
+        <div id="hws-pane-audio" class="bg-slate-900 text-white rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-sky-300">🎙️ Thu âm trực tiếp bằng Micro</div>
+              <div class="text-[11px] text-slate-400">Bấm Bắt đầu để nói, bấm Dừng khi hoàn tất.</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="hws-audio-timer" class="hidden font-mono text-xs font-extrabold text-rose-400 bg-rose-950/60 px-2.5 py-1 rounded-lg">00:00</span>
+              <button type="button" onclick="startHwAudioRec()" id="hws-btn-audio-start" class="bg-rose-600 hover:bg-rose-500 px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">🎙️ Bắt đầu</button>
+              <button type="button" onclick="stopHwAudioRec()" id="hws-btn-audio-stop" class="hidden bg-slate-700 hover:bg-slate-600 px-3.5 py-2 rounded-xl text-xs font-extrabold animate-pulse cursor-pointer">⏹️ Dừng</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pane 2: Live Video Recorder -->
+        <div id="hws-pane-video" class="hidden bg-slate-900 text-white rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-emerald-300">🎬 Quay Video trực tiếp (Camera + Mic)</div>
+              <div class="text-[11px] text-slate-400">Nên quay ngắn gọn 30 giây – 2 phút để tải lên Google Drive nhanh.</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="hws-video-timer" class="hidden font-mono text-xs font-extrabold text-rose-400 bg-rose-950/60 px-2.5 py-1 rounded-lg">00:00</span>
+              <button type="button" onclick="startHwVideoRec()" id="hws-btn-video-start" class="bg-rose-600 hover:bg-rose-500 px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">🎬 Quay ngay</button>
+              <button type="button" onclick="stopHwVideoRec()" id="hws-btn-video-stop" class="hidden bg-slate-700 hover:bg-slate-600 px-3.5 py-2 rounded-xl text-xs font-extrabold animate-pulse cursor-pointer">⏹️ Dừng quay</button>
+            </div>
+          </div>
+          <video id="hws-video-live" autoplay muted playsinline class="hidden w-full max-h-56 rounded-xl bg-black object-cover"></video>
+        </div>
+
+        <!-- Pane 3: File Upload (Audio or Video from Phone/PC) -->
+        <div id="hws-pane-upload" class="hidden bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center space-y-2.5">
+          <div class="text-3xl">📁</div>
+          <div class="text-xs font-bold text-slate-700">Chọn file Ghi âm (.mp3, .m4a, .wav, .webm) hoặc Video (.mp4, .mov, .webm) từ điện thoại / máy tính</div>
+          <input id="hws-file-input" type="file" accept="audio/*,video/*" onchange="handleHwFileUpload(event)" class="hidden">
+          <button type="button" onclick="document.getElementById('hws-file-input').click()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-sm cursor-pointer">Chọn file Audio / Video</button>
+          <p class="text-[11px] text-slate-400">Khuyên dùng file ≤ 15MB để đồng bộ nhanh lên Google Drive & Google Sheet.</p>
+        </div>
+
+        <!-- Recorded / Uploaded Media Preview -->
+        <div id="hws-media-preview-box" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span id="hws-media-label" class="text-xs font-extrabold text-emerald-800">✅ Đã có file bài nộp</span>
+            <button type="button" onclick="clearHwDraftMedia()" class="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">🗑️ Xóa chọn lại</button>
+          </div>
+          <div id="hws-media-player-wrap"></div>
+        </div>
+
+        <!-- Student Note / Text Answer -->
+        <div>
+          <label class="text-xs font-bold text-slate-700">✍️ Ghi chú / Nội dung viết kèm (tùy chọn)</label>
+          <textarea id="hws-note-input" rows="3" placeholder="Em gửi bài thu âm/video kèm lời nhắn cho thầy/cô..." class="w-full border border-slate-300 rounded-xl p-3 text-sm mt-1 focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 shrink-0">
+        <span id="hws-sync-hint" class="text-[11px] font-semibold text-slate-400">Lưu cục bộ & đồng bộ Google Sheet</span>
+        <div class="flex gap-2">
+          <button onclick="closeHwSubmitModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs cursor-pointer">Hủy</button>
+          <button onclick="submitHomeworkEntry()" id="hws-submit-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-sm cursor-pointer">🚀 Nộp Bài Ngay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GOOGLE SHEET INTEGRATION MODAL (TUTOR) ================= -->
+  <div id="gsheet-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">📊 Kết Nối Google Sheet & Google Drive</h3>
+          <p class="text-xs text-slate-500">Tự động lưu Bài tập giao, Điểm chấm và file Audio/Video học sinh nộp vào Google Sheet của bạn</p>
+        </div>
+        <button onclick="closeGSheetModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="overflow-y-auto py-4 pr-1 space-y-4 flex-1">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-extrabold text-slate-700">Đường dẫn Google Apps Script Web App URL</label>
+            <button type="button" onclick="testGSheetConnection()" id="btn-test-gsheet" class="text-[11px] font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg cursor-pointer">🧪 Kiểm tra kết nối</button>
+          </div>
+          <input id="gsheet-url-input" type="url" placeholder="https://script.google.com/macros/s/...../exec" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:border-blue-500">
+          <div id="gsheet-test-result" class="hidden text-xs font-semibold px-3 py-2 rounded-xl border"></div>
+        </div>
+
+        <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-4 space-y-2 text-xs text-slate-700 leading-relaxed">
+          <div class="font-extrabold text-blue-900">⚡ Cách thiết lập Google Sheet miễn phí (chỉ làm 1 lần, mất ~2 phút):</div>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>Tạo 1 bảng tính <strong>Google Sheet</strong> mới trên Google Drive của bạn.</li>
+            <li>Chọn menu <strong>Tiện ích mở rộng (Extensions) → Apps Script</strong>.</li>
+            <li>Xóa code mẫu, bấm nút <strong>📋 Copy mã Apps Script</strong> bên dưới rồi dán vào và bấm <strong>Lưu (Ctrl+S)</strong>.</li>
+            <li>Bấm <strong>Triển khai (Deploy) → Tùy chọn triển khai mới → Ứng dụng web (Web app)</strong> → chọn quyền truy cập <strong>Bất kỳ ai (Anyone)</strong> → Cấp quyền → Copy đường dẫn <code>.../exec</code> dán vào ô trên và bấm <strong>Lưu</strong>!</li>
+          </ol>
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button type="button" onclick="copyGSheetAppsScript()" class="bg-slate-900 hover:bg-blue-600 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">📋 Copy mã Google Apps Script</button>
+            <button type="button" onclick="syncAllPendingToGSheet()" id="btn-sync-pending-gs" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">☁️ Đồng bộ các bài chưa gửi lên Sheet</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 shrink-0">
+        <button onclick="clearGSheetUrl()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer">Ngắt kết nối</button>
+        <button onclick="saveGSheetModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2 rounded-xl text-xs shadow-sm cursor-pointer">💾 Lưu liên kết Sheet</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= LOGIN MODAL ================= -->
   <div id="login-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5">
@@ -568,6 +760,10 @@
               <span class="flex items-center gap-3"><span>📚</span> <span>Kho Khóa & Buổi học</span></span>
               <span id="sidebar-lib-count" class="text-[10px] bg-violet-500/20 text-violet-300 px-1.5 py-0.5 rounded-md font-bold">1·3</span>
             </button>
+            <button onclick="openView('homework')" id="nav-homework" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+              <span class="flex items-center gap-3"><span>📝</span> <span>Bài tập về nhà</span></span>
+              <span id="sidebar-hw-count" class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded-md font-bold">1</span>
+            </button>
           </div>
         </div>
 
@@ -584,7 +780,7 @@
             </button>
             <button onclick="openUpdateModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
               <span class="flex items-center gap-3"><span>🔄</span> <span>Cập nhật & Sao lưu</span></span>
-              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v2.10</span>
+              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v2.11</span>
             </button>
           </div>
         </div>
@@ -1348,6 +1544,35 @@
           </div>
         </section>
 
+        <!-- ================= HOMEWORK & AUDIO/VIDEO SUBMISSIONS ================= -->
+        <section id="sec-homework" class="tab-sec hidden space-y-5">
+          <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-5">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900">📝 Bài Tập Về Nhà (Ghi âm & Video)</h2>
+                <p id="hw-header-sub" class="text-xs sm:text-sm text-slate-500 mt-0.5">Giao bài tập, thu bài ghi âm/video và tự động lưu vào Google Sheet.</p>
+              </div>
+              <div class="tutor-only hidden flex flex-wrap items-center gap-2">
+                <button onclick="openHomeworkModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow-sm transition cursor-pointer">➕ Giao Bài Tập Mới</button>
+                <button onclick="openGSheetModal()" id="hw-gsheet-btn" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">📊 Kết nối Google Sheet</button>
+                <button onclick="exportHomeworkCsv()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-2 rounded-xl text-xs transition cursor-pointer" title="Tải file CSV mở bằng Google Sheet / Excel">📥 Xuất CSV</button>
+              </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div id="hw-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+            <!-- Tutor Sub-tabs -->
+            <div id="hw-tutor-tabs" class="tutor-only hidden inline-flex rounded-2xl bg-slate-100 p-1">
+              <button onclick="setHomeworkSubTab('assignments')" id="hw-subtab-assignments" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer">📋 Bài tập đã giao</button>
+              <button onclick="setHomeworkSubTab('submissions')" id="hw-subtab-submissions" class="px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer">📬 Bài nộp Audio / Video</button>
+            </div>
+
+            <!-- Dynamic Content -->
+            <div id="hw-main-container" class="space-y-3.5"></div>
+          </div>
+        </section>
+
         <!-- ================= STUDENT ACCOUNTS & PERMISSIONS (TUTOR ONLY) ================= -->
         <section id="sec-students" class="tab-sec hidden space-y-5">
           <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-5">
@@ -1401,10 +1626,13 @@
 
   <script>
     // ================= 1. STATE, CONSTANTS & HELPERS =================
-    const APP_VERSION = 'v2.10';
-    const APP_UPDATED_AT = '20/12/2026';
+    const APP_VERSION = 'v2.11';
+    const APP_UPDATED_AT = '21/12/2026';
     const LIBRARY_STORAGE_KEY = 'eduhub_library';
     const STUDENTS_STORAGE_KEY = 'eduhub_students';
+    const ASSIGNMENTS_STORAGE_KEY = 'eduhub_assignments';
+    const HW_SUBMISSIONS_STORAGE_KEY = 'eduhub_hw_submissions';
+    const GSHEET_URL_STORAGE_KEY = 'eduhub_gsheet_url';
     let currentRole = 'student';
     let currentUserName = 'Học sinh Lớp 8';
     let currentStudentId = null;
@@ -1688,6 +1916,9 @@
         data: {
           eduhub_library: loadLibrary(),
           eduhub_students: loadStudents(),
+          eduhub_assignments: loadAssignments(),
+          eduhub_hw_submissions: loadHwSubmissions(),
+          eduhub_gsheet_url: getGSheetUrl(),
           eduhub_submissions: JSON.parse(localStorage.getItem('eduhub_submissions') || '[]'),
           eduhub_auth: JSON.parse(localStorage.getItem('eduhub_auth') || 'null'),
           eduhub_student_pin: localStorage.getItem('eduhub_student_pin') || null,
@@ -1721,6 +1952,16 @@
           }
           if (Array.isArray(d.eduhub_students)) {
             saveStudents(d.eduhub_students);
+          }
+          if (Array.isArray(d.eduhub_assignments)) {
+            saveAssignments(d.eduhub_assignments);
+          }
+          if (Array.isArray(d.eduhub_hw_submissions)) {
+            saveHwSubmissions(d.eduhub_hw_submissions);
+          }
+          if (typeof d.eduhub_gsheet_url === 'string') {
+            if (d.eduhub_gsheet_url.trim()) localStorage.setItem(GSHEET_URL_STORAGE_KEY, d.eduhub_gsheet_url.trim());
+            else localStorage.removeItem(GSHEET_URL_STORAGE_KEY);
           }
           if (Array.isArray(d.eduhub_submissions)) {
             localStorage.setItem('eduhub_submissions', JSON.stringify(d.eduhub_submissions));
@@ -2263,6 +2504,7 @@
       'retell': 'Buổi 2 · Sân khấu kể chuyện',
       'quiz2': 'Buổi 2 · Quiz Test (20 câu)',
       'ai-chat': 'Trợ lý AI Gemini',
+      'homework': 'Bài tập về nhà (Audio & Video)',
       'students': 'Tài khoản Học sinh & Phân quyền',
       'gradebook': 'Bảng điểm & Bài nộp'
     };
@@ -2298,6 +2540,7 @@
       const mapNav = {
         'dashboard': 'nav-dashboard',
         'library': 'nav-library',
+        'homework': 'nav-homework',
         'l1-story': 'nav-dashboard', 'l1-retell': 'nav-dashboard',
         'stage1': 'nav-dashboard', 'stage2': 'nav-dashboard', 'pronounce': 'nav-dashboard', 'retell': 'nav-dashboard', 'quiz2': 'nav-dashboard',
         'quiz1': 'nav-dashboard',
@@ -2318,6 +2561,7 @@
       updateCheatBadgeVisibility();
 
       if (isLessonStep) renderBannerAndStepper();
+      if (viewId === 'homework') renderHomeworkView();
       if (viewId === 'students') {
         if (!requireTutor()) { openView('dashboard'); return; }
         renderStudentsView();
@@ -3484,8 +3728,10 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
       renderSidebarLibrary();
       renderDashboardLibrary();
       updateDashboardStats();
+      updateHomeworkSidebarBadge();
       if (currentView === 'library') renderLibraryView();
       if (currentView === 'students') renderStudentsView();
+      if (currentView === 'homework') renderHomeworkView();
     }
 
     function renderSidebarLibrary() {
@@ -4764,6 +5010,990 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
       a.download = `GiaoAn_Buoi${lesson.order}_${lesson.title.replace(/[^a-zA-Z0-9]+/g, '_')}.doc`;
       a.click();
       showToast(`📄 Đã xuất giáo án Word cho Buổi ${lesson.order}!`);
+    }
+
+    // ================= 13C. HOMEWORK (AUDIO/VIDEO) + GOOGLE SHEET & DRIVE SYNC =================
+    let hwTutorSubTab = 'assignments';
+    let hwSubmitActiveTab = 'audio';
+    let hwAudioRec = null, hwAudioChunks = [], hwAudioStream = null, hwAudioTimerId = null, hwAudioSec = 0;
+    let hwVideoRec = null, hwVideoChunks = [], hwVideoStream = null, hwVideoTimerId = null, hwVideoSec = 0;
+    let hwDraftBlob = null, hwDraftMediaType = '', hwDraftMime = '', hwDraftFileName = '', hwDraftPreviewUrl = '';
+
+    const GOOGLE_APPS_SCRIPT_TEMPLATE = `const DRIVE_FOLDER_NAME = 'EduHub_BaiNop_HocSinh';
+
+function getOrCreateSheet(name, headers) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(headers);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#dbeafe');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function getOrCreateMediaFolder() {
+  const folders = DriveApp.getFoldersByName(DRIVE_FOLDER_NAME);
+  if (folders.hasNext()) return folders.next();
+  return DriveApp.createFolder(DRIVE_FOLDER_NAME);
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return jsonResponse({ ok: true, sheetName: ss ? ss.getName() : 'Google Sheet', time: new Date().toISOString() });
+}
+
+function doPost(e) {
+  try {
+    const data = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');
+    const action = data.action || 'submit_homework';
+
+    if (action === 'ping') {
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      return jsonResponse({ ok: true, sheetName: ss ? ss.getName() : 'Google Sheet' });
+    }
+
+    if (action === 'create_assignment') {
+      const sheet = getOrCreateSheet('BaiTapGiao', ['Thoi gian giao', 'ID Bai tap', 'Khoa hoc', 'Tieu de', 'Yeu cau', 'Dinh dang nop', 'Han nop', 'Doi tuong']);
+      sheet.appendRow([data.createdAt || new Date().toLocaleString('vi-VN'), data.id || '', data.courseTitle || '', data.title || '', data.instructions || '', data.allowedTypes || '', data.dueDate || '', data.targetLabel || 'Tat ca hoc sinh']);
+      return jsonResponse({ ok: true, savedTo: 'BaiTapGiao' });
+    }
+
+    if (action === 'grade_submission') {
+      const sheet = getOrCreateSheet('BaiNop', ['Thoi gian nop', 'ID Bai nop', 'Hoc sinh', 'Username', 'Khoa hoc', 'Bai tap', 'Ghi chu hoc sinh', 'Loai file', 'Link Audio/Video (Drive)', 'Trang thai', 'Diem', 'Nhan xet Gia su']);
+      const rows = sheet.getDataRange().getValues();
+      let updated = false;
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][1]) === String(data.submissionId)) {
+          sheet.getRange(i + 1, 10).setValue('Da cham');
+          sheet.getRange(i + 1, 11).setValue(data.score || '');
+          sheet.getRange(i + 1, 12).setValue(data.feedback || '');
+          updated = true;
+          break;
+        }
+      }
+      if (!updated) {
+        sheet.appendRow([data.submittedAt || new Date().toLocaleString('vi-VN'), data.submissionId || '', data.studentName || '', data.username || '', data.courseTitle || '', data.assignmentTitle || '', data.note || '', data.mediaType || 'text', data.driveUrl || '', 'Da cham', data.score || '', data.feedback || '']);
+      }
+      return jsonResponse({ ok: true, updated: updated });
+    }
+
+    let driveUrl = data.driveUrl || '';
+    if (data.mediaBase64 && data.mediaMime) {
+      const folder = getOrCreateMediaFolder();
+      const bytes = Utilities.base64Decode(data.mediaBase64);
+      const safeName = (data.fileName || ('EduHub_' + Date.now() + '.webm')).replace(/[^\\w.\\-]/g, '_');
+      const file = folder.createFile(Utilities.newBlob(bytes, data.mediaMime, safeName));
+      try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (err) {}
+      driveUrl = file.getUrl();
+    }
+
+    const sheet = getOrCreateSheet('BaiNop', ['Thoi gian nop', 'ID Bai nop', 'Hoc sinh', 'Username', 'Khoa hoc', 'Bai tap', 'Ghi chu hoc sinh', 'Loai file', 'Link Audio/Video (Drive)', 'Trang thai', 'Diem', 'Nhan xet Gia su']);
+    sheet.appendRow([data.submittedAt || new Date().toLocaleString('vi-VN'), data.submissionId || '', data.studentName || '', data.username || '', data.courseTitle || '', data.assignmentTitle || '', data.note || '', data.mediaType || 'text', driveUrl, 'Da nop', data.score || '', data.feedback || '']);
+    return jsonResponse({ ok: true, driveUrl: driveUrl, savedTo: 'BaiNop' });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}`;
+
+    function getGSheetUrl() {
+      return (localStorage.getItem(GSHEET_URL_STORAGE_KEY) || '').trim();
+    }
+
+    function getDefaultAssignments() {
+      const nextWeek = new Date(Date.now() + 3 * 86400000);
+      const pad = n => String(n).padStart(2, '0');
+      const dueStr = `${nextWeek.getFullYear()}-${pad(nextWeek.getMonth() + 1)}-${pad(nextWeek.getDate())}T21:00`;
+      return [
+        {
+          id: 'hw-demo-1',
+          courseId: 'course-tprs-g8',
+          title: "Buổi 2: Ghi âm hoặc Quay video kể lại Kevin's Science Project",
+          instructions: 'Học sinh chọn 1 trong 2 cách: Thu âm giọng nói hoặc Quay video 1–2 phút kể lại câu chuyện của Kevin, sử dụng ít nhất 5 chunks đã học ở Buổi 2.',
+          allowAudio: true,
+          allowVideo: true,
+          allowText: true,
+          dueDate: dueStr,
+          targetAll: true,
+          targetStudentIds: [],
+          createdAt: new Date().toLocaleString('vi-VN'),
+          syncedGSheet: false
+        }
+      ];
+    }
+
+    function loadAssignments() {
+      try {
+        const raw = localStorage.getItem(ASSIGNMENTS_STORAGE_KEY);
+        if (!raw) {
+          const def = getDefaultAssignments();
+          localStorage.setItem(ASSIGNMENTS_STORAGE_KEY, JSON.stringify(def));
+          return def;
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : getDefaultAssignments();
+      } catch (e) {
+        return getDefaultAssignments();
+      }
+    }
+
+    function saveAssignments(list) {
+      localStorage.setItem(ASSIGNMENTS_STORAGE_KEY, JSON.stringify(list));
+      updateHomeworkSidebarBadge();
+    }
+
+    function loadHwSubmissions() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(HW_SUBMISSIONS_STORAGE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHwSubmissions(list) {
+      localStorage.setItem(HW_SUBMISSIONS_STORAGE_KEY, JSON.stringify(list));
+      updateHomeworkSidebarBadge();
+    }
+
+    function getVisibleAssignments() {
+      const all = loadAssignments();
+      if (currentRole === 'tutor') return all;
+      const stu = getCurrentStudentRecord();
+      if (!stu) return [];
+      const allowedCourses = new Set(stu.courseIds || []);
+      return all.filter(a => {
+        if (!allowedCourses.has(a.courseId)) return false;
+        if (a.targetAll !== false) return true;
+        return Array.isArray(a.targetStudentIds) && a.targetStudentIds.includes(stu.id);
+      });
+    }
+
+    function updateHomeworkSidebarBadge() {
+      const badge = document.getElementById('sidebar-hw-count');
+      if (!badge) return;
+      const visible = getVisibleAssignments();
+      if (currentRole === 'tutor') {
+        const subs = loadHwSubmissions();
+        const ungraded = subs.filter(s => !s.score).length;
+        badge.innerText = ungraded > 0 ? `${visible.length}·${ungraded}` : String(visible.length);
+      } else {
+        const stu = getCurrentStudentRecord();
+        const subs = loadHwSubmissions();
+        const pending = visible.filter(a => !subs.some(s => s.assignmentId === a.id && s.studentId === stu?.id)).length;
+        badge.innerText = String(pending > 0 ? pending : visible.length);
+      }
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const dataUrl = String(reader.result || '');
+          const idx = dataUrl.indexOf(',');
+          resolve(idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl);
+        };
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function sendToGSheet(payload, customUrl = null) {
+      const url = (customUrl !== null ? customUrl : getGSheetUrl()).trim();
+      if (!url) return { skipped: true };
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      let parsed = null;
+      try { parsed = JSON.parse(text); } catch (e) {}
+      if (!res.ok || (parsed && parsed.ok === false)) {
+        throw new Error(parsed?.error || `HTTP ${res.status}`);
+      }
+      return parsed || { ok: true };
+    }
+
+    // ---- Google Sheet Connection Modal ----
+    function openGSheetModal() {
+      if (!requireTutor()) return;
+      document.getElementById('gsheet-url-input').value = getGSheetUrl();
+      document.getElementById('gsheet-test-result').classList.add('hidden');
+      document.getElementById('gsheet-modal').classList.remove('hidden');
+    }
+
+    function closeGSheetModal() {
+      document.getElementById('gsheet-modal').classList.add('hidden');
+    }
+
+    function saveGSheetModal() {
+      if (!requireTutor()) return;
+      const url = document.getElementById('gsheet-url-input').value.trim();
+      if (url && !/^https:\/\/script\.google\.com\//i.test(url)) {
+        showToast('Đường dẫn cần bắt đầu bằng https://script.google.com/...', true);
+        return;
+      }
+      if (url) localStorage.setItem(GSHEET_URL_STORAGE_KEY, url);
+      else localStorage.removeItem(GSHEET_URL_STORAGE_KEY);
+      closeGSheetModal();
+      renderHomeworkView();
+      showToast(url ? '✅ Đã lưu liên kết Google Sheet!' : 'Đã ngắt kết nối Google Sheet.');
+    }
+
+    function clearGSheetUrl() {
+      localStorage.removeItem(GSHEET_URL_STORAGE_KEY);
+      document.getElementById('gsheet-url-input').value = '';
+      renderHomeworkView();
+      showToast('Đã ngắt kết nối Google Sheet.');
+    }
+
+    async function copyGSheetAppsScript() {
+      try {
+        await navigator.clipboard.writeText(GOOGLE_APPS_SCRIPT_TEMPLATE);
+        showToast('📋 Đã sao chép mã Google Apps Script! Dán vào Extensions → Apps Script.');
+      } catch (e) {
+        prompt('Sao chép mã Google Apps Script:', GOOGLE_APPS_SCRIPT_TEMPLATE);
+      }
+    }
+
+    async function testGSheetConnection() {
+      const btn = document.getElementById('btn-test-gsheet');
+      const box = document.getElementById('gsheet-test-result');
+      const url = document.getElementById('gsheet-url-input').value.trim();
+      box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-rose-50', 'border-rose-200', 'text-rose-700', 'bg-blue-50', 'border-blue-200', 'text-blue-700');
+      if (!url) {
+        box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-700');
+        box.innerText = '⚠️ Hãy dán URL Google Apps Script Web App (.../exec) vào ô bên dưới trước!';
+        return;
+      }
+      btn.disabled = true;
+      btn.innerText = '⏳ Đang kiểm tra...';
+      box.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-700');
+      box.innerText = '⏳ Đang gửi tín hiệu kiểm tra tới Google Sheet...';
+      try {
+        const res = await sendToGSheet({ action: 'ping' }, url);
+        localStorage.setItem(GSHEET_URL_STORAGE_KEY, url);
+        box.classList.remove('bg-blue-50', 'border-blue-200', 'text-blue-700');
+        box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+        box.innerText = `✅ Kết nối thành công với Google Sheet: "${res.sheetName || 'Google Sheet'}"!`;
+        renderHomeworkView();
+      } catch (e) {
+        box.classList.remove('bg-blue-50', 'border-blue-200', 'text-blue-700');
+        box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-700');
+        box.innerText = `❌ Không kết nối được (${e.message}). Kiểm tra lại bạn đã chọn quyền truy cập "Bất kỳ ai (Anyone)" và dán đúng link .../exec chưa.`;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '🧪 Kiểm tra kết nối';
+      }
+    }
+
+    async function syncAllPendingToGSheet() {
+      const url = document.getElementById('gsheet-url-input')?.value.trim() || getGSheetUrl();
+      if (!url) { showToast('Hãy dán và lưu URL Google Sheet trước!', true); return; }
+      localStorage.setItem(GSHEET_URL_STORAGE_KEY, url);
+      const btn = document.getElementById('btn-sync-pending-gs');
+      if (btn) { btn.disabled = true; btn.innerText = '⏳ Đang đồng bộ...'; }
+
+      const subs = loadHwSubmissions();
+      const pending = subs.filter(s => !s.syncedGSheet);
+      let okCount = 0;
+      for (const s of pending) {
+        try {
+          let mediaBase64 = '';
+          if (s.mediaBlobId) {
+            const blob = await getAudioBlobFromDB(s.mediaBlobId);
+            if (blob && blob.size <= 16 * 1024 * 1024) {
+              mediaBase64 = await blobToBase64(blob);
+            }
+          }
+          const res = await sendToGSheet({
+            action: 'submit_homework',
+            submissionId: s.id,
+            submittedAt: s.submittedAt,
+            studentName: s.studentName,
+            username: s.username || '',
+            courseTitle: s.courseTitle || '',
+            assignmentTitle: s.assignmentTitle || '',
+            note: s.note || '',
+            mediaType: s.mediaType || 'text',
+            mediaMime: s.mediaMime || '',
+            fileName: s.fileName || '',
+            mediaBase64,
+            score: s.score || '',
+            feedback: s.feedback || ''
+          }, url);
+          s.syncedGSheet = true;
+          if (res?.driveUrl) s.driveUrl = res.driveUrl;
+          okCount++;
+        } catch (e) {}
+      }
+      saveHwSubmissions(subs);
+      if (btn) { btn.disabled = false; btn.innerText = '☁️ Đồng bộ các bài chưa gửi lên Sheet'; }
+      renderHomeworkView();
+      showToast(pending.length ? `☁️ Đã đồng bộ ${okCount}/${pending.length} bài nộp lên Google Sheet!` : '✅ Tất cả bài nộp đã được đồng bộ lên Google Sheet rồi!');
+    }
+
+    // ---- Tutor Assignment Modal ----
+    function toggleHwTargetStudentsBox() {
+      const isAll = document.getElementById('hw-target-all').checked;
+      document.getElementById('hw-target-students-box').classList.toggle('hidden', isAll);
+    }
+
+    function openHomeworkModal(assignmentId = null) {
+      if (!requireTutor()) return;
+      const lib = loadLibrary();
+      const students = loadStudents();
+      const existing = assignmentId ? loadAssignments().find(a => a.id === assignmentId) : null;
+
+      document.getElementById('hw-modal-title').innerText = existing ? '✏️ Chỉnh Sửa Bài Tập' : '➕ Giao Bài Tập Mới';
+      document.getElementById('hw-edit-id').value = existing ? existing.id : '';
+      document.getElementById('hw-edit-course').innerHTML = lib.courses.map(c =>
+        `<option value="${escapeHtml(c.id)}" ${c.id === (existing ? existing.courseId : lib.activeCourseId) ? 'selected' : ''}>${escapeHtml(c.icon || '🎓')} ${escapeHtml(c.title)}</option>`
+      ).join('');
+      document.getElementById('hw-edit-title').value = existing ? existing.title : '';
+      document.getElementById('hw-edit-instructions').value = existing ? (existing.instructions || '') : '';
+      document.getElementById('hw-edit-due').value = existing ? (existing.dueDate || '') : '';
+      document.getElementById('hw-allow-audio').checked = existing ? existing.allowAudio !== false : true;
+      document.getElementById('hw-allow-video').checked = existing ? existing.allowVideo !== false : true;
+      document.getElementById('hw-allow-text').checked = existing ? existing.allowText !== false : true;
+
+      const isAll = existing ? existing.targetAll !== false : true;
+      document.getElementById('hw-target-all').checked = isAll;
+      const targetSet = new Set(existing?.targetStudentIds || []);
+      document.getElementById('hw-target-students-box').innerHTML = students.map(s => `
+        <label class="flex items-center gap-2 bg-white border border-blue-100 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+          <input type="checkbox" value="${escapeHtml(s.id)}" ${targetSet.has(s.id) ? 'checked' : ''} class="hw-stu-cb accent-blue-600 w-3.5 h-3.5">
+          <span>${escapeHtml(s.fullName)}</span> <span class="text-slate-400 font-mono">(@${escapeHtml(s.username)})</span>
+        </label>
+      `).join('');
+      toggleHwTargetStudentsBox();
+      document.getElementById('homework-modal').classList.remove('hidden');
+    }
+
+    function closeHomeworkModal() {
+      document.getElementById('homework-modal').classList.add('hidden');
+    }
+
+    async function saveHomeworkFromModal() {
+      if (!requireTutor()) return;
+      const id = document.getElementById('hw-edit-id').value.trim();
+      const courseId = document.getElementById('hw-edit-course').value;
+      const title = document.getElementById('hw-edit-title').value.trim();
+      if (!title) { showToast('Vui lòng nhập Tiêu đề bài tập!', true); return; }
+
+      const allowAudio = document.getElementById('hw-allow-audio').checked;
+      const allowVideo = document.getElementById('hw-allow-video').checked;
+      const allowText = document.getElementById('hw-allow-text').checked;
+      const targetAll = document.getElementById('hw-target-all').checked;
+      const targetStudentIds = targetAll ? [] : [...document.querySelectorAll('.hw-stu-cb:checked')].map(cb => cb.value);
+
+      const hwObj = {
+        id: id || ('hw-' + Date.now()),
+        courseId,
+        title,
+        instructions: document.getElementById('hw-edit-instructions').value.trim(),
+        dueDate: document.getElementById('hw-edit-due').value,
+        allowAudio,
+        allowVideo,
+        allowText,
+        targetAll,
+        targetStudentIds,
+        createdAt: new Date().toLocaleString('vi-VN'),
+        syncedGSheet: false
+      };
+
+      const list = loadAssignments();
+      if (id) {
+        const idx = list.findIndex(a => a.id === id);
+        if (idx >= 0) list[idx] = { ...list[idx], ...hwObj };
+      } else {
+        list.unshift(hwObj);
+      }
+      saveAssignments(list);
+      closeHomeworkModal();
+      renderHomeworkView();
+      showToast(id ? '✅ Đã cập nhật bài tập!' : '🚀 Đã giao bài tập mới cho học sinh!');
+
+      // Push assignment log to Google Sheet if connected
+      if (getGSheetUrl()) {
+        const course = loadLibrary().courses.find(c => c.id === courseId);
+        const types = [allowAudio ? 'Audio' : '', allowVideo ? 'Video' : '', allowText ? 'Text' : ''].filter(Boolean).join(', ');
+        try {
+          await sendToGSheet({
+            action: 'create_assignment',
+            id: hwObj.id,
+            createdAt: hwObj.createdAt,
+            courseTitle: course?.title || '',
+            title: hwObj.title,
+            instructions: hwObj.instructions,
+            allowedTypes: types,
+            dueDate: hwObj.dueDate ? hwObj.dueDate.replace('T', ' ') : 'Không giới hạn',
+            targetLabel: targetAll ? 'Tất cả học sinh trong khóa' : `${targetStudentIds.length} học sinh chỉ định`
+          });
+          hwObj.syncedGSheet = true;
+          saveAssignments(list);
+          renderHomeworkView();
+          showToast('☁️ Đã lưu bài tập giao vào Google Sheet!');
+        } catch (e) {}
+      }
+    }
+
+    function deleteAssignment(assignmentId) {
+      if (!requireTutor()) return;
+      const list = loadAssignments();
+      const target = list.find(a => a.id === assignmentId);
+      if (!target) return;
+      if (!confirm(`Xóa bài tập "${target.title}"?`)) return;
+      saveAssignments(list.filter(a => a.id !== assignmentId));
+      renderHomeworkView();
+      showToast('🗑️ Đã xóa bài tập.');
+    }
+
+    // ---- Student Submission Modal (Live Audio, Live Video, File Upload) ----
+    function stopAllHwRecorders() {
+      if (hwAudioRec && hwAudioRec.state !== 'inactive') { try { hwAudioRec.stop(); } catch (e) {} }
+      if (hwAudioStream) { hwAudioStream.getTracks().forEach(t => t.stop()); hwAudioStream = null; }
+      clearInterval(hwAudioTimerId);
+      document.getElementById('hws-btn-audio-start')?.classList.remove('hidden');
+      document.getElementById('hws-btn-audio-stop')?.classList.add('hidden');
+      document.getElementById('hws-audio-timer')?.classList.add('hidden');
+
+      if (hwVideoRec && hwVideoRec.state !== 'inactive') { try { hwVideoRec.stop(); } catch (e) {} }
+      if (hwVideoStream) { hwVideoStream.getTracks().forEach(t => t.stop()); hwVideoStream = null; }
+      clearInterval(hwVideoTimerId);
+      const liveVid = document.getElementById('hws-video-live');
+      if (liveVid) { liveVid.srcObject = null; liveVid.classList.add('hidden'); }
+      document.getElementById('hws-btn-video-start')?.classList.remove('hidden');
+      document.getElementById('hws-btn-video-stop')?.classList.add('hidden');
+      document.getElementById('hws-video-timer')?.classList.add('hidden');
+    }
+
+    function clearHwDraftMedia() {
+      if (hwDraftPreviewUrl) URL.revokeObjectURL(hwDraftPreviewUrl);
+      hwDraftBlob = null;
+      hwDraftMediaType = '';
+      hwDraftMime = '';
+      hwDraftFileName = '';
+      hwDraftPreviewUrl = '';
+      const fileInp = document.getElementById('hws-file-input');
+      if (fileInp) fileInp.value = '';
+      document.getElementById('hws-media-preview-box')?.classList.add('hidden');
+      const wrap = document.getElementById('hws-media-player-wrap');
+      if (wrap) wrap.innerHTML = '';
+    }
+
+    function setHwDraftPreview(blob, mediaType, mime, fileName) {
+      if (hwDraftPreviewUrl) URL.revokeObjectURL(hwDraftPreviewUrl);
+      hwDraftBlob = blob;
+      hwDraftMediaType = mediaType;
+      hwDraftMime = mime || blob.type || (mediaType === 'video' ? 'video/webm' : 'audio/webm');
+      hwDraftFileName = fileName;
+      hwDraftPreviewUrl = URL.createObjectURL(blob);
+
+      const mb = (blob.size / (1024 * 1024)).toFixed(2);
+      const label = document.getElementById('hws-media-label');
+      label.innerText = `✅ ${mediaType === 'video' ? '🎬 Video' : '🎙️ Ghi âm'}: ${fileName} (${mb} MB)`;
+      const wrap = document.getElementById('hws-media-player-wrap');
+      wrap.innerHTML = mediaType === 'video'
+        ? `<video src="${hwDraftPreviewUrl}" controls playsinline class="w-full max-h-60 rounded-xl bg-black"></video>`
+        : `<audio src="${hwDraftPreviewUrl}" controls class="w-full h-10"></audio>`;
+      document.getElementById('hws-media-preview-box').classList.remove('hidden');
+    }
+
+    function setHwSubmitTab(tab) {
+      stopAllHwRecorders();
+      hwSubmitActiveTab = tab;
+      ['audio', 'video', 'upload'].forEach(t => {
+        document.getElementById(`hws-pane-${t}`)?.classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`hws-tab-${t}`);
+        if (btn) {
+          btn.className = t === tab
+            ? 'py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer'
+            : 'py-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer';
+        }
+      });
+    }
+
+    function openHwSubmitModal(assignmentId) {
+      const hw = loadAssignments().find(a => a.id === assignmentId);
+      if (!hw) return;
+      const course = loadLibrary().courses.find(c => c.id === hw.courseId);
+      clearHwDraftMedia();
+      stopAllHwRecorders();
+
+      document.getElementById('hws-assignment-id').value = hw.id;
+      document.getElementById('hws-course-badge').innerText = `${course?.icon || '🎓'} ${course?.title || 'Khóa học'}`;
+      document.getElementById('hws-title').innerText = hw.title;
+      document.getElementById('hws-instructions').innerText = hw.instructions || 'Thu âm, quay video hoặc tải file lên để nộp bài.';
+      document.getElementById('hws-note-input').value = '';
+      document.getElementById('hws-sync-hint').innerText = getGSheetUrl()
+        ? '☁️ Tự động lưu file lên Google Drive & Google Sheet'
+        : '💾 Lưu trực tiếp vào bộ nhớ thiết bị';
+
+      setHwSubmitTab(hw.allowAudio ? 'audio' : (hw.allowVideo ? 'video' : 'upload'));
+      document.getElementById('hw-submit-modal').classList.remove('hidden');
+    }
+
+    function closeHwSubmitModal() {
+      stopAllHwRecorders();
+      document.getElementById('hw-submit-modal').classList.add('hidden');
+    }
+
+    async function startHwAudioRec() {
+      try {
+        stopAllHwRecorders();
+        hwAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        hwAudioChunks = [];
+        hwAudioSec = 0;
+        hwAudioRec = new MediaRecorder(hwAudioStream);
+        hwAudioRec.ondataavailable = e => { if (e.data.size > 0) hwAudioChunks.push(e.data); };
+        hwAudioRec.onstop = () => {
+          clearInterval(hwAudioTimerId);
+          document.getElementById('hws-audio-timer').classList.add('hidden');
+          document.getElementById('hws-btn-audio-start').classList.remove('hidden');
+          document.getElementById('hws-btn-audio-stop').classList.add('hidden');
+          if (hwAudioStream) { hwAudioStream.getTracks().forEach(t => t.stop()); hwAudioStream = null; }
+          if (hwAudioChunks.length) {
+            const mime = hwAudioRec.mimeType || 'audio/webm';
+            const blob = new Blob(hwAudioChunks, { type: mime });
+            const ext = mime.includes('mp4') ? 'm4a' : 'webm';
+            setHwDraftPreview(blob, 'audio', mime, `GhiAm_${Date.now()}.${ext}`);
+          }
+        };
+        hwAudioRec.start();
+        const tEl = document.getElementById('hws-audio-timer');
+        tEl.innerText = '00:00';
+        tEl.classList.remove('hidden');
+        hwAudioTimerId = setInterval(() => { hwAudioSec++; tEl.innerText = formatTimerMMSS(hwAudioSec); }, 1000);
+        document.getElementById('hws-btn-audio-start').classList.add('hidden');
+        document.getElementById('hws-btn-audio-stop').classList.remove('hidden');
+      } catch (e) {
+        showToast('Không mở được Micro! Hãy cấp quyền Micro cho trình duyệt.', true);
+      }
+    }
+
+    function stopHwAudioRec() {
+      if (hwAudioRec && hwAudioRec.state !== 'inactive') hwAudioRec.stop();
+    }
+
+    async function startHwVideoRec() {
+      try {
+        stopAllHwRecorders();
+        hwVideoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: true });
+        const liveVid = document.getElementById('hws-video-live');
+        liveVid.srcObject = hwVideoStream;
+        liveVid.classList.remove('hidden');
+
+        hwVideoChunks = [];
+        hwVideoSec = 0;
+        const mimePref = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus'
+          : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+        hwVideoRec = mimePref ? new MediaRecorder(hwVideoStream, { mimeType: mimePref, videoBitsPerSecond: 600000 }) : new MediaRecorder(hwVideoStream);
+        hwVideoRec.ondataavailable = e => { if (e.data.size > 0) hwVideoChunks.push(e.data); };
+        hwVideoRec.onstop = () => {
+          clearInterval(hwVideoTimerId);
+          document.getElementById('hws-video-timer').classList.add('hidden');
+          document.getElementById('hws-btn-video-start').classList.remove('hidden');
+          document.getElementById('hws-btn-video-stop').classList.add('hidden');
+          liveVid.srcObject = null;
+          liveVid.classList.add('hidden');
+          if (hwVideoStream) { hwVideoStream.getTracks().forEach(t => t.stop()); hwVideoStream = null; }
+          if (hwVideoChunks.length) {
+            const mime = hwVideoRec.mimeType || 'video/webm';
+            const blob = new Blob(hwVideoChunks, { type: mime });
+            const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+            setHwDraftPreview(blob, 'video', mime, `Video_${Date.now()}.${ext}`);
+          }
+        };
+        hwVideoRec.start();
+        const tEl = document.getElementById('hws-video-timer');
+        tEl.innerText = '00:00';
+        tEl.classList.remove('hidden');
+        hwVideoTimerId = setInterval(() => { hwVideoSec++; tEl.innerText = formatTimerMMSS(hwVideoSec); }, 1000);
+        document.getElementById('hws-btn-video-start').classList.add('hidden');
+        document.getElementById('hws-btn-video-stop').classList.remove('hidden');
+      } catch (e) {
+        showToast('Không mở được Camera/Micro! Hãy cấp quyền hoặc chuyển sang tab 📁 Tải file.', true);
+      }
+    }
+
+    function stopHwVideoRec() {
+      if (hwVideoRec && hwVideoRec.state !== 'inactive') hwVideoRec.stop();
+    }
+
+    function handleHwFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const isVideo = file.type.startsWith('video/') || /\.(mp4|mov|webm|mkv|avi)$/i.test(file.name);
+      const isAudio = file.type.startsWith('audio/') || /\.(mp3|m4a|wav|ogg|aac|webm)$/i.test(file.name);
+      if (!isVideo && !isAudio) {
+        showToast('Vui lòng chọn đúng định dạng file Ghi âm hoặc Video!', true);
+        return;
+      }
+      setHwDraftPreview(file, isVideo ? 'video' : 'audio', file.type || (isVideo ? 'video/mp4' : 'audio/mpeg'), file.name);
+    }
+
+    async function submitHomeworkEntry() {
+      const assignmentId = document.getElementById('hws-assignment-id').value;
+      const note = document.getElementById('hws-note-input').value.trim();
+      const hw = loadAssignments().find(a => a.id === assignmentId);
+      if (!hw) return;
+
+      if (!hwDraftBlob && !note) {
+        showToast('Vui lòng thu âm, quay video, chọn file hoặc nhập nội dung bài trước khi nộp!', true);
+        return;
+      }
+
+      const btn = document.getElementById('hws-submit-btn');
+      btn.disabled = true;
+      btn.innerText = '⏳ Đang nộp bài...';
+
+      const submissionId = 'hwsub-' + Date.now();
+      const stu = getCurrentStudentRecord();
+      const course = loadLibrary().courses.find(c => c.id === hw.courseId);
+      let mediaBlobId = '';
+
+      try {
+        if (hwDraftBlob) {
+          mediaBlobId = 'hwmedia_' + Date.now();
+          await saveAudioBlobToDB(mediaBlobId, hwDraftBlob);
+        }
+
+        const record = {
+          id: submissionId,
+          assignmentId: hw.id,
+          assignmentTitle: hw.title,
+          courseId: hw.courseId,
+          courseTitle: course?.title || '',
+          studentId: stu?.id || 'tutor-test',
+          studentName: currentUserName || 'Học sinh',
+          username: stu?.username || (currentRole === 'tutor' ? 'giasu' : ''),
+          submittedAt: new Date().toLocaleString('vi-VN'),
+          note,
+          mediaType: hwDraftMediaType || 'text',
+          mediaMime: hwDraftMime || '',
+          fileName: hwDraftFileName || '',
+          fileSizeMB: hwDraftBlob ? (hwDraftBlob.size / (1024 * 1024)).toFixed(2) : '',
+          mediaBlobId,
+          driveUrl: '',
+          syncedGSheet: false,
+          score: '',
+          feedback: ''
+        };
+
+        // Sync directly to Google Sheet & Google Drive if connected
+        const gsUrl = getGSheetUrl();
+        let gsNotice = '';
+        if (gsUrl) {
+          if (hwDraftBlob && hwDraftBlob.size > 16 * 1024 * 1024) {
+            gsNotice = ' (File > 16MB nên lưu cục bộ, hãy nén nhẹ hơn để đẩy lên Google Drive)';
+          } else {
+            btn.innerText = '☁️ Đang gửi Google Sheet...';
+            try {
+              const mediaBase64 = hwDraftBlob ? await blobToBase64(hwDraftBlob) : '';
+              const res = await sendToGSheet({
+                action: 'submit_homework',
+                submissionId: record.id,
+                submittedAt: record.submittedAt,
+                studentName: record.studentName,
+                username: record.username,
+                courseTitle: record.courseTitle,
+                assignmentTitle: record.assignmentTitle,
+                note: record.note,
+                mediaType: record.mediaType,
+                mediaMime: record.mediaMime,
+                fileName: record.fileName,
+                mediaBase64
+              }, gsUrl);
+              record.syncedGSheet = true;
+              if (res?.driveUrl) record.driveUrl = res.driveUrl;
+              gsNotice = ' & đã lưu Google Sheet!';
+            } catch (err) {
+              gsNotice = ' (Chưa đẩy được lên Google Sheet — sẽ thử đồng bộ lại sau)';
+            }
+          }
+        }
+
+        const subs = loadHwSubmissions();
+        subs.unshift(record);
+        saveHwSubmissions(subs);
+
+        saveSubmissionLocal({
+          category: `BTVN: ${hw.title}`,
+          score: record.mediaType === 'video' ? '🎬 Video' : (record.mediaType === 'audio' ? '🎙️ Audio' : '✍️ Bài viết'),
+          assessment: record.syncedGSheet ? '☁️ Đã lưu Google Sheet' : 'Đã nộp bài tập',
+          audioId: record.mediaType === 'audio' ? mediaBlobId : undefined,
+          details: note || record.fileName
+        });
+
+        clearHwDraftMedia();
+        closeHwSubmitModal();
+        renderHomeworkView();
+        playSfx(true);
+        showToast(`🎉 Đã nộp bài thành công${gsNotice}`);
+      } catch (e) {
+        showToast('Có lỗi khi lưu bài nộp: ' + (e.message || e), true);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '🚀 Nộp Bài Ngay';
+      }
+    }
+
+    async function loadHwMediaPreview(blobId, mediaType, containerId) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      try {
+        const blob = await getAudioBlobFromDB(blobId);
+        if (!blob) {
+          el.innerHTML = '<span class="text-xs text-slate-400 italic">File cục bộ không có trên trình duyệt này (hãy mở link Google Drive nếu đã đồng bộ).</span>';
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        el.innerHTML = mediaType === 'video'
+          ? `<video src="${url}" controls playsinline class="w-full max-w-md max-h-64 rounded-xl bg-black mt-2"></video>`
+          : `<audio src="${url}" controls class="w-full max-w-md h-10 mt-2"></audio>`;
+      } catch (e) {
+        el.innerHTML = '<span class="text-xs text-rose-500">Không mở được file media.</span>';
+      }
+    }
+
+    async function saveHomeworkGrade(submissionId) {
+      if (!requireTutor()) return;
+      const subs = loadHwSubmissions();
+      const s = subs.find(item => item.id === submissionId);
+      if (!s) return;
+      const score = (document.getElementById(`hw-grade-score-${submissionId}`)?.value || '').trim();
+      const feedback = (document.getElementById(`hw-grade-fb-${submissionId}`)?.value || '').trim();
+      s.score = score;
+      s.feedback = feedback;
+      saveHwSubmissions(subs);
+
+      if (getGSheetUrl()) {
+        try {
+          await sendToGSheet({
+            action: 'grade_submission',
+            submissionId: s.id,
+            submittedAt: s.submittedAt,
+            studentName: s.studentName,
+            username: s.username || '',
+            courseTitle: s.courseTitle || '',
+            assignmentTitle: s.assignmentTitle || '',
+            note: s.note || '',
+            mediaType: s.mediaType || 'text',
+            driveUrl: s.driveUrl || '',
+            score,
+            feedback
+          });
+          s.syncedGSheet = true;
+          saveHwSubmissions(subs);
+          showToast('☁️ Đã lưu điểm & cập nhật vào Google Sheet!');
+        } catch (e) {
+          showToast('Đã lưu điểm cục bộ (chưa đồng bộ được Google Sheet).', true);
+        }
+      } else {
+        showToast('✅ Đã lưu điểm & nhận xét cho học sinh!');
+      }
+      renderHomeworkView();
+    }
+
+    function deleteHwSubmission(submissionId) {
+      if (!requireTutor()) return;
+      if (!confirm('Xóa bài nộp này khỏi danh sách cục bộ?')) return;
+      saveHwSubmissions(loadHwSubmissions().filter(s => s.id !== submissionId));
+      renderHomeworkView();
+      showToast('🗑️ Đã xóa bài nộp.');
+    }
+
+    function exportHomeworkCsv() {
+      if (!requireTutor()) return;
+      const subs = loadHwSubmissions();
+      const headers = ['Thoi gian nop', 'Hoc sinh', 'Username', 'Khoa hoc', 'Bai tap', 'Loai file', 'Ten file', 'Link Google Drive', 'Ghi chu hoc sinh', 'Diem', 'Nhan xet Gia su'];
+      const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [headers.map(csvCell).join(',')].concat(
+        subs.map(s => [
+          s.submittedAt, s.studentName, s.username, s.courseTitle, s.assignmentTitle,
+          s.mediaType, s.fileName, s.driveUrl, s.note, s.score, s.feedback
+        ].map(csvCell).join(','))
+      );
+      const blob = new Blob(['\ufeff' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `EduHub_BaiTap_GoogleSheet_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      showToast('📥 Đã tải file CSV (mở trực tiếp bằng Google Sheet hoặc Excel)!');
+    }
+
+    function setHomeworkSubTab(tab) {
+      hwTutorSubTab = tab;
+      renderHomeworkView();
+    }
+
+    function renderHomeworkView() {
+      const assignments = getVisibleAssignments();
+      const allSubs = loadHwSubmissions();
+      const lib = loadLibrary();
+      const gsConnected = !!getGSheetUrl();
+
+      const gsBtn = document.getElementById('hw-gsheet-btn');
+      if (gsBtn) {
+        gsBtn.innerText = gsConnected ? '✅ Google Sheet: Đã kết nối' : '📊 Kết nối Google Sheet';
+      }
+
+      const subHeader = document.getElementById('hw-header-sub');
+      if (subHeader) {
+        subHeader.innerText = currentRole === 'tutor'
+          ? 'Giao bài tập ghi âm/video, xem bài nộp, chấm điểm và lưu tự động vào Google Sheet.'
+          : 'Xem các bài tập Gia sư giao, thu âm hoặc quay video để nộp bài trực tiếp.';
+      }
+
+      if (currentRole === 'tutor') {
+        const syncedCnt = allSubs.filter(s => s.syncedGSheet).length;
+        const gradedCnt = allSubs.filter(s => !!s.score).length;
+        document.getElementById('hw-summary-cards').innerHTML = `
+          <div class="bg-blue-50 border border-blue-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-blue-600 uppercase">Bài tập đã giao</div><div class="text-2xl font-extrabold text-blue-900 mt-1">${assignments.length}</div></div>
+          <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-emerald-600 uppercase">Bài nộp Audio/Video</div><div class="text-2xl font-extrabold text-emerald-900 mt-1">${allSubs.length}</div></div>
+          <div class="bg-violet-50 border border-violet-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-violet-600 uppercase">Đã chấm điểm</div><div class="text-2xl font-extrabold text-violet-900 mt-1">${gradedCnt}/${allSubs.length}</div></div>
+          <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-amber-700 uppercase">Google Sheet</div><div class="text-sm font-extrabold text-amber-900 mt-2">${gsConnected ? `✅ Đã nối (${syncedCnt} bài)` : '⚪ Chưa kết nối'}</div></div>
+        `;
+
+        const btnA = document.getElementById('hw-subtab-assignments');
+        const btnS = document.getElementById('hw-subtab-submissions');
+        if (btnA && btnS) {
+          btnA.className = hwTutorSubTab === 'assignments' ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer' : 'px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer';
+          btnS.className = hwTutorSubTab === 'submissions' ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer' : 'px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer';
+          btnS.innerText = `📬 Bài nộp Audio / Video (${allSubs.length})`;
+        }
+
+        const container = document.getElementById('hw-main-container');
+        if (hwTutorSubTab === 'assignments') {
+          if (!assignments.length) {
+            container.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-sm text-slate-400 font-semibold">Chưa có bài tập nào. Bấm "➕ Giao Bài Tập Mới" để bắt đầu!</div>`;
+            return;
+          }
+          container.innerHTML = assignments.map(hw => {
+            const course = lib.courses.find(c => c.id === hw.courseId);
+            const subCount = allSubs.filter(s => s.assignmentId === hw.id).length;
+            const badges = [
+              hw.allowAudio ? '<span class="bg-sky-50 text-sky-700 px-2 py-0.5 rounded-md">🎙️ Audio</span>' : '',
+              hw.allowVideo ? '<span class="bg-violet-50 text-violet-700 px-2 py-0.5 rounded-md">🎬 Video</span>' : '',
+              hw.allowText ? '<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">✍️ Ghi chú</span>' : ''
+            ].join(' ');
+            const dueLabel = hw.dueDate ? hw.dueDate.replace('T', ' ') : 'Không giới hạn';
+            return `<div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white transition flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="space-y-1.5 flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                  <span class="bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full">${escapeHtml(course?.icon || '🎓')} ${escapeHtml(course?.title || 'Khóa học')}</span>
+                  <span class="bg-amber-50 text-amber-800 px-2.5 py-0.5 rounded-full">⏰ Hạn: ${escapeHtml(dueLabel)}</span>
+                  <span class="bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">📬 Đã nộp: ${subCount}</span>
+                  ${hw.syncedGSheet ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">☁️ Sheet</span>' : ''}
+                </div>
+                <div class="font-extrabold text-slate-900 text-sm sm:text-base">${escapeHtml(hw.title)}</div>
+                <p class="text-xs text-slate-600 whitespace-pre-line">${escapeHtml(hw.instructions || '')}</p>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold pt-1">${badges}</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button onclick="openHwSubmitModal('${escapeHtml(hw.id)}')" class="bg-slate-900 hover:bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">🧪 Thử nộp</button>
+                <button onclick="openHomeworkModal('${escapeHtml(hw.id)}')" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">✏️ Sửa</button>
+                <button onclick="deleteAssignment('${escapeHtml(hw.id)}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-2 rounded-xl cursor-pointer">🗑️</button>
+              </div>
+            </div>`;
+          }).join('');
+        } else {
+          if (!allSubs.length) {
+            container.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-sm text-slate-400 font-semibold">Chưa có học sinh nào nộp bài ghi âm hoặc video.</div>`;
+            return;
+          }
+          container.innerHTML = allSubs.map((s, idx) => {
+            const mediaBadge = s.mediaType === 'video' ? '🎬 Video' : (s.mediaType === 'audio' ? '🎙️ Ghi âm' : '✍️ Văn bản');
+            return `<div class="p-4 rounded-2xl border border-slate-200 bg-white shadow-xs space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                    <span class="bg-blue-600 text-white px-2.5 py-0.5 rounded-full">🎒 ${escapeHtml(s.studentName)}</span>
+                    <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">${mediaBadge}${s.fileSizeMB ? ' · ' + escapeHtml(s.fileSizeMB) + 'MB' : ''}</span>
+                    <span class="${s.syncedGSheet ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700'} px-2 py-0.5 rounded-full">${s.syncedGSheet ? '☁️ Đã lưu Google Sheet' : '💾 Lưu cục bộ'}</span>
+                    <span class="text-slate-400">${escapeHtml(s.submittedAt)}</span>
+                  </div>
+                  <div class="font-extrabold text-slate-900 text-sm mt-1">${escapeHtml(s.assignmentTitle)}</div>
+                  ${s.note ? `<p class="text-xs text-slate-600 mt-1 bg-slate-50 p-2.5 rounded-xl border border-slate-100">💬 "${escapeHtml(s.note)}"</p>` : ''}
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${s.driveUrl ? `<a href="${escapeHtml(s.driveUrl)}" target="_blank" rel="noopener" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1.5 rounded-xl">🔗 Mở Drive</a>` : ''}
+                  ${s.mediaBlobId ? `<button onclick="loadHwMediaPreview('${escapeHtml(s.mediaBlobId)}', '${escapeHtml(s.mediaType)}', 'hw-media-box-${idx}')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">${s.mediaType === 'video' ? '▶️ Xem Video' : '▶️ Nghe Ghi âm'}</button>` : ''}
+                  <button onclick="deleteHwSubmission('${escapeHtml(s.id)}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1.5 rounded-xl cursor-pointer">🗑️</button>
+                </div>
+              </div>
+              <div id="hw-media-box-${idx}"></div>
+              <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                <input id="hw-grade-score-${escapeHtml(s.id)}" type="text" value="${escapeHtml(s.score || '')}" placeholder="Điểm (VD: 9.5/10)" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold w-32 focus:outline-none focus:border-blue-500">
+                <input id="hw-grade-fb-${escapeHtml(s.id)}" type="text" value="${escapeHtml(s.feedback || '')}" placeholder="Nhận xét phát âm / ngữ pháp cho học sinh..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs flex-1 min-w-[200px] focus:outline-none focus:border-blue-500">
+                <button onclick="saveHomeworkGrade('${escapeHtml(s.id)}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl cursor-pointer">💾 Lưu điểm</button>
+              </div>
+            </div>`;
+          }).join('');
+        }
+        return;
+      }
+
+      // ---- STUDENT VIEW ----
+      const stu = getCurrentStudentRecord();
+      const mySubs = allSubs.filter(s => s.studentId === stu?.id);
+      const doneCnt = assignments.filter(a => mySubs.some(s => s.assignmentId === a.id)).length;
+      const gradedCnt = mySubs.filter(s => !!s.score).length;
+
+      document.getElementById('hw-summary-cards').innerHTML = `
+        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-blue-600 uppercase">Bài tập được giao</div><div class="text-2xl font-extrabold text-blue-900 mt-1">${assignments.length}</div></div>
+        <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-emerald-600 uppercase">Đã nộp</div><div class="text-2xl font-extrabold text-emerald-900 mt-1">${doneCnt}/${assignments.length}</div></div>
+        <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-amber-700 uppercase">Chưa nộp</div><div class="text-2xl font-extrabold text-amber-900 mt-1">${Math.max(0, assignments.length - doneCnt)}</div></div>
+        <div class="bg-violet-50 border border-violet-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-violet-600 uppercase">Đã có điểm</div><div class="text-2xl font-extrabold text-violet-900 mt-1">${gradedCnt}</div></div>
+      `;
+
+      const container = document.getElementById('hw-main-container');
+      if (!assignments.length) {
+        container.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-sm text-slate-400 font-semibold">Hiện chưa có bài tập về nhà nào trong khóa học của bạn!</div>`;
+        return;
+      }
+
+      container.innerHTML = assignments.map((hw, idx) => {
+        const course = lib.courses.find(c => c.id === hw.courseId);
+        const latestSub = mySubs.find(s => s.assignmentId === hw.id);
+        const isLate = hw.dueDate && !latestSub && (new Date(hw.dueDate) < new Date());
+        const dueLabel = hw.dueDate ? hw.dueDate.replace('T', ' ') : 'Không giới hạn';
+        return `<div class="p-4 sm:p-5 rounded-2xl border ${latestSub ? 'border-emerald-200 bg-emerald-50/20' : (isLate ? 'border-rose-200 bg-rose-50/20' : 'border-slate-200 bg-white')} shadow-xs space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1.5 flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                <span class="bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full">${escapeHtml(course?.icon || '🎓')} ${escapeHtml(course?.title || 'Khóa học')}</span>
+                <span class="bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">⏰ Hạn: ${escapeHtml(dueLabel)}</span>
+                ${latestSub
+                  ? '<span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">✅ Đã nộp bài</span>'
+                  : (isLate ? '<span class="bg-rose-100 text-rose-700 px-2.5 py-0.5 rounded-full">⚠️ Quá hạn</span>' : '<span class="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">📌 Cần nộp</span>')}
+              </div>
+              <div class="font-extrabold text-slate-900 text-base">${escapeHtml(hw.title)}</div>
+              <p class="text-xs sm:text-sm text-slate-600 whitespace-pre-line">${escapeHtml(hw.instructions || '')}</p>
+            </div>
+            <button onclick="openHwSubmitModal('${escapeHtml(hw.id)}')" class="${latestSub ? 'bg-slate-900 hover:bg-blue-600' : 'bg-blue-600 hover:bg-blue-700'} text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-sm shrink-0 cursor-pointer">
+              ${latestSub ? '🔄 Nộp lại bài' : '📤 Ghi âm / Quay Video nộp bài'}
+            </button>
+          </div>
+          ${latestSub ? `<div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-slate-700">Bài đã nộp lúc ${escapeHtml(latestSub.submittedAt)} (${latestSub.mediaType === 'video' ? '🎬 Video' : (latestSub.mediaType === 'audio' ? '🎙️ Ghi âm' : '✍️ Văn bản')})</span>
+              <div class="flex gap-2">
+                ${latestSub.mediaBlobId ? `<button onclick="loadHwMediaPreview('${escapeHtml(latestSub.mediaBlobId)}', '${escapeHtml(latestSub.mediaType)}', 'stu-hw-media-${idx}')" class="text-blue-600 hover:underline font-bold cursor-pointer">▶️ Xem lại bài nộp</button>` : ''}
+              </div>
+            </div>
+            <div id="stu-hw-media-${idx}"></div>
+            ${latestSub.score || latestSub.feedback ? `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-emerald-900"><strong>🌟 Điểm Gia sư: ${escapeHtml(latestSub.score || 'Đã xem')}</strong>${latestSub.feedback ? ' — ' + escapeHtml(latestSub.feedback) : ''}</div>` : ''}
+          </div>` : ''}
+        </div>`;
+      }).join('');
     }
 
     // ================= 14. INITIALIZATION =================
