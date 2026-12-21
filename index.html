@@ -402,6 +402,11 @@
           <input id="stu-edit-note" type="text" placeholder="VD: Lớp 8A · Học tối T3, T5" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm mt-1 focus:outline-none focus:border-blue-500">
         </div>
 
+        <div>
+          <label class="text-xs font-bold text-slate-700">🧩 Phong cách học & Ngưỡng tiếp thu (Cá thể hóa)</label>
+          <textarea id="stu-edit-learning-style" rows="2" placeholder="VD: Tiếp thu tốt qua hình ảnh & kể chuyện, ngưỡng 7 chunks/buổi, hay quên chia -s ngôi thứ 3..." class="w-full border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm mt-1 focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+
         <div class="bg-blue-50/60 border border-blue-100 rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-blue-900">🎓 Cấp quyền truy cập Khóa học</span>
@@ -734,8 +739,8 @@
           <input id="cal-edit-title" type="text" placeholder="VD: Buổi 2 - Kevin's Science Project" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold mt-1 focus:outline-none focus:border-blue-500">
         </div>
         <div>
-          <label class="text-xs font-bold text-slate-700">Học sinh / Lớp</label>
-          <input id="cal-edit-student" type="text" placeholder="VD: Nguyễn Minh Anh (Lớp 8)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm mt-1 focus:outline-none focus:border-blue-500">
+          <label class="text-xs font-bold text-slate-700">Học sinh</label>
+          <select id="cal-edit-student-select" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold mt-1 bg-white focus:outline-none focus:border-blue-500"></select>
         </div>
         <div>
           <label class="text-xs font-bold text-slate-700">Ghi chú sau buổi dạy</label>
@@ -879,14 +884,25 @@
             </button>
             <button onclick="openUpdateModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
               <span class="flex items-center gap-3"><span>🔄</span> <span>Cập nhật & Sao lưu</span></span>
-              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v3.0</span>
+              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v3.1</span>
             </button>
           </div>
         </div>
 
-        <!-- Menu Group 3: Tutor Management -->
-        <div class="tutor-only hidden px-3 py-2">
-          <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-amber-500/80 mb-2">Quản lý Gia sư</div>
+        <!-- Menu Group 3: Tutor Management (Student-First Personalization) -->
+        <div class="tutor-only hidden px-3 py-2 space-y-2">
+          <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-amber-500/80">Quản lý Gia sư</div>
+
+          <!-- Student Focus Selector BEFORE sub-items -->
+          <div class="px-1">
+            <div class="flex items-center justify-between px-2 mb-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">🎒 Chọn Học sinh</span>
+              <button onclick="openStudentModal()" class="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer" title="Tạo học sinh mới">+ Tạo HS</button>
+            </div>
+            <select id="tutor-active-student-select" onchange="setTutorFocusStudent(this.value)" class="w-full bg-slate-800 hover:bg-slate-700/90 text-amber-200 text-xs font-extrabold px-2.5 py-2 rounded-xl border border-amber-500/40 focus:outline-none focus:border-amber-400 cursor-pointer"></select>
+            <div id="sidebar-student-style-hint" class="hidden mt-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800/70 border border-slate-700 text-[10px] text-slate-300 leading-snug"></div>
+          </div>
+
           <div class="space-y-1">
             <button onclick="openView('calendar')" id="nav-calendar" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-emerald-300 hover:bg-slate-800 transition cursor-pointer">
               <span class="flex items-center gap-3"><span>📅</span> <span>Lịch dạy trong tháng</span></span>
@@ -975,6 +991,24 @@
 
       <!-- MAIN CONTENT AREA -->
       <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-5">
+
+        <!-- TUTOR INDIVIDUALIZED STUDENT CONTEXT BAR (Shown on Calendar, Voice Archive, Insights, Gradebook, Homework) -->
+        <div id="tutor-student-context-bar" class="hidden bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 text-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-700 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0 flex-1">
+            <div id="tsc-avatar" class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center text-sm shrink-0">👥</div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full">Hồ sơ cá thể hóa</span>
+                <span id="tsc-name" class="font-extrabold text-sm sm:text-base text-white">Tất cả học sinh</span>
+              </div>
+              <p id="tsc-style" class="text-xs text-slate-300 mt-0.5 leading-snug">Chọn 1 học sinh cụ thể để xem riêng Lịch dạy, Ghi âm A/B, Lỗi sai, Bài tập và Bảng điểm của em đó.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <select id="tsc-student-select" onchange="setTutorFocusStudent(this.value)" class="bg-slate-800 text-amber-200 border border-slate-600 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer"></select>
+            <button id="tsc-edit-btn" onclick="editFocusedStudentProfile()" class="hidden bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">✏️ Sửa hồ sơ</button>
+          </div>
+        </div>
 
         <!-- HERO BANNER + INTERACTIVE STEPPER (Shown inside Lesson 1 & Lesson 2) -->
         <div id="lesson-banner-wrap" class="hidden space-y-4">
@@ -1866,7 +1900,7 @@
 
   <script>
     // ================= 1. STATE, CONSTANTS & HELPERS =================
-    const APP_VERSION = 'v3.0';
+    const APP_VERSION = 'v3.1';
     const APP_UPDATED_AT = '21/12/2026';
     const LIBRARY_STORAGE_KEY = 'eduhub_library';
     const STUDENTS_STORAGE_KEY = 'eduhub_students';
@@ -1876,6 +1910,7 @@
     const CALENDAR_STORAGE_KEY = 'eduhub_calendar';
     const VOICE_ARCHIVE_STORAGE_KEY = 'eduhub_voice_archive';
     const MISTAKE_BANK_STORAGE_KEY = 'eduhub_mistake_bank';
+    const TUTOR_FOCUS_STUDENT_KEY = 'eduhub_tutor_focus_student';
     let currentRole = 'student';
     let currentUserName = 'Học sinh Lớp 8';
     let currentStudentId = null;
@@ -2817,6 +2852,7 @@
       document.getElementById('sticky-footer').classList.toggle('hidden', !isLessonStep);
       document.getElementById('top-fs-btn')?.classList.toggle('hidden', !isAnyLesson);
       updateCheatBadgeVisibility();
+      renderTutorStudentContextBar();
 
       if (isLessonStep) renderBannerAndStepper();
       if (viewId === 'homework') renderHomeworkView();
@@ -3202,6 +3238,7 @@
       try {
         await saveAudioBlobToDB(audioId, storyAudioBlob);
         addVoiceArchiveEntry({
+          studentId: currentStudentId || '',
           studentName: currentUserName || 'Học sinh Lớp 8',
           sessionNum: 2,
           label: "Kể chuyện Buổi 2: Kevin's Science Project",
@@ -3437,6 +3474,7 @@
       const list = JSON.parse(localStorage.getItem('eduhub_submissions') || '[]');
       list.unshift({
         time: new Date().toLocaleString('vi-VN'),
+        studentId: currentStudentId || '',
         student: currentUserName || 'Học sinh Lớp 8',
         tabSwitches: tabSwitchCount,
         ...entry
@@ -3463,9 +3501,11 @@
 
     function renderGradebook() {
       const box = document.getElementById('gradebook-table');
-      const list = JSON.parse(localStorage.getItem('eduhub_submissions') || '[]');
+      const all = JSON.parse(localStorage.getItem('eduhub_submissions') || '[]');
+      const focused = getTutorFocusStudent();
+      const list = all.filter(r => matchesTutorFocusStudent(r));
       if (!list.length) {
-        box.innerHTML = '<div class="text-slate-400 text-center py-8 font-semibold">Chưa có bài nộp nào. Hãy thử làm Quiz hoặc Thu âm kể chuyện để xem kết quả hiển thị tại đây!</div>';
+        box.innerHTML = `<div class="text-slate-400 text-center py-8 font-semibold">${focused ? `Học sinh "${escapeHtml(focused.fullName)}" chưa có bài Quiz hay bài nộp nào.` : 'Chưa có bài nộp nào. Hãy thử làm Quiz hoặc Thu âm kể chuyện để xem kết quả hiển thị tại đây!'}</div>`;
         return;
       }
       box.innerHTML = `<table class="w-full border-collapse border border-slate-200 rounded-xl overflow-hidden">
@@ -4022,6 +4062,8 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
       renderSidebarLibrary();
       renderDashboardLibrary();
       updateDashboardStats();
+      renderTutorStudentSelector();
+      renderTutorStudentContextBar();
       updateHomeworkSidebarBadge();
       updateTutorToolsSidebarBadges();
       if (currentView === 'library') renderLibraryView();
@@ -4030,6 +4072,7 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
       if (currentView === 'calendar') renderCalendarView();
       if (currentView === 'voice-archive') renderVoiceArchiveView();
       if (currentView === 'insights') renderInsightsView();
+      if (currentView === 'gradebook') renderGradebook();
     }
 
     function renderSidebarLibrary() {
@@ -4307,6 +4350,7 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
       userEl.oninput = () => { userEl.dataset.manual = '1'; };
       document.getElementById('stu-edit-password').value = existing ? existing.password : '8888';
       document.getElementById('stu-edit-note').value = existing ? (existing.note || '') : '';
+      document.getElementById('stu-edit-learning-style').value = existing ? (existing.learningStyle || '') : '';
       document.getElementById('stu-edit-active').checked = existing ? existing.active !== false : true;
 
       const selectedIds = new Set(existing ? (existing.courseIds || []) : [lib.activeCourseId]);
@@ -4335,6 +4379,7 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
       const username = normalizeUsername(document.getElementById('stu-edit-username').value.trim());
       const password = document.getElementById('stu-edit-password').value.trim();
       const note = document.getElementById('stu-edit-note').value.trim();
+      const learningStyle = document.getElementById('stu-edit-learning-style').value.trim();
       const active = document.getElementById('stu-edit-active').checked;
       const courseIds = [...document.querySelectorAll('.stu-course-cb:checked')].map(cb => cb.value);
 
@@ -4352,6 +4397,7 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
         password,
         fullName,
         note,
+        learningStyle,
         courseIds,
         active,
         createdAt: new Date().toISOString().slice(0, 10)
@@ -4366,7 +4412,7 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
 
       saveStudents(students);
       closeStudentModal();
-      renderStudentsView();
+      refreshAllLibraryUI();
       showToast(id ? `✅ Đã cập nhật tài khoản "${fullName}"!` : `🎉 Đã tạo tài khoản "${username}" cho ${fullName}!`);
     }
 
@@ -4480,9 +4526,11 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
               <span class="text-[11px] font-bold text-slate-400 mr-1">Quyền khóa học:</span>
               ${coursePills}
             </div>
+            ${s.learningStyle ? `<div class="text-xs text-violet-800 bg-violet-50 border border-violet-100 rounded-xl px-3 py-1.5 mt-1">🧩 <strong>Phong cách học:</strong> ${escapeHtml(s.learningStyle)}</div>` : ''}
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button onclick="focusStudentAndInspect('${escapeHtml(s.id)}')" class="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-xl cursor-pointer" title="Quản lý riêng lịch dạy, ghi âm & lỗi sai của em này">🎯 Quản lý riêng</button>
             <button onclick="openStudentModal('${escapeHtml(s.id)}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">✏️ Sửa & Cấp quyền</button>
             <button onclick="copyStudentInvite('${escapeHtml(s.id)}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer" title="Sao chép tài khoản gửi Zalo">📋 Copy Zalo</button>
             <button onclick="toggleStudentActive('${escapeHtml(s.id)}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-2 rounded-xl cursor-pointer" title="${isActive ? 'Tạm khóa tài khoản' : 'Mở lại tài khoản'}">${isActive ? '🔒' : '🔓'}</button>
@@ -5506,9 +5554,11 @@ function doPost(e) {
       if (!badge) return;
       const visible = getVisibleAssignments();
       if (currentRole === 'tutor') {
-        const subs = loadHwSubmissions();
+        const focusStu = getTutorFocusStudent();
+        const filteredAssign = focusStu ? visible.filter(a => a.targetAll !== false || (Array.isArray(a.targetStudentIds) && a.targetStudentIds.includes(focusStu.id))) : visible;
+        const subs = loadHwSubmissions().filter(s => matchesTutorFocusStudent(s));
         const ungraded = subs.filter(s => !s.score).length;
-        badge.innerText = ungraded > 0 ? `${visible.length}·${ungraded}` : String(visible.length);
+        badge.innerText = ungraded > 0 ? `${filteredAssign.length}·${ungraded}` : String(filteredAssign.length);
       } else {
         const stu = getCurrentStudentRecord();
         const subs = loadHwSubmissions();
@@ -5690,9 +5740,10 @@ function doPost(e) {
       document.getElementById('hw-allow-video').checked = existing ? existing.allowVideo !== false : true;
       document.getElementById('hw-allow-text').checked = existing ? existing.allowText !== false : true;
 
-      const isAll = existing ? existing.targetAll !== false : true;
+      const focusedStu = !existing ? getTutorFocusStudent() : null;
+      const isAll = existing ? existing.targetAll !== false : !focusedStu;
       document.getElementById('hw-target-all').checked = isAll;
-      const targetSet = new Set(existing?.targetStudentIds || []);
+      const targetSet = new Set(existing ? (existing.targetStudentIds || []) : (focusedStu ? [focusedStu.id] : []));
       document.getElementById('hw-target-students-box').innerHTML = students.map(s => `
         <label class="flex items-center gap-2 bg-white border border-blue-100 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700 cursor-pointer">
           <input type="checkbox" value="${escapeHtml(s.id)}" ${targetSet.has(s.id) ? 'checked' : ''} class="hw-stu-cb accent-blue-600 w-3.5 h-3.5">
@@ -6063,8 +6114,9 @@ function doPost(e) {
         saveHwSubmissions(subs);
 
         if (record.mediaBlobId && (record.mediaType === 'audio' || record.mediaType === 'video')) {
-          const existingCount = loadVoiceArchive().filter(v => v.studentName === record.studentName).length;
+          const existingCount = loadVoiceArchive().filter(v => (record.studentId && v.studentId === record.studentId) || v.studentName === record.studentName).length;
           addVoiceArchiveEntry({
+            studentId: record.studentId || '',
             studentName: record.studentName,
             sessionNum: existingCount + 1,
             label: hw.title,
@@ -6205,12 +6257,18 @@ function doPost(e) {
       }
 
       if (currentRole === 'tutor') {
-        const syncedCnt = allSubs.filter(s => s.syncedGSheet).length;
-        const gradedCnt = allSubs.filter(s => !!s.score).length;
+        const focusedStu = getTutorFocusStudent();
+        const visibleTutorAssignments = focusedStu
+          ? assignments.filter(a => a.targetAll !== false || (Array.isArray(a.targetStudentIds) && a.targetStudentIds.includes(focusedStu.id)))
+          : assignments;
+        const visibleTutorSubs = focusedStu ? allSubs.filter(s => matchesTutorFocusStudent(s)) : allSubs;
+
+        const syncedCnt = visibleTutorSubs.filter(s => s.syncedGSheet).length;
+        const gradedCnt = visibleTutorSubs.filter(s => !!s.score).length;
         document.getElementById('hw-summary-cards').innerHTML = `
-          <div class="bg-blue-50 border border-blue-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-blue-600 uppercase">Bài tập đã giao</div><div class="text-2xl font-extrabold text-blue-900 mt-1">${assignments.length}</div></div>
-          <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-emerald-600 uppercase">Bài nộp Audio/Video</div><div class="text-2xl font-extrabold text-emerald-900 mt-1">${allSubs.length}</div></div>
-          <div class="bg-violet-50 border border-violet-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-violet-600 uppercase">Đã chấm điểm</div><div class="text-2xl font-extrabold text-violet-900 mt-1">${gradedCnt}/${allSubs.length}</div></div>
+          <div class="bg-blue-50 border border-blue-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-blue-600 uppercase">Bài tập đã giao</div><div class="text-2xl font-extrabold text-blue-900 mt-1">${visibleTutorAssignments.length}</div></div>
+          <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-emerald-600 uppercase">Bài nộp Audio/Video</div><div class="text-2xl font-extrabold text-emerald-900 mt-1">${visibleTutorSubs.length}</div></div>
+          <div class="bg-violet-50 border border-violet-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-violet-600 uppercase">Đã chấm điểm</div><div class="text-2xl font-extrabold text-violet-900 mt-1">${gradedCnt}/${visibleTutorSubs.length}</div></div>
           <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-amber-700 uppercase">Google Sheet</div><div class="text-sm font-extrabold text-amber-900 mt-2">${gsConnected ? `✅ Đã nối (${syncedCnt} bài)` : '⚪ Chưa kết nối'}</div></div>
         `;
 
@@ -6219,18 +6277,18 @@ function doPost(e) {
         if (btnA && btnS) {
           btnA.className = hwTutorSubTab === 'assignments' ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer' : 'px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer';
           btnS.className = hwTutorSubTab === 'submissions' ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer' : 'px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer';
-          btnS.innerText = `📬 Bài nộp Audio / Video (${allSubs.length})`;
+          btnS.innerText = `📬 Bài nộp Audio / Video (${visibleTutorSubs.length})`;
         }
 
         const container = document.getElementById('hw-main-container');
         if (hwTutorSubTab === 'assignments') {
-          if (!assignments.length) {
-            container.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-sm text-slate-400 font-semibold">Chưa có bài tập nào. Bấm "➕ Giao Bài Tập Mới" để bắt đầu!</div>`;
+          if (!visibleTutorAssignments.length) {
+            container.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-sm text-slate-400 font-semibold">Chưa có bài tập nào cho ${focusedStu ? escapeHtml(focusedStu.fullName) : 'lớp'}. Bấm "➕ Giao Bài Tập Mới" để bắt đầu!</div>`;
             return;
           }
-          container.innerHTML = assignments.map(hw => {
+          container.innerHTML = visibleTutorAssignments.map(hw => {
             const course = lib.courses.find(c => c.id === hw.courseId);
-            const subCount = allSubs.filter(s => s.assignmentId === hw.id).length;
+            const subCount = visibleTutorSubs.filter(s => s.assignmentId === hw.id).length;
             const badges = [
               hw.allowAudio ? '<span class="bg-sky-50 text-sky-700 px-2 py-0.5 rounded-md">🎙️ Audio</span>' : '',
               hw.allowVideo ? '<span class="bg-violet-50 text-violet-700 px-2 py-0.5 rounded-md">🎬 Video</span>' : '',
@@ -6257,11 +6315,11 @@ function doPost(e) {
             </div>`;
           }).join('');
         } else {
-          if (!allSubs.length) {
-            container.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-sm text-slate-400 font-semibold">Chưa có học sinh nào nộp bài ghi âm hoặc video.</div>`;
+          if (!visibleTutorSubs.length) {
+            container.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-sm text-slate-400 font-semibold">${focusedStu ? `Học sinh "${escapeHtml(focusedStu.fullName)}" chưa nộp bài ghi âm hoặc video nào.` : 'Chưa có học sinh nào nộp bài ghi âm hoặc video.'}</div>`;
             return;
           }
-          container.innerHTML = allSubs.map((s, idx) => {
+          container.innerHTML = visibleTutorSubs.map((s, idx) => {
             const mediaBadge = s.mediaType === 'video' ? '🎬 Video' : (s.mediaType === 'audio' ? '🎙️ Ghi âm' : '✍️ Văn bản');
             return `<div class="p-4 rounded-2xl border border-slate-200 bg-white shadow-xs space-y-3">
               <div class="flex flex-wrap items-start justify-between gap-2">
@@ -6348,9 +6406,93 @@ function doPost(e) {
       }).join('');
     }
 
-    // ================= 13D. TEACHING CALENDAR, VOICE ARCHIVE A/B, MISTAKE BANK & QUICK SKETCHPAD =================
+    // ================= 13D. STUDENT-FIRST PERSONALIZATION, CALENDAR, VOICE A/B, MISTAKE BANK & SKETCHPAD =================
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth(); // 0..11
+
+    function getTutorFocusStudentId() {
+      return localStorage.getItem(TUTOR_FOCUS_STUDENT_KEY) || 'ALL';
+    }
+
+    function getTutorFocusStudent() {
+      const id = getTutorFocusStudentId();
+      if (!id || id === 'ALL') return null;
+      return loadStudents().find(s => s.id === id) || null;
+    }
+
+    function matchesTutorFocusStudent(item) {
+      if (currentRole !== 'tutor') return true;
+      const stu = getTutorFocusStudent();
+      if (!stu) return true;
+      if (item.studentId && item.studentId === stu.id) return true;
+      const recName = normalizeAnswer(item.studentName || item.student || '');
+      return recName && recName === normalizeAnswer(stu.fullName);
+    }
+
+    function setTutorFocusStudent(studentId) {
+      localStorage.setItem(TUTOR_FOCUS_STUDENT_KEY, studentId || 'ALL');
+      refreshAllLibraryUI();
+      const stu = getTutorFocusStudent();
+      showToast(stu ? `🎒 Đã chuyển hồ sơ quản lý sang: ${stu.fullName}` : '👥 Đang xem tổng quan tất cả học sinh');
+    }
+
+    function focusStudentAndInspect(studentId) {
+      localStorage.setItem(TUTOR_FOCUS_STUDENT_KEY, studentId);
+      refreshAllLibraryUI();
+      const stu = getTutorFocusStudent();
+      openView('insights');
+      if (stu) showToast(`🎯 Đang quản lý riêng hồ sơ: ${stu.fullName}`);
+    }
+
+    function editFocusedStudentProfile() {
+      const stu = getTutorFocusStudent();
+      if (stu) openStudentModal(stu.id);
+    }
+
+    function renderTutorStudentSelector() {
+      const students = loadStudents();
+      const curId = getTutorFocusStudentId();
+      const validId = (curId !== 'ALL' && students.some(s => s.id === curId)) ? curId : 'ALL';
+      if (validId !== curId) localStorage.setItem(TUTOR_FOCUS_STUDENT_KEY, validId);
+
+      const opts = `<option value="ALL">👥 Tất cả học sinh (${students.length})</option>` +
+        students.map(s => `<option value="${escapeHtml(s.id)}" ${s.id === validId ? 'selected' : ''}>🎒 ${escapeHtml(s.fullName)} (@${escapeHtml(s.username)})</option>`).join('');
+
+      const sideSel = document.getElementById('tutor-active-student-select');
+      if (sideSel) sideSel.innerHTML = opts;
+      const barSel = document.getElementById('tsc-student-select');
+      if (barSel) barSel.innerHTML = opts;
+
+      const stu = getTutorFocusStudent();
+      const hintEl = document.getElementById('sidebar-student-style-hint');
+      if (hintEl) {
+        if (stu) {
+          hintEl.classList.remove('hidden');
+          hintEl.innerHTML = `<span class="text-amber-300 font-bold">🧩 Cách học:</span> ${escapeHtml(stu.learningStyle || stu.note || 'Chưa ghi chú phong cách học')}`;
+        } else {
+          hintEl.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderTutorStudentContextBar() {
+      const bar = document.getElementById('tutor-student-context-bar');
+      if (!bar) return;
+      const showViews = ['calendar', 'voice-archive', 'insights', 'gradebook', 'homework'];
+      const shouldShow = currentRole === 'tutor' && showViews.includes(currentView);
+      bar.classList.toggle('hidden', !shouldShow);
+      if (!shouldShow) return;
+
+      const stu = getTutorFocusStudent();
+      document.getElementById('tsc-avatar').innerText = stu ? (stu.fullName.slice(0, 2).toUpperCase() || 'HS') : '👥';
+      document.getElementById('tsc-name').innerText = stu
+        ? `${stu.fullName} (@${stu.username})`
+        : 'Tất cả học sinh (Tổng quan)';
+      document.getElementById('tsc-style').innerText = stu
+        ? `🧩 Phong cách học: ${stu.learningStyle || 'Chưa cập nhật (bấm Sửa hồ sơ để thêm)'}${stu.note ? ' · 📌 ' + stu.note : ''}`
+        : 'Chọn 1 học sinh cụ thể để cá thể hóa Lịch dạy, Ghi âm A/B, Lỗi sai, Bài tập và Bảng điểm.';
+      document.getElementById('tsc-edit-btn')?.classList.toggle('hidden', !stu);
+    }
 
     function loadCalendarSessions() {
       try {
@@ -6382,6 +6524,7 @@ function doPost(e) {
         id: 'va-' + Date.now(),
         createdAt: new Date().toLocaleString('vi-VN'),
         dateIso: new Date().toISOString().slice(0, 10),
+        studentId: entry.studentId || '',
         studentName: entry.studentName || 'Học sinh Lớp 8',
         sessionNum: Number(entry.sessionNum) || 1,
         label: entry.label || 'Bản ghi âm',
@@ -6454,22 +6597,24 @@ function doPost(e) {
     function updateTutorToolsSidebarBadges() {
       const now = new Date();
       const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      const calMonthCnt = loadCalendarSessions().filter(c => String(c.date || '').startsWith(ym)).length;
+      const calMonthCnt = loadCalendarSessions().filter(c => String(c.date || '').startsWith(ym) && matchesTutorFocusStudent(c)).length;
       const calEl = document.getElementById('sidebar-cal-count');
       if (calEl) calEl.innerText = String(calMonthCnt);
 
       const vaEl = document.getElementById('sidebar-voice-count');
-      if (vaEl) vaEl.innerText = String(loadVoiceArchive().length);
+      if (vaEl) vaEl.innerText = String(loadVoiceArchive().filter(v => matchesTutorFocusStudent(v)).length);
 
-      const activeMistakes = loadMistakeBank().filter(m => !m.mastered).length;
+      const activeMistakes = loadMistakeBank().filter(m => !m.mastered && matchesTutorFocusStudent(m)).length;
       const mEl = document.getElementById('sidebar-mistake-count');
       if (mEl) mEl.innerText = String(activeMistakes);
     }
 
     // ---- Spaced Repetition Helpers for Homework Modal ----
     function getTopMistakesForReview(courseId, limit = 3) {
-      const bank = loadMistakeBank().filter(m => !m.mastered && (!courseId || m.courseId === courseId));
-      const pool = bank.length ? bank : loadMistakeBank().filter(m => !m.mastered);
+      const focused = getTutorFocusStudent();
+      const allActive = loadMistakeBank().filter(m => !m.mastered && (!focused || matchesTutorFocusStudent(m)));
+      const byCourse = allActive.filter(m => !courseId || m.courseId === courseId);
+      const pool = byCourse.length ? byCourse : allActive;
       return pool.sort((a, b) => (b.errorCount || 1) - (a.errorCount || 1)).slice(0, limit);
     }
 
@@ -6509,12 +6654,22 @@ function doPost(e) {
       renderCalendarView();
     }
 
+    function populateCalendarStudentSelect(selectedId = '') {
+      const students = loadStudents();
+      const sel = document.getElementById('cal-edit-student-select');
+      if (!sel) return;
+      sel.innerHTML = `<option value="">👥 Chung cả lớp</option>` + students.map(s =>
+        `<option value="${escapeHtml(s.id)}" ${s.id === selectedId ? 'selected' : ''}>🎒 ${escapeHtml(s.fullName)} (@${escapeHtml(s.username)})</option>`
+      ).join('');
+    }
+
     function openCalendarModalForDate(dateStr = null) {
       if (!requireTutor()) return;
       const now = new Date();
       const pad = n => String(n).padStart(2, '0');
       const targetDate = dateStr || `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
       const lib = loadLibrary();
+      const focused = getTutorFocusStudent();
 
       document.getElementById('cal-modal-title').innerText = '📅 Đánh Dấu Buổi Dạy Mới';
       document.getElementById('cal-modal-date-label').innerText = `Ngày: ${targetDate.split('-').reverse().join('/')}`;
@@ -6526,8 +6681,7 @@ function doPost(e) {
         `<option value="${escapeHtml(c.id)}" ${c.id === lib.activeCourseId ? 'selected' : ''}>${escapeHtml(c.icon || '🎓')} ${escapeHtml(c.title)}</option>`
       ).join('');
       document.getElementById('cal-edit-title').value = '';
-      const students = loadStudents();
-      document.getElementById('cal-edit-student').value = students[0]?.fullName || 'Học sinh Lớp 8';
+      populateCalendarStudentSelect(focused ? focused.id : (loadStudents()[0]?.id || ''));
       document.getElementById('cal-edit-note').value = '';
       document.getElementById('cal-delete-btn').classList.add('hidden');
       document.getElementById('calendar-modal').classList.remove('hidden');
@@ -6548,7 +6702,8 @@ function doPost(e) {
         `<option value="${escapeHtml(c.id)}" ${c.id === item.courseId ? 'selected' : ''}>${escapeHtml(c.icon || '🎓')} ${escapeHtml(c.title)}</option>`
       ).join('');
       document.getElementById('cal-edit-title').value = item.title || '';
-      document.getElementById('cal-edit-student').value = item.studentName || '';
+      const matchedStu = item.studentId || loadStudents().find(s => normalizeAnswer(s.fullName) === normalizeAnswer(item.studentName))?.id || '';
+      populateCalendarStudentSelect(matchedStu);
       document.getElementById('cal-edit-note').value = item.note || '';
       document.getElementById('cal-delete-btn').classList.remove('hidden');
       document.getElementById('calendar-modal').classList.remove('hidden');
@@ -6567,6 +6722,8 @@ function doPost(e) {
 
       const courseId = document.getElementById('cal-edit-course').value;
       const course = loadLibrary().courses.find(c => c.id === courseId);
+      const selectedStuId = document.getElementById('cal-edit-student-select')?.value || '';
+      const selectedStu = loadStudents().find(s => s.id === selectedStuId);
       const record = {
         id: id || ('cal-' + Date.now()),
         date,
@@ -6575,7 +6732,8 @@ function doPost(e) {
         courseId,
         courseTitle: course?.title || '',
         title,
-        studentName: document.getElementById('cal-edit-student').value.trim(),
+        studentId: selectedStu ? selectedStu.id : '',
+        studentName: selectedStu ? selectedStu.fullName : 'Chung cả lớp',
         note: document.getElementById('cal-edit-note').value.trim()
       };
 
@@ -6607,7 +6765,7 @@ function doPost(e) {
     }
 
     function renderCalendarView() {
-      const sessions = loadCalendarSessions();
+      const sessions = loadCalendarSessions().filter(s => matchesTutorFocusStudent(s));
       const pad = n => String(n).padStart(2, '0');
       const ymPrefix = `${calYear}-${pad(calMonth + 1)}`;
       const monthSessions = sessions.filter(s => String(s.date || '').startsWith(ymPrefix)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
@@ -6695,10 +6853,13 @@ function doPost(e) {
           const blob = new Blob(vaRecChunks, { type: vaRec.mimeType || 'audio/webm' });
           const blobId = 'va_audio_' + Date.now();
           await saveAudioBlobToDB(blobId, blob);
-          const stuName = document.getElementById('va-rec-student').value.trim() || loadStudents()[0]?.fullName || 'Học sinh Lớp 8';
+          const focused = getTutorFocusStudent();
+          const stuName = document.getElementById('va-rec-student').value.trim() || focused?.fullName || loadStudents()[0]?.fullName || 'Học sinh Lớp 8';
+          const matchedStu = focused || loadStudents().find(s => normalizeAnswer(s.fullName) === normalizeAnswer(stuName));
           const sessionNum = Math.max(1, parseInt(document.getElementById('va-rec-session').value, 10) || 1);
           const label = document.getElementById('va-rec-label').value.trim() || `Mốc ghi âm Buổi ${sessionNum}`;
           addVoiceArchiveEntry({
+            studentId: matchedStu?.id || '',
             studentName: stuName,
             sessionNum,
             label,
@@ -6767,16 +6928,28 @@ function doPost(e) {
     }
 
     function renderVoiceArchiveView() {
+      const focused = getTutorFocusStudent();
       const all = loadVoiceArchive();
       const filterEl = document.getElementById('va-filter-student');
       const names = [...new Set(all.map(v => v.studentName).filter(Boolean))];
-      const prev = filterEl.value || 'ALL';
       filterEl.innerHTML = `<option value="ALL">👥 Tất cả học sinh (${all.length} bản ghi)</option>` +
         names.map(n => `<option value="${escapeHtml(n)}">🎒 ${escapeHtml(n)}</option>`).join('');
-      if ([...filterEl.options].some(o => o.value === prev)) filterEl.value = prev;
+      if (focused) {
+        if (![...filterEl.options].some(o => o.value === focused.fullName)) {
+          filterEl.innerHTML += `<option value="${escapeHtml(focused.fullName)}">🎒 ${escapeHtml(focused.fullName)}</option>`;
+        }
+        filterEl.value = focused.fullName;
+      }
 
-      const selectedStu = filterEl.value;
-      const filtered = all.filter(v => selectedStu === 'ALL' || v.studentName === selectedStu);
+      const selectedStu = focused ? focused.fullName : (filterEl.value || 'ALL');
+      const filtered = focused
+        ? all.filter(v => matchesTutorFocusStudent(v))
+        : all.filter(v => selectedStu === 'ALL' || v.studentName === selectedStu);
+
+      const recStuInput = document.getElementById('va-rec-student');
+      const recSessionInput = document.getElementById('va-rec-session');
+      if (recStuInput && focused) recStuInput.value = focused.fullName;
+      if (recSessionInput && focused) recSessionInput.value = String(filtered.length + 1);
 
       const optsHtml = filtered.length
         ? filtered.map(v => `<option value="${escapeHtml(v.id)}">Buổi ${v.sessionNum} · ${escapeHtml(v.studentName)} — ${escapeHtml(v.label)} (${escapeHtml(v.dateIso || '')})</option>`).join('')
@@ -6835,9 +7008,10 @@ function doPost(e) {
     }
 
     function addManualMistake() {
-      const stu = prompt('Tên học sinh mắc lỗi:', loadStudents()[0]?.fullName || 'Học sinh Lớp 8');
+      const focused = getTutorFocusStudent();
+      const stu = focused ? focused.fullName : prompt('Tên học sinh mắc lỗi:', loadStudents()[0]?.fullName || 'Học sinh Lớp 8');
       if (!stu) return;
-      const errText = prompt('Lỗi học sinh mắc phải (VD: Phát âm sai "experiment" hoặc quên thêm -s sau "he"):');
+      const errText = prompt(`Lỗi của "${stu}" (VD: Phát âm sai "experiment" hoặc quên thêm -s sau "he"):`);
       if (!errText) return;
       const fixText = prompt('Cách sửa / Cụm từ đúng cần luyện:', errText);
       if (!fixText) return;
@@ -6845,25 +7019,26 @@ function doPost(e) {
         courseId: loadLibrary().activeCourseId,
         lessonTitle: 'Ghi nhận trực tiếp khi dạy nói',
         studentName: stu.trim(),
-        studentId: loadStudents().find(s => s.fullName === stu.trim())?.id || '',
+        studentId: focused?.id || loadStudents().find(s => s.fullName === stu.trim())?.id || '',
         mistakes: [{ question: 'Lỗi nói / phát âm trên lớp', userAns: errText.trim(), correctAns: fixText.trim() }]
       });
       renderInsightsView();
-      showToast('🧠 Đã lưu lỗi vào Kho Ôn Tập!');
+      showToast(`🧠 Đã lưu lỗi của ${stu} vào Kho Ôn Tập!`);
     }
 
     async function autoCreateRemedialHomework() {
       if (!requireTutor()) return;
-      const stuFilter = document.getElementById('ins-filter-student')?.value || 'ALL';
-      const active = loadMistakeBank().filter(m => !m.mastered && (stuFilter === 'ALL' || m.studentName === stuFilter));
+      const focused = getTutorFocusStudent();
+      const stuFilter = focused ? focused.fullName : (document.getElementById('ins-filter-student')?.value || 'ALL');
+      const active = loadMistakeBank().filter(m => !m.mastered && (focused ? matchesTutorFocusStudent(m) : (stuFilter === 'ALL' || m.studentName === stuFilter)));
       if (!active.length) {
-        showToast('🎉 Học sinh hiện không có lỗi sai nào cần tạo bài tập sửa lỗi!');
+        showToast(`🎉 ${focused ? focused.fullName : 'Học sinh'} hiện không có lỗi sai nào cần tạo bài tập sửa lỗi!`);
         return;
       }
       const chosen = active.slice(0, 6);
       const lib = loadLibrary();
       const targetCourseId = chosen[0].courseId || lib.activeCourseId;
-      const targetStudent = stuFilter !== 'ALL' ? loadStudents().find(s => s.fullName === stuFilter) : null;
+      const targetStudent = focused || (stuFilter !== 'ALL' ? loadStudents().find(s => s.fullName === stuFilter) : null);
 
       const lines = chosen.map((m, i) =>
         `${i + 1}. Sửa lỗi "${m.correctAns}" (trước đó chọn: "${m.userAns}" — ${m.lessonTitle})\n   👉 Đọc to câu đúng 3 lần khi ghi âm/quay video và tự đặt thêm 1 câu mới.`
@@ -6932,8 +7107,11 @@ function doPost(e) {
     }
 
     function renderInsightsView() {
-      const bank = loadMistakeBank();
-      const subs = JSON.parse(localStorage.getItem('eduhub_submissions') || '[]');
+      const focused = getTutorFocusStudent();
+      const fullBank = loadMistakeBank();
+      const bank = focused ? fullBank.filter(m => matchesTutorFocusStudent(m)) : fullBank;
+      const allSubs = JSON.parse(localStorage.getItem('eduhub_submissions') || '[]');
+      const subs = focused ? allSubs.filter(r => matchesTutorFocusStudent(r)) : allSubs;
       const activeCnt = bank.filter(m => !m.mastered).length;
       const masteredCnt = bank.filter(m => m.mastered).length;
 
@@ -6945,16 +7123,20 @@ function doPost(e) {
       `;
 
       const stuFilterEl = document.getElementById('ins-filter-student');
-      const names = [...new Set(bank.map(m => m.studentName).filter(Boolean))];
-      const prevStu = stuFilterEl.value || 'ALL';
+      const names = [...new Set(fullBank.map(m => m.studentName).filter(Boolean))];
       stuFilterEl.innerHTML = `<option value="ALL">👥 Tất cả học sinh</option>` + names.map(n => `<option value="${escapeHtml(n)}">🎒 ${escapeHtml(n)}</option>`).join('');
-      if ([...stuFilterEl.options].some(o => o.value === prevStu)) stuFilterEl.value = prevStu;
+      if (focused) {
+        if (![...stuFilterEl.options].some(o => o.value === focused.fullName)) {
+          stuFilterEl.innerHTML += `<option value="${escapeHtml(focused.fullName)}">🎒 ${escapeHtml(focused.fullName)}</option>`;
+        }
+        stuFilterEl.value = focused.fullName;
+      }
 
-      const selectedStu = stuFilterEl.value;
+      const selectedStu = focused ? focused.fullName : (stuFilterEl.value || 'ALL');
       const statusFilter = document.getElementById('ins-filter-status')?.value || 'active';
 
       const filtered = bank.filter(m => {
-        if (selectedStu !== 'ALL' && m.studentName !== selectedStu) return false;
+        if (!focused && selectedStu !== 'ALL' && m.studentName !== selectedStu) return false;
         if (statusFilter === 'active') return !m.mastered;
         if (statusFilter === 'mastered') return !!m.mastered;
         return true;
