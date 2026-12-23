@@ -69,62 +69,95 @@
     <span id="toast-msg">Thông báo</span>
   </div>
 
-  <!-- ================= API KEY & SETTINGS MODAL ================= -->
+  <!-- ================= API KEY & SETTINGS HUB MODAL ================= -->
   <div id="settings-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[92vh]">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
         <div>
-          <h3 class="text-lg font-extrabold text-slate-900">⚙️ Cài đặt Hệ thống & AI</h3>
-          <p class="text-xs text-slate-500">Lưu an toàn cục bộ trên trình duyệt này</p>
+          <h3 class="text-lg font-extrabold text-slate-900">⚙️ Cài đặt &amp; Công cụ hỗ trợ</h3>
+          <p class="text-xs text-slate-500">Quản lý Trợ lý AI, Đồng bộ Cloud, Cập nhật, Mật khẩu &amp; API Key</p>
         </div>
         <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
       </div>
 
-      <div class="space-y-3">
-        <div>
-          <div class="flex items-center justify-between gap-2">
-            <label class="text-xs font-bold text-slate-700">Gemini API Key (Chat, Circling & Chấm bài)</label>
-            <button type="button" onclick="testGeminiApiKey()" id="btn-test-api-key" class="text-[11px] font-extrabold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg transition cursor-pointer">🧪 Kiểm tra Key</button>
+      <div class="overflow-y-auto py-4 pr-1 space-y-4 flex-1">
+        <!-- Quick Support Tools Hub (Consolidated from Sidebar) -->
+        <div class="tutor-only hidden space-y-2">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">🧰 Công cụ hỗ trợ</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" onclick="closeSettingsModal(); openView('ai-chat');" id="nav-ai-chat" class="flex flex-col items-start gap-1 p-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-left transition cursor-pointer">
+              <div class="w-full flex items-center justify-between">
+                <span class="text-lg">🤖</span>
+                <span id="sidebar-api-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400" title="Trạng thái API Key"></span>
+              </div>
+              <div class="text-xs font-extrabold text-indigo-900">Trợ lý AI Gemini</div>
+              <div class="text-[10px] text-indigo-700">Chat &amp; tạo ví dụ</div>
+            </button>
+            <button type="button" onclick="closeSettingsModal(); openGSheetModal();" class="flex flex-col items-start gap-1 p-3 rounded-2xl border border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-left transition cursor-pointer">
+              <div class="w-full flex items-center justify-between">
+                <span class="text-lg">☁️</span>
+                <span class="text-[10px] font-bold text-sky-700 bg-white px-1.5 py-0.5 rounded-md border border-sky-200">30p/lần</span>
+              </div>
+              <div class="text-xs font-extrabold text-sky-900">Đồng bộ ĐT ↔ PC</div>
+              <div class="text-[10px] text-sky-700">Google Sheet &amp; iPad</div>
+            </button>
+            <button type="button" onclick="closeSettingsModal(); openUpdateModal();" class="flex flex-col items-start gap-1 p-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-left transition cursor-pointer">
+              <div class="w-full flex items-center justify-between">
+                <span class="text-lg">🔄</span>
+                <span class="text-[10px] font-extrabold text-emerald-700 bg-white px-1.5 py-0.5 rounded-md border border-emerald-200">v4.2</span>
+              </div>
+              <div class="text-xs font-extrabold text-emerald-900">Cập nhật &amp; Sao lưu</div>
+              <div class="text-[10px] text-emerald-700">Nạp bản mới / JSON</div>
+            </button>
           </div>
-          <input id="settings-api-key" type="password" placeholder="Dán AIza... vào đây" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono mt-1 focus:outline-none focus:border-blue-500">
-          <div id="settings-api-test-result" class="hidden text-[11px] font-semibold mt-1.5 px-3 py-2 rounded-xl border"></div>
-          <div class="mt-2">
-            <label class="text-[11px] font-bold text-slate-600">Model Gemini ưu tiên</label>
-            <select id="settings-gemini-model" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold mt-1 bg-white focus:outline-none focus:border-blue-500">
-              <option value="auto">✨ Tự động chọn model nhanh nhất (Khuyên dùng)</option>
-              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Tiết kiệm quota)</option>
-              <option value="gemini-3.6-flash">gemini-3.6-flash</option>
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-              <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
-            </select>
-          </div>
-          <p class="text-[11px] text-slate-400 mt-1">Lấy Key miễn phí tại Google AI Studio (aistudio.google.com/apikey).</p>
         </div>
 
-        <div class="tutor-only hidden pt-2 border-t border-slate-100 space-y-2.5">
+        <div class="space-y-3 pt-1 border-t border-slate-100">
           <div>
-            <label class="text-xs font-bold text-slate-700">Đổi mật khẩu Học sinh (mặc định: 8888)</label>
-            <input id="settings-student-pin" type="password" placeholder="Nhập mật khẩu lớp mới (ít nhất 4 ký tự)..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-1 focus:outline-none focus:border-blue-500">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-bold text-slate-700">Gemini API Key (Chat, Circling &amp; Chấm bài)</label>
+              <button type="button" onclick="testGeminiApiKey()" id="btn-test-api-key" class="text-[11px] font-extrabold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg transition cursor-pointer">🧪 Kiểm tra Key</button>
+            </div>
+            <input id="settings-api-key" type="password" placeholder="Dán AIza... vào đây" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono mt-1 focus:outline-none focus:border-blue-500">
+            <div id="settings-api-test-result" class="hidden text-[11px] font-semibold mt-1.5 px-3 py-2 rounded-xl border"></div>
+            <div class="mt-2">
+              <label class="text-[11px] font-bold text-slate-600">Model Gemini ưu tiên</label>
+              <select id="settings-gemini-model" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold mt-1 bg-white focus:outline-none focus:border-blue-500">
+                <option value="auto">✨ Tự động chọn model nhanh nhất (Khuyên dùng)</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Tiết kiệm quota)</option>
+                <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+              </select>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Lấy Key miễn phí tại Google AI Studio (aistudio.google.com/apikey).</p>
           </div>
-          <div>
-            <label class="text-xs font-bold text-slate-700">Đổi mật khẩu Gia sư (mặc định: 123456)</label>
-            <input id="settings-tutor-pin" type="password" placeholder="Nhập mật khẩu Gia sư mới (ít nhất 4 ký tự)..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-1 focus:outline-none focus:border-blue-500">
-          </div>
-        </div>
 
-        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-          <span class="text-xs font-bold text-slate-700">Âm thanh phản hồi (Đúng / Sai)</span>
-          <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input id="settings-sfx-toggle" type="checkbox" checked class="accent-blue-600 w-4 h-4">
-            <span class="text-xs font-semibold text-slate-600">Bật</span>
-          </label>
+          <div class="tutor-only hidden pt-2 border-t border-slate-100 space-y-2.5">
+            <div>
+              <label class="text-xs font-bold text-slate-700">Đổi mật khẩu Học sinh (mặc định: 8888)</label>
+              <input id="settings-student-pin" type="password" placeholder="Nhập mật khẩu lớp mới (ít nhất 4 ký tự)..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-1 focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+              <label class="text-xs font-bold text-slate-700">Đổi mật khẩu Gia sư (mặc định: 123456)</label>
+              <input id="settings-tutor-pin" type="password" placeholder="Nhập mật khẩu Gia sư mới (ít nhất 4 ký tự)..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-1 focus:outline-none focus:border-blue-500">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <span class="text-xs font-bold text-slate-700">Âm thanh phản hồi (Đúng / Sai)</span>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="settings-sfx-toggle" type="checkbox" checked class="accent-blue-600 w-4 h-4">
+              <span class="text-xs font-semibold text-slate-600">Bật</span>
+            </label>
+          </div>
         </div>
       </div>
 
-      <div class="flex justify-end gap-2 pt-2">
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 shrink-0">
         <button onclick="clearSavedApiKey()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer">Xóa Key</button>
-        <button onclick="saveSettingsModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2 rounded-xl text-xs shadow-sm cursor-pointer">Lưu cài đặt</button>
+        <button onclick="saveSettingsModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2 rounded-xl text-xs shadow-sm cursor-pointer">💾 Lưu cài đặt</button>
       </div>
     </div>
   </div>
@@ -245,133 +278,131 @@
     </div>
   </div>
 
-  <!-- ================= LESSON EDITOR MODAL ================= -->
+  <!-- ================= LESSON EDITOR MODAL (JSON-FIRST + COLLAPSIBLE MANUAL FORM) ================= -->
   <div id="lesson-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[92vh]">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[92vh]">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 shrink-0">
         <div>
           <h3 id="lesson-modal-title" class="text-lg font-extrabold text-slate-900">➕ Thêm Buổi Học Mới</h3>
-          <p class="text-xs text-slate-500">Lưu vào kho dữ liệu trình duyệt — tự động tạo bài giảng, phát âm, kể chuyện & Quiz</p>
+          <p class="text-xs text-slate-500">Dán JSON từ AI để tạo nhanh cả buổi học, hoặc mở phần thủ công để chỉnh sửa chi tiết</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="copyLessonJsonPrompt()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer" title="Sao chép câu lệnh chuẩn gửi cho ChatGPT / Gemini / Claude để xuất JSON giáo án">🪄 Copy Câu lệnh JSON</button>
-          <button type="button" onclick="toggleLessonJsonBox()" class="bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">📋 Dán JSON nhanh</button>
-          <button onclick="closeLessonModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
-        </div>
+        <button onclick="closeLessonModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
       </div>
 
       <div class="overflow-y-auto py-4 pr-1 space-y-4 flex-1">
-        <!-- Optional Quick JSON Import -->
-        <div id="lesson-json-box" class="hidden bg-violet-50 border border-violet-200 rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <div>
-              <span class="text-xs font-extrabold text-violet-900">📋 Nhập giáo án tự động từ JSON (Hỗ trợ 1 buổi hoặc mảng nhiều buổi)</span>
-              <p class="text-[11px] text-violet-600 mt-0.5">Tự lọc khung <code>```json</code>, hỗ trợ cả IELTS Speaking, Nhìn tranh nói &amp; Video Phim tự động.</p>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="copyLessonJsonPrompt()" class="bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">🪄 Copy Prompt AI</button>
-              <button type="button" onclick="applyLessonJsonImport(false)" class="bg-white hover:bg-violet-100 text-violet-800 border border-violet-300 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">📝 Điền vào form</button>
-              <button type="button" onclick="applyLessonJsonImport(true)" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold px-3.5 py-1.5 rounded-lg shadow-xs cursor-pointer">⚡ Nhập &amp; Chạy ngay</button>
-            </div>
-          </div>
-          <textarea id="lesson-json-input" rows="6" placeholder='Dán toàn bộ đoạn JSON AI trả về vào đây (có thể dán kèm ```json ... ```)...' class="w-full border border-violet-200 bg-white rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:border-violet-500"></textarea>
-        </div>
-
         <input type="hidden" id="lesson-edit-id">
 
-        <!-- Row 1: Course, Order, Icon -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div class="sm:col-span-6">
-            <label class="text-xs font-bold text-slate-700">Thuộc Khóa học *</label>
-            <select id="lesson-edit-course" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold mt-1 bg-white focus:outline-none focus:border-blue-500"></select>
-          </div>
-          <div class="sm:col-span-3">
-            <label class="text-xs font-bold text-slate-700">Thứ tự Buổi</label>
-            <input id="lesson-edit-order" type="number" min="1" value="1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold mt-1 focus:outline-none focus:border-blue-500">
-          </div>
-          <div class="sm:col-span-3">
-            <label class="text-xs font-bold text-slate-700">Biểu tượng</label>
-            <input id="lesson-edit-icon" type="text" value="📖" maxlength="4" class="w-full text-center border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold mt-1 focus:outline-none focus:border-blue-500">
-          </div>
-        </div>
-
-        <!-- Row 2: Title & Grammar Tag -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="text-xs font-bold text-slate-700">Tên buổi học *</label>
-            <input id="lesson-edit-title" type="text" placeholder="VD: Last Week's Disaster" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold mt-1 focus:outline-none focus:border-blue-500">
-          </div>
-          <div>
-            <label class="text-xs font-bold text-slate-700">Chủ điểm / Thì ngữ pháp</label>
-            <input id="lesson-edit-tag" type="text" placeholder="VD: Thì Quá Khứ Đơn" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm mt-1 focus:outline-none focus:border-blue-500">
-          </div>
-        </div>
-
+        <!-- Course Selector (always visible & compact) -->
         <div>
-          <label class="text-xs font-bold text-slate-700">Mô tả ngắn</label>
-          <input id="lesson-edit-summary" type="text" placeholder="Tóm tắt ngắn gọn mục tiêu hoặc số lượng chunks của buổi học..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm mt-1 focus:outline-none focus:border-blue-500">
+          <label class="text-xs font-bold text-slate-700">Thuộc Khóa học *</label>
+          <select id="lesson-edit-course" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold mt-1 bg-white focus:outline-none focus:border-blue-500"></select>
         </div>
 
-        <!-- Story Scripts -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Primary Quick JSON Import (Open by default when adding new lesson) -->
+        <div id="lesson-json-box" class="bg-violet-50 border border-violet-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <span class="text-xs font-extrabold text-violet-900">⚡ Nhập giáo án tự động từ JSON (1 buổi hoặc nhiều buổi)</span>
+              <p class="text-[11px] text-violet-700 mt-0.5">1) Bấm <b>Copy Câu lệnh JSON</b> gửi AI → 2) Dán JSON trả về vào ô dưới → 3) Bấm <b>Nhập &amp; Chạy ngay</b>.</p>
+            </div>
+            <button type="button" onclick="copyLessonJsonPrompt()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-xl shadow-xs cursor-pointer">✨ Copy Câu lệnh JSON</button>
+          </div>
+          <textarea id="lesson-json-input" rows="7" placeholder='Dán toàn bộ đoạn JSON AI trả về vào đây (có thể dán kèm ```json ... ```)...' class="w-full border border-violet-200 bg-white rounded-xl p-3 text-xs font-mono focus:outline-none focus:border-violet-500"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" onclick="applyLessonJsonImport(false)" class="bg-white hover:bg-violet-100 text-violet-800 border border-violet-300 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">📝 Điền vào form để sửa trước</button>
+            <button type="button" onclick="applyLessonJsonImport(true)" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold px-5 py-2 rounded-xl shadow-sm cursor-pointer">⚡ Nhập &amp; Chạy ngay</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Toggle for Manual Detailed Editing -->
+        <div class="border-t border-slate-100 pt-2">
+          <button type="button" id="lesson-manual-toggle-btn" onclick="toggleLessonManualFields()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-700 transition cursor-pointer">
+            <span>🛠️ Nhập / Chỉnh sửa thủ công chi tiết (Tên, Kịch bản, Chunks, Quiz...)</span>
+            <span id="lesson-manual-chevron">▼ Mở rộng</span>
+          </button>
+        </div>
+
+        <!-- Collapsible Manual Editor Fields -->
+        <div id="lesson-manual-fields" class="hidden space-y-4 pt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-6">
+              <label class="text-xs font-bold text-slate-700">Tên buổi học *</label>
+              <input id="lesson-edit-title" type="text" placeholder="VD: Kevin's Summer Trip" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold mt-1 focus:outline-none focus:border-blue-500">
+            </div>
+            <div class="sm:col-span-3">
+              <label class="text-xs font-bold text-slate-700">Thứ tự Buổi</label>
+              <input id="lesson-edit-order" type="number" min="1" value="1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold mt-1 focus:outline-none focus:border-blue-500">
+            </div>
+            <div class="sm:col-span-3">
+              <label class="text-xs font-bold text-slate-700">Biểu tượng</label>
+              <input id="lesson-edit-icon" type="text" value="📖" maxlength="4" class="w-full text-center border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold mt-1 focus:outline-none focus:border-blue-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-bold text-slate-700">Chủ điểm / Thì ngữ pháp</label>
+              <input id="lesson-edit-tag" type="text" placeholder="VD: Thì Quá Khứ Đơn" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm mt-1 focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+              <label class="text-xs font-bold text-slate-700">Mô tả ngắn</label>
+              <input id="lesson-edit-summary" type="text" placeholder="Tóm tắt mục tiêu buổi học..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm mt-1 focus:outline-none focus:border-blue-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-bold text-slate-700">Kịch bản Tiếng Anh <span class="font-normal text-slate-400">([chunk] để tô vàng)</span></label>
+              <textarea id="lesson-edit-story-en" rows="4" placeholder="Last week, Kevin [fell behind]..." class="w-full border border-slate-300 rounded-xl p-3 text-xs sm:text-sm mt-1 focus:outline-none focus:border-blue-500"></textarea>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-slate-700">Bản dịch đối chiếu Tiếng Việt</label>
+              <textarea id="lesson-edit-story-vi" rows="4" placeholder="Tuần trước, Kevin..." class="w-full border border-slate-300 rounded-xl p-3 text-xs sm:text-sm mt-1 focus:outline-none focus:border-blue-500"></textarea>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <label class="text-xs font-extrabold text-slate-800">🧩 Danh sách Chunks (mỗi dòng 1 cụm)</label>
+              <span class="text-[11px] text-slate-500 font-mono">icon | gốc | chia | IPA | nghĩa | ví dụ</span>
+            </div>
+            <textarea id="lesson-edit-chunks" rows="4" placeholder="📉 | fall behind | fell behind | /fel bɪˈhaɪnd/ | Tụt lại phía sau | Kevin fell behind." class="w-full border border-slate-300 bg-white rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:border-blue-500"></textarea>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <label class="text-xs font-extrabold text-slate-800">🎯 Câu hỏi Circling (mỗi dòng 1 câu)</label>
+              <button type="button" onclick="autoGenerateCirclingInForm()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">⚡ Tự tạo nhanh từ Chunks</button>
+            </div>
+            <textarea id="lesson-edit-circling" rows="3" placeholder="📉 | Câu hỏi | A. ... | B. ... | C. ... | 0 | gợi ý" class="w-full border border-slate-300 bg-white rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:border-blue-500"></textarea>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <label class="text-xs font-extrabold text-slate-800">🎭 Bài mẫu kể chuyện (mỗi dòng 1 mẫu)</label>
+              <span class="text-[11px] text-slate-500 font-mono">Tiêu đề | Nội dung tiếng Anh</span>
+            </div>
+            <textarea id="lesson-edit-samples" rows="2" placeholder="Mẫu 1 | Last week, Kevin fell behind..." class="w-full border border-slate-300 bg-white rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:border-blue-500"></textarea>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <label class="text-xs font-extrabold text-slate-800">📝 Câu hỏi Quiz (mỗi dòng 1 câu)</label>
+              <button type="button" onclick="autoGenerateQuizInForm()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">⚡ Tự tạo Quiz nhanh từ Chunks</button>
+            </div>
+            <textarea id="lesson-edit-quiz" rows="3" placeholder="MC | Câu hỏi | A. ... | B. ... | C. ... | A" class="w-full border border-slate-300 bg-white rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:border-blue-500"></textarea>
+          </div>
+
           <div>
-            <label class="text-xs font-bold text-slate-700">Kịch bản Tiếng Anh <span class="font-normal text-slate-400">(đặt [chunk] trong ngoặc vuông để tô vàng)</span></label>
-            <textarea id="lesson-edit-story-en" rows="4" placeholder="Last week, Kevin [fell behind] in Science class, so he [pulled an all-nighter]..." class="w-full border border-slate-300 rounded-xl p-3 text-xs sm:text-sm mt-1 focus:outline-none focus:border-blue-500"></textarea>
+            <label class="text-xs font-bold text-slate-700">🗒️ Ghi chú giáo án / Dặn dò BTVN</label>
+            <textarea id="lesson-edit-notes" rows="2" placeholder="Lưu mục tiêu buổi học, điểm cần chú ý..." class="w-full border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm mt-1 focus:outline-none focus:border-blue-500"></textarea>
           </div>
-          <div>
-            <label class="text-xs font-bold text-slate-700">Bản dịch đối chiếu Tiếng Việt</label>
-            <textarea id="lesson-edit-story-vi" rows="4" placeholder="Tuần trước, Kevin bị tụt lại phía sau ở môn Khoa học nên cậu đã thức trắng đêm..." class="w-full border border-slate-300 rounded-xl p-3 text-xs sm:text-sm mt-1 focus:outline-none focus:border-blue-500"></textarea>
-          </div>
-        </div>
-
-        <!-- Chunks Bulk Editor -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <label class="text-xs font-extrabold text-slate-800">🧩 Danh sách Chunks / Cụm từ (mỗi dòng 1 cụm)</label>
-            <span class="text-[11px] text-slate-500 font-mono">icon | dạng gốc | dạng chia | IPA | nghĩa Việt | câu ví dụ</span>
-          </div>
-          <textarea id="lesson-edit-chunks" rows="4" placeholder="📉 | fall behind | fell behind | /fel bɪˈhaɪnd/ | Tụt lại phía sau | Kevin fell behind in Science class.&#10;🦉 | pull an all-nighter | pulled an all-nighter | /pʊld ən ˈɔːl naɪtə/ | Thức trắng đêm | He pulled an all-nighter to study." class="w-full border border-slate-300 bg-white rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:border-blue-500"></textarea>
-        </div>
-
-        <!-- Circling Bulk Editor -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <label class="text-xs font-extrabold text-slate-800">🎯 Câu hỏi Circling (mỗi dòng 1 câu)</label>
-            <button type="button" onclick="autoGenerateCirclingInForm()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">⚡ Tự tạo nhanh từ Chunks</button>
-          </div>
-          <p class="text-[11px] text-slate-500 font-mono">icon | Câu hỏi | A. ... | B. ... | C. ... | vị trí đúng (0/1/2) | gợi ý Việt</p>
-          <textarea id="lesson-edit-circling" rows="3" placeholder="📉 | Kevin did not study last week. What happened? | A. He fell behind | B. He got away with it | C. He woke up late | 0 | Tụt lại phía sau = fell behind" class="w-full border border-slate-300 bg-white rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:border-blue-500"></textarea>
-        </div>
-
-        <!-- Retell Samples -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <label class="text-xs font-extrabold text-slate-800">🎭 Bài mẫu kể chuyện (mỗi dòng 1 mẫu)</label>
-            <span class="text-[11px] text-slate-500 font-mono">Tiêu đề | Nội dung tiếng Anh</span>
-          </div>
-          <textarea id="lesson-edit-samples" rows="2" placeholder="Mẫu 1: Kể ngắn gọn | Last week, Kevin fell behind in Science, so he pulled an all-nighter..." class="w-full border border-slate-300 bg-white rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:border-blue-500"></textarea>
-        </div>
-
-        <!-- Quiz Bulk Editor -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <label class="text-xs font-extrabold text-slate-800">📝 Câu hỏi Quiz (mỗi dòng 1 câu)</label>
-            <button type="button" onclick="autoGenerateQuizInForm()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">⚡ Tự tạo Quiz nhanh từ Chunks</button>
-          </div>
-          <p class="text-[11px] text-slate-500 font-mono">MC | Câu hỏi | A. ... | B. ... | C. ... | A &nbsp;&nbsp;•&nbsp;&nbsp; TF | Câu hỏi | True/False &nbsp;&nbsp;•&nbsp;&nbsp; FILL | Câu hỏi | đáp án | gợi ý</p>
-          <textarea id="lesson-edit-quiz" rows="3" placeholder="MC | 1. Last week, Kevin ______ in Science class. | A. fell behind | B. fall behind | C. falls behind | A&#10;TF | 2. Kevin studied every day, so he fell behind. | False&#10;FILL | 3. He drank coffee and ______ to finish his project. | pulled an all-nighter | Gợi ý: thức trắng đêm (quá khứ)" class="w-full border border-slate-300 bg-white rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:border-blue-500"></textarea>
-        </div>
-
-        <!-- Notes -->
-        <div>
-          <label class="text-xs font-bold text-slate-700">🗒️ Ghi chú giáo án / Dặn dò BTVN</label>
-          <textarea id="lesson-edit-notes" rows="2" placeholder="Lưu mục tiêu buổi học, điểm cần chú ý của học sinh, bài tập về nhà..." class="w-full border border-slate-300 rounded-xl p-2.5 text-xs sm:text-sm mt-1 focus:outline-none focus:border-blue-500"></textarea>
         </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 shrink-0">
-        <button onclick="closeLessonModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs cursor-pointer">Hủy</button>
-        <button onclick="saveLessonFromModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-sm cursor-pointer">💾 Lưu Buổi Học</button>
+        <button onclick="closeLessonModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs cursor-pointer">Đóng</button>
+        <button id="lesson-save-manual-btn" onclick="saveLessonFromModal()" class="hidden bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-sm cursor-pointer">💾 Lưu Buổi Học</button>
       </div>
     </div>
   </div>
@@ -515,7 +546,7 @@
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
         <div>
           <h3 id="hw-modal-title" class="text-lg font-extrabold text-slate-900">➕ Giao Bài Tập Mới</h3>
-          <p class="text-xs text-slate-500">Giao bài tập ghi âm / quay video và tự động lưu vào Google Sheet</p>
+          <p class="text-xs text-slate-500">Giao bài tập đa dạng: Ghi âm, Video, Ảnh/File, Viết bài, Link ngoài hoặc Quiz tự chấm</p>
         </div>
         <button onclick="closeHomeworkModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
       </div>
@@ -525,7 +556,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-bold text-slate-700">Thuộc Khóa học *</label>
-            <select id="hw-edit-course" onchange="renderHwReviewPreview()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold mt-1 bg-white focus:outline-none focus:border-blue-500"></select>
+            <select id="hw-edit-course" onchange="renderHwReviewPreview(); populateHwLessonQuizPicker();" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold mt-1 bg-white focus:outline-none focus:border-blue-500"></select>
           </div>
           <div>
             <label class="text-xs font-bold text-slate-700">Hạn nộp bài</label>
@@ -533,23 +564,57 @@
           </div>
         </div>
 
-        <div>
-          <label class="text-xs font-bold text-slate-700">Tiêu đề bài tập *</label>
-          <input id="hw-edit-title" type="text" placeholder="VD: Quay video kể lại câu chuyện Kevin's Science Project" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold mt-1 focus:outline-none focus:border-blue-500">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-700">Loại bài tập</label>
+            <select id="hw-edit-category" onchange="applyHwCategoryPreset()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold mt-1 bg-white focus:outline-none focus:border-blue-500">
+              <option value="mixed">🧩 Tổng hợp (nhiều hình thức)</option>
+              <option value="speaking">🎙️ Nói / Ghi âm / Quay Video</option>
+              <option value="writing">✍️ Viết đoạn văn / Đặt câu / Dịch</option>
+              <option value="worksheet">🖼️ Làm vở giấy (Chụp ảnh / PDF / Word)</option>
+              <option value="quiz">📝 Trắc nghiệm / Điền từ tự chấm (Quiz)</option>
+              <option value="link">🔗 Làm trên Link ngoài (Quizizz / Docs...)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">📎 Link đề bài / Tài liệu (tùy chọn)</label>
+            <input id="hw-edit-ref-url" type="url" placeholder="https://docs.google.com/... hoặc Quizizz..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs mt-1 focus:outline-none focus:border-blue-500">
+          </div>
         </div>
 
         <div>
-          <label class="text-xs font-bold text-slate-700">Hướng dẫn & yêu cầu chi tiết</label>
-          <textarea id="hw-edit-instructions" rows="3" placeholder="VD: Học sinh thu âm hoặc quay video 1–2 phút, sử dụng ít nhất 5 chunks đã học..." class="w-full border border-slate-300 rounded-xl p-3 text-sm mt-1 focus:outline-none focus:border-blue-500"></textarea>
+          <label class="text-xs font-bold text-slate-700">Tiêu đề bài tập *</label>
+          <input id="hw-edit-title" type="text" placeholder="VD: Đặt 5 câu với chunks Buổi 4 / Chụp ảnh vở bài tập / Làm Quiz..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold mt-1 focus:outline-none focus:border-blue-500">
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-slate-700">Hướng dẫn &amp; yêu cầu chi tiết</label>
+          <textarea id="hw-edit-instructions" rows="3" placeholder="Ghi rõ đề bài, yêu cầu số câu, chunks bắt buộc hoặc hướng dẫn làm bài..." class="w-full border border-slate-300 rounded-xl p-3 text-sm mt-1 focus:outline-none focus:border-blue-500"></textarea>
         </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
           <div class="text-xs font-extrabold text-slate-700">Hình thức nộp bài cho phép</div>
-          <div class="flex flex-wrap gap-3 text-xs font-bold text-slate-700">
-            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="hw-allow-audio" type="checkbox" checked class="accent-blue-600 w-4 h-4"> 🎙️ Ghi âm (Audio)</label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs font-bold text-slate-700">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="hw-allow-audio" type="checkbox" checked class="accent-blue-600 w-4 h-4"> 🎙️ Ghi âm</label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="hw-allow-video" type="checkbox" checked class="accent-blue-600 w-4 h-4"> 🎬 Video</label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="hw-allow-text" type="checkbox" checked class="accent-blue-600 w-4 h-4"> ✍️ Ghi chú / Bài viết</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="hw-allow-text" type="checkbox" checked class="accent-blue-600 w-4 h-4"> ✍️ Bài viết</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="hw-allow-file" type="checkbox" checked class="accent-blue-600 w-4 h-4"> 🖼️ Ảnh / File</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="hw-allow-link" type="checkbox" class="accent-blue-600 w-4 h-4"> 🔗 Nộp Link</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="hw-allow-quiz" type="checkbox" onchange="toggleHwQuizBuilderBox()" class="accent-violet-600 w-4 h-4"> 📝 Quiz tự chấm</label>
           </div>
+        </div>
+
+        <!-- Optional Attached Interactive Quiz Builder -->
+        <div id="hw-quiz-builder-box" class="hidden bg-violet-50 border border-violet-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-violet-900">📝 Đề Quiz đính kèm (Học sinh làm &amp; tự chấm ngay)</span>
+            <div class="flex items-center gap-1.5">
+              <select id="hw-quiz-lesson-picker" class="border border-violet-300 bg-white rounded-lg px-2 py-1 text-[11px] font-bold text-violet-900 max-w-[170px]"></select>
+              <button type="button" onclick="loadLessonQuizIntoHw()" class="bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">📥 Lấy Quiz buổi</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-violet-700">Dán danh sách câu hỏi định dạng <code>MC | Câu hỏi | A. ... | B. ... | C. ... | A</code>, <code>TF | Câu hỏi | True</code>, <code>FILL | Câu hỏi | đáp án</code> hoặc dán thẳng mảng JSON Quiz.</p>
+          <textarea id="hw-edit-quiz" rows="4" placeholder="MC | 1. Kevin ______ in Science class. | A. fell behind | B. slept in | C. paid off | A&#10;FILL | 2. Điền quá khứ của 'catch a cold': | caught a cold" class="w-full border border-violet-200 bg-white rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:border-violet-500"></textarea>
         </div>
 
         <div class="bg-blue-50/60 border border-blue-100 rounded-2xl p-3.5 space-y-2">
@@ -596,12 +661,16 @@
 
       <div class="overflow-y-auto py-4 pr-1 space-y-4 flex-1">
         <input type="hidden" id="hws-assignment-id">
+        <div id="hws-ref-link-wrap" class="hidden"></div>
 
-        <!-- Media Mode Tabs -->
-        <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1 rounded-2xl">
-          <button type="button" onclick="setHwSubmitTab('audio')" id="hws-tab-audio" class="py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer">🎙️ Ghi âm</button>
-          <button type="button" onclick="setHwSubmitTab('video')" id="hws-tab-video" class="py-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer">🎬 Quay Video</button>
-          <button type="button" onclick="setHwSubmitTab('upload')" id="hws-tab-upload" class="py-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer">📁 Tải file</button>
+        <!-- Submission Mode Tabs (Dynamically shown based on assignment formats) -->
+        <div id="hws-tabs-bar" class="flex flex-wrap gap-1.5 bg-slate-100 p-1.5 rounded-2xl">
+          <button type="button" onclick="setHwSubmitTab('audio')" id="hws-tab-audio" class="flex-1 min-w-[88px] py-2 px-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer">🎙️ Ghi âm</button>
+          <button type="button" onclick="setHwSubmitTab('video')" id="hws-tab-video" class="flex-1 min-w-[88px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer">🎬 Video</button>
+          <button type="button" onclick="setHwSubmitTab('upload')" id="hws-tab-upload" class="flex-1 min-w-[88px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer">🖼️ Ảnh / File</button>
+          <button type="button" onclick="setHwSubmitTab('link')" id="hws-tab-link" class="hidden flex-1 min-w-[88px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer">🔗 Nộp Link</button>
+          <button type="button" onclick="setHwSubmitTab('quiz')" id="hws-tab-quiz" class="hidden flex-1 min-w-[88px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer">📝 Làm Quiz</button>
+          <button type="button" onclick="setHwSubmitTab('text')" id="hws-tab-text" class="flex-1 min-w-[88px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer">✍️ Viết bài</button>
         </div>
 
         <!-- Pane 1: Live Audio Recorder -->
@@ -635,13 +704,29 @@
           <video id="hws-video-live" autoplay muted playsinline class="hidden w-full max-h-56 rounded-xl bg-black object-cover"></video>
         </div>
 
-        <!-- Pane 3: File Upload (Audio or Video from Phone/PC) -->
+        <!-- Pane 3: File & Photo Upload (Image, PDF, Word, Audio, Video) -->
         <div id="hws-pane-upload" class="hidden bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center space-y-2.5">
-          <div class="text-3xl">📁</div>
-          <div class="text-xs font-bold text-slate-700">Chọn file Ghi âm (.mp3, .m4a, .wav, .webm) hoặc Video (.mp4, .mov, .webm) từ điện thoại / máy tính</div>
-          <input id="hws-file-input" type="file" accept="audio/*,video/*" onchange="handleHwFileUpload(event)" class="hidden">
-          <button type="button" onclick="document.getElementById('hws-file-input').click()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-sm cursor-pointer">Chọn file Audio / Video</button>
-          <p class="text-[11px] text-slate-400">Khuyên dùng file ≤ 15MB để đồng bộ nhanh lên Google Drive & Google Sheet.</p>
+          <div class="text-3xl">🖼️</div>
+          <div class="text-xs font-bold text-slate-700">Chụp ảnh vở bài tập hoặc chọn File (Ảnh JPG/PNG, PDF, Word, Ghi âm, Video)</div>
+          <input id="hws-file-input" type="file" accept="image/*,.pdf,.doc,.docx,audio/*,video/*" onchange="handleHwFileUpload(event)" class="hidden">
+          <button type="button" onclick="document.getElementById('hws-file-input').click()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-sm cursor-pointer">📁 Chọn Ảnh / File từ thiết bị</button>
+          <p class="text-[11px] text-slate-400">Khuyên dùng file ≤ 15MB để đồng bộ nhanh lên Google Drive &amp; Google Sheet.</p>
+        </div>
+
+        <!-- Pane 4: External Link Submission -->
+        <div id="hws-pane-link" class="hidden bg-sky-50/70 border border-sky-200 rounded-2xl p-4 space-y-2">
+          <label class="text-xs font-extrabold text-sky-900">🔗 Dán đường dẫn bài làm (Google Docs, Canva, Quizizz, YouTube...)</label>
+          <input id="hws-link-input" type="url" placeholder="https://..." class="w-full border border-sky-300 bg-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-sky-500">
+        </div>
+
+        <!-- Pane 5: Interactive Homework Quiz -->
+        <div id="hws-pane-quiz" class="hidden space-y-3">
+          <div id="hws-quiz-container" class="space-y-3"></div>
+        </div>
+
+        <!-- Pane 6: Pure Text Writing Hint -->
+        <div id="hws-pane-text" class="hidden bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3.5 text-xs text-emerald-900 font-semibold">
+          ✍️ Hãy gõ trực tiếp bài viết, câu đặt mẫu hoặc câu trả lời của em vào ô bên dưới rồi bấm <b>🚀 Nộp Bài Ngay</b>!
         </div>
 
         <!-- Recorded / Uploaded Media Preview -->
@@ -655,8 +740,8 @@
 
         <!-- Student Note / Text Answer -->
         <div>
-          <label class="text-xs font-bold text-slate-700">✍️ Ghi chú / Nội dung viết kèm (tùy chọn)</label>
-          <textarea id="hws-note-input" rows="3" placeholder="Em gửi bài thu âm/video kèm lời nhắn cho thầy/cô..." class="w-full border border-slate-300 rounded-xl p-3 text-sm mt-1 focus:outline-none focus:border-blue-500"></textarea>
+          <label class="text-xs font-bold text-slate-700">✍️ Bài viết / Ghi chú nộp kèm</label>
+          <textarea id="hws-note-input" rows="4" placeholder="Nhập bài viết, các câu trả lời hoặc lời nhắn gửi thầy/cô..." class="w-full border border-slate-300 rounded-xl p-3 text-sm mt-1 focus:outline-none focus:border-blue-500"></textarea>
         </div>
       </div>
 
@@ -910,26 +995,15 @@
           </div>
         </div>
 
-        <!-- Menu Group 2: General Tools (Tutor Only) -->
-        <div class="tutor-only hidden px-3 py-2">
-          <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Công cụ hỗ trợ</div>
-          <div class="space-y-1">
-            <button onclick="openView('ai-chat')" id="nav-ai-chat" class="side-nav w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
-              <span class="flex items-center gap-3"><span>🤖</span> <span>Trợ lý AI Gemini</span></span>
-              <span id="sidebar-api-dot" class="w-2 h-2 rounded-full bg-slate-600" title="Chưa gắn API Key"></span>
-            </button>
-            <button onclick="openGSheetModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-sky-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
-              <span class="flex items-center gap-3"><span>☁️</span> <span>Đồng bộ ĐT ↔ Máy tính</span></span>
-              <span id="sidebar-sync-dot" class="w-2.5 h-2.5 rounded-full bg-slate-600" title="Chưa bật đồng bộ tự động"></span>
-            </button>
-            <button onclick="openSettingsModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
-              <span>⚙️</span> <span>Cài đặt & API Key</span>
-            </button>
-            <button onclick="openUpdateModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
-              <span class="flex items-center gap-3"><span>🔄</span> <span>Cập nhật & Sao lưu</span></span>
-              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v4.1</span>
-            </button>
-          </div>
+        <!-- Menu Group 2: Consolidated Settings & Support Tools (Tutor Only) -->
+        <div class="tutor-only hidden px-3 py-1.5">
+          <button onclick="openSettingsModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-200 bg-slate-900/70 hover:bg-slate-800 hover:text-white border border-slate-800 transition cursor-pointer" title="Mở Cài đặt, Trợ lý AI Gemini, Đồng bộ ĐT ↔ PC & Cập nhật">
+            <span class="flex items-center gap-3"><span>⚙️</span> <span>Cài đặt</span></span>
+            <span class="flex items-center gap-1.5">
+              <span id="sidebar-sync-dot" class="w-2.5 h-2.5 rounded-full bg-slate-600" title="Trạng thái đồng bộ Cloud"></span>
+              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v4.2</span>
+            </span>
+          </button>
         </div>
 
         <!-- Menu Group 3: Tutor Management (Expandable Student Account Tree) -->
@@ -1134,7 +1208,7 @@
                 <button onclick="openCourseModal()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-sm transition cursor-pointer">➕ Thêm Khóa học</button>
                 <button onclick="openLessonModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-sm transition cursor-pointer">➕ Thêm Buổi học</button>
                 <button onclick="openLessonModalWithJson()" class="bg-violet-600 hover:bg-violet-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs shadow-sm transition cursor-pointer">⚡ Nhập JSON chạy ngay</button>
-                <button onclick="copyLessonJsonPrompt()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">🪄 Copy Câu lệnh JSON</button>
+                <button onclick="copyLessonJsonPrompt()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">✨ Copy Câu lệnh JSON</button>
                 <button onclick="exportDataBackup()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">📦 Sao lưu Kho (.json)</button>
               </div>
             </div>
@@ -1968,7 +2042,7 @@
 
   <script>
     // ================= 1. STATE, CONSTANTS & HELPERS =================
-    const APP_VERSION = 'v4.1';
+    const APP_VERSION = 'v4.2';
     const APP_UPDATED_AT = '23/12/2026';
     const CLOUD_SYNC_INTERVAL_MS = 30 * 60 * 1000; // Tự động đồng bộ mỗi 30 phút
     const CURRICULUM_MIGRATION_KEY = 'eduhub_curriculum_8b_v4';
@@ -5427,8 +5501,27 @@ Hãy trả lời rõ ràng, có cấu trúc, dễ áp dụng ngay vào lớp h�
       document.getElementById('lesson-edit-samples').value = existing ? samplesToText(existing.samples) : '';
       document.getElementById('lesson-edit-quiz').value = existing ? quizToText(existing.quiz) : '';
       document.getElementById('lesson-edit-notes').value = existing ? (existing.notes || '') : '';
-      document.getElementById('lesson-json-box').classList.add('hidden');
+      const jsonInp = document.getElementById('lesson-json-input');
+      if (jsonInp) jsonInp.value = '';
+      // JSON-first when adding new lesson; auto-expand manual fields when editing an existing lesson
+      setLessonManualFieldsOpen(!!existing);
+      document.getElementById('lesson-json-box')?.classList.toggle('hidden', !!existing);
       document.getElementById('lesson-modal').classList.remove('hidden');
+    }
+
+    function setLessonManualFieldsOpen(isOpen) {
+      const box = document.getElementById('lesson-manual-fields');
+      const saveBtn = document.getElementById('lesson-save-manual-btn');
+      const chev = document.getElementById('lesson-manual-chevron');
+      if (box) box.classList.toggle('hidden', !isOpen);
+      if (saveBtn) saveBtn.classList.toggle('hidden', !isOpen);
+      if (chev) chev.innerText = isOpen ? '▲ Thu gọn' : '▼ Mở rộng';
+    }
+
+    function toggleLessonManualFields() {
+      const box = document.getElementById('lesson-manual-fields');
+      const isCurrentlyHidden = box ? box.classList.contains('hidden') : true;
+      setLessonManualFieldsOpen(isCurrentlyHidden);
     }
 
     function closeLessonModal() {
@@ -5762,6 +5855,7 @@ QUY TẮC CHẤT LƯỢNG:
         document.getElementById('lesson-edit-quiz').value = quizToText(norm.quiz);
         document.getElementById('lesson-edit-notes').value = norm.notes;
         document.getElementById('lesson-json-box').classList.add('hidden');
+        setLessonManualFieldsOpen(true);
         showToast(`✨ Đã điền ${norm.chunks.length} Chunks, ${norm.circling.length} Circling & ${norm.quiz.length} Quiz vào biểu mẫu!`);
       } catch (e) {
         showToast('JSON chưa đúng định dạng! Hãy copy trọn khối { ... } AI trả về và thử lại.', true);
@@ -8290,9 +8384,81 @@ function doPost(e) {
     }
 
     // ---- Tutor Assignment Modal ----
+    const HW_CATEGORY_META = {
+      mixed: { label: '🧩 Tổng hợp', cls: 'bg-slate-100 text-slate-700' },
+      speaking: { label: '🎙️ Nói / Video', cls: 'bg-sky-50 text-sky-700' },
+      writing: { label: '✍️ Bài viết', cls: 'bg-emerald-50 text-emerald-700' },
+      worksheet: { label: '🖼️ Vở / Ảnh / File', cls: 'bg-amber-50 text-amber-800' },
+      quiz: { label: '📝 Quiz tự chấm', cls: 'bg-violet-50 text-violet-700' },
+      link: { label: '🔗 Link bài tập', cls: 'bg-indigo-50 text-indigo-700' }
+    };
+
     function toggleHwTargetStudentsBox() {
       const isAll = document.getElementById('hw-target-all').checked;
       document.getElementById('hw-target-students-box').classList.toggle('hidden', isAll);
+    }
+
+    function toggleHwQuizBuilderBox() {
+      const checked = document.getElementById('hw-allow-quiz')?.checked;
+      document.getElementById('hw-quiz-builder-box')?.classList.toggle('hidden', !checked);
+    }
+
+    function applyHwCategoryPreset() {
+      const cat = document.getElementById('hw-edit-category')?.value || 'mixed';
+      const setCb = (id, v) => { const el = document.getElementById(id); if (el) el.checked = v; };
+      if (cat === 'speaking') {
+        setCb('hw-allow-audio', true); setCb('hw-allow-video', true); setCb('hw-allow-text', true);
+        setCb('hw-allow-file', false); setCb('hw-allow-link', false); setCb('hw-allow-quiz', false);
+      } else if (cat === 'writing') {
+        setCb('hw-allow-audio', false); setCb('hw-allow-video', false); setCb('hw-allow-text', true);
+        setCb('hw-allow-file', true); setCb('hw-allow-link', false); setCb('hw-allow-quiz', false);
+      } else if (cat === 'worksheet') {
+        setCb('hw-allow-audio', false); setCb('hw-allow-video', false); setCb('hw-allow-text', true);
+        setCb('hw-allow-file', true); setCb('hw-allow-link', false); setCb('hw-allow-quiz', false);
+      } else if (cat === 'quiz') {
+        setCb('hw-allow-audio', false); setCb('hw-allow-video', false); setCb('hw-allow-text', false);
+        setCb('hw-allow-file', false); setCb('hw-allow-link', false); setCb('hw-allow-quiz', true);
+      } else if (cat === 'link') {
+        setCb('hw-allow-audio', false); setCb('hw-allow-video', false); setCb('hw-allow-text', true);
+        setCb('hw-allow-file', true); setCb('hw-allow-link', true); setCb('hw-allow-quiz', false);
+      } else {
+        setCb('hw-allow-audio', true); setCb('hw-allow-video', true); setCb('hw-allow-text', true);
+        setCb('hw-allow-file', true); setCb('hw-allow-link', true); setCb('hw-allow-quiz', false);
+      }
+      toggleHwQuizBuilderBox();
+    }
+
+    function populateHwLessonQuizPicker() {
+      const picker = document.getElementById('hw-quiz-lesson-picker');
+      if (!picker) return;
+      const courseId = document.getElementById('hw-edit-course')?.value;
+      const lessons = getCourseLessons(courseId).filter(l => Array.isArray(l.quiz) && l.quiz.length);
+      picker.innerHTML = lessons.length
+        ? lessons.map(l => `<option value="${escapeHtml(l.id)}">Buổi ${l.order}: ${escapeHtml(l.title)} (${l.quiz.length} câu)</option>`).join('')
+        : '<option value="">(Chọn buổi có Quiz)</option>';
+    }
+
+    function loadLessonQuizIntoHw() {
+      const lid = document.getElementById('hw-quiz-lesson-picker')?.value;
+      if (!lid) { showToast('Khóa học này chưa có buổi tùy chỉnh chứa Quiz!', true); return; }
+      const lesson = getLessonById(lid);
+      if (!lesson?.quiz?.length) { showToast('Buổi này chưa có câu hỏi Quiz!', true); return; }
+      document.getElementById('hw-edit-quiz').value = quizToText(lesson.quiz);
+      showToast(`📥 Đã nạp ${lesson.quiz.length} câu Quiz từ Buổi ${lesson.order}!`);
+    }
+
+    function parseHwQuizInput(raw) {
+      const txt = String(raw || '').trim();
+      if (!txt) return [];
+      if (txt.startsWith('[') || txt.startsWith('{') || txt.includes('```')) {
+        try {
+          const parsed = JSON.parse(extractJsonStringRobust(txt));
+          const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.quiz) ? parsed.quiz : []);
+          const norm = normalizeLessonJsonPayload({ quiz: arr }, '', 1);
+          return norm.quiz || [];
+        } catch (e) {}
+      }
+      return parseQuizText(txt);
     }
 
     function openHomeworkModal(assignmentId = null) {
@@ -8306,12 +8472,20 @@ function doPost(e) {
       document.getElementById('hw-edit-course').innerHTML = lib.courses.map(c =>
         `<option value="${escapeHtml(c.id)}" ${c.id === (existing ? existing.courseId : lib.activeCourseId) ? 'selected' : ''}>${escapeHtml(c.icon || '🎓')} ${escapeHtml(c.title)}</option>`
       ).join('');
+      document.getElementById('hw-edit-category').value = existing?.category || 'mixed';
+      document.getElementById('hw-edit-ref-url').value = existing?.refUrl || '';
       document.getElementById('hw-edit-title').value = existing ? existing.title : '';
       document.getElementById('hw-edit-instructions').value = existing ? (existing.instructions || '') : '';
       document.getElementById('hw-edit-due').value = existing ? (existing.dueDate || '') : '';
       document.getElementById('hw-allow-audio').checked = existing ? existing.allowAudio !== false : true;
       document.getElementById('hw-allow-video').checked = existing ? existing.allowVideo !== false : true;
       document.getElementById('hw-allow-text').checked = existing ? existing.allowText !== false : true;
+      document.getElementById('hw-allow-file').checked = existing ? existing.allowFile !== false : true;
+      document.getElementById('hw-allow-link').checked = existing ? !!existing.allowLink : false;
+      document.getElementById('hw-allow-quiz').checked = existing ? (!!existing.allowQuiz || (Array.isArray(existing.quizQuestions) && existing.quizQuestions.length > 0)) : false;
+      document.getElementById('hw-edit-quiz').value = existing?.quizQuestions?.length ? quizToText(existing.quizQuestions) : '';
+      populateHwLessonQuizPicker();
+      toggleHwQuizBuilderBox();
 
       const focusedStu = !existing ? getTutorFocusStudent() : null;
       const isAll = existing ? existing.targetAll !== false : !focusedStu;
@@ -8340,9 +8514,20 @@ function doPost(e) {
       const title = document.getElementById('hw-edit-title').value.trim();
       if (!title) { showToast('Vui lòng nhập Tiêu đề bài tập!', true); return; }
 
+      const category = document.getElementById('hw-edit-category')?.value || 'mixed';
+      const refUrl = (document.getElementById('hw-edit-ref-url')?.value || '').trim();
       const allowAudio = document.getElementById('hw-allow-audio').checked;
       const allowVideo = document.getElementById('hw-allow-video').checked;
       const allowText = document.getElementById('hw-allow-text').checked;
+      const allowFile = document.getElementById('hw-allow-file')?.checked !== false;
+      const allowLink = !!document.getElementById('hw-allow-link')?.checked;
+      const allowQuiz = !!document.getElementById('hw-allow-quiz')?.checked;
+      const quizQuestions = allowQuiz ? parseHwQuizInput(document.getElementById('hw-edit-quiz')?.value) : [];
+      if (allowQuiz && !quizQuestions.length) {
+        showToast('Bạn đang bật Quiz tự chấm — hãy nhập câu hỏi hoặc bấm "📥 Lấy Quiz buổi"!', true);
+        return;
+      }
+
       const targetAll = document.getElementById('hw-target-all').checked;
       const targetStudentIds = targetAll ? [] : [...document.querySelectorAll('.hw-stu-cb:checked')].map(cb => cb.value);
 
@@ -8358,12 +8543,18 @@ function doPost(e) {
       const hwObj = {
         id: id || ('hw-' + Date.now()),
         courseId,
+        category,
+        refUrl,
         title,
         instructions,
         dueDate: document.getElementById('hw-edit-due').value,
         allowAudio,
         allowVideo,
         allowText,
+        allowFile,
+        allowLink,
+        allowQuiz,
+        quizQuestions,
         targetAll,
         targetStudentIds,
         createdAt: new Date().toLocaleString('vi-VN'),
@@ -8382,10 +8573,9 @@ function doPost(e) {
       renderHomeworkView();
       showToast(id ? '✅ Đã cập nhật bài tập!' : '🚀 Đã giao bài tập mới cho học sinh!');
 
-      // Push assignment log to Google Sheet if connected
       if (getGSheetUrl()) {
         const course = loadLibrary().courses.find(c => c.id === courseId);
-        const types = [allowAudio ? 'Audio' : '', allowVideo ? 'Video' : '', allowText ? 'Text' : ''].filter(Boolean).join(', ');
+        const types = [allowAudio ? 'Audio' : '', allowVideo ? 'Video' : '', allowText ? 'Bài viết' : '', allowFile ? 'Ảnh/File' : '', allowLink ? 'Link' : '', allowQuiz ? `Quiz(${quizQuestions.length})` : ''].filter(Boolean).join(', ');
         try {
           await sendToGSheet({
             action: 'create_assignment',
@@ -8393,7 +8583,7 @@ function doPost(e) {
             createdAt: hwObj.createdAt,
             courseTitle: course?.title || '',
             title: hwObj.title,
-            instructions: hwObj.instructions,
+            instructions: hwObj.instructions + (refUrl ? `\nLink đề: ${refUrl}` : ''),
             allowedTypes: types,
             dueDate: hwObj.dueDate ? hwObj.dueDate.replace('T', ' ') : 'Không giới hạn',
             targetLabel: targetAll ? 'Tất cả học sinh trong khóa' : `${targetStudentIds.length} học sinh chỉ định`
@@ -8461,26 +8651,60 @@ function doPost(e) {
 
       const mb = (blob.size / (1024 * 1024)).toFixed(2);
       const label = document.getElementById('hws-media-label');
-      label.innerText = `✅ ${mediaType === 'video' ? '🎬 Video' : '🎙️ Ghi âm'}: ${fileName} (${mb} MB)`;
+      const typeLabelMap = { video: '🎬 Video', audio: '🎙️ Ghi âm', image: '🖼️ Ảnh bài làm', file: '📄 Tài liệu' };
+      label.innerText = `✅ ${typeLabelMap[mediaType] || '📁 File'}: ${fileName} (${mb} MB)`;
       const wrap = document.getElementById('hws-media-player-wrap');
-      wrap.innerHTML = mediaType === 'video'
-        ? `<video src="${hwDraftPreviewUrl}" controls playsinline class="w-full max-h-60 rounded-xl bg-black"></video>`
-        : `<audio src="${hwDraftPreviewUrl}" controls class="w-full h-10"></audio>`;
+      if (mediaType === 'video') {
+        wrap.innerHTML = `<video src="${hwDraftPreviewUrl}" controls playsinline class="w-full max-h-60 rounded-xl bg-black"></video>`;
+      } else if (mediaType === 'audio') {
+        wrap.innerHTML = `<audio src="${hwDraftPreviewUrl}" controls class="w-full h-10"></audio>`;
+      } else if (mediaType === 'image') {
+        wrap.innerHTML = `<img src="${hwDraftPreviewUrl}" alt="Ảnh bài làm" class="w-full max-h-64 object-contain rounded-xl border border-emerald-200 bg-white">`;
+      } else {
+        wrap.innerHTML = `<div class="flex items-center justify-between bg-white border border-emerald-200 rounded-xl p-3 text-xs font-bold text-slate-700"><span>📄 ${escapeHtml(fileName)}</span><a href="${hwDraftPreviewUrl}" download="${escapeHtml(fileName)}" class="text-blue-600 hover:underline">⬇️ Xem/Tải</a></div>`;
+      }
       document.getElementById('hws-media-preview-box').classList.remove('hidden');
     }
 
     function setHwSubmitTab(tab) {
       stopAllHwRecorders();
       hwSubmitActiveTab = tab;
-      ['audio', 'video', 'upload'].forEach(t => {
+      ['audio', 'video', 'upload', 'link', 'quiz', 'text'].forEach(t => {
         document.getElementById(`hws-pane-${t}`)?.classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`hws-tab-${t}`);
-        if (btn) {
+        if (btn && !btn.classList.contains('hidden')) {
           btn.className = t === tab
-            ? 'py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer'
-            : 'py-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer';
+            ? 'flex-1 min-w-[88px] py-2 px-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer'
+            : 'flex-1 min-w-[88px] py-2 px-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer';
         }
       });
+    }
+
+    function renderHwSubmitQuiz(questions = []) {
+      const box = document.getElementById('hws-quiz-container');
+      if (!box) return;
+      if (!questions.length) {
+        box.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">Chưa có câu hỏi Quiz đính kèm.</div>';
+        return;
+      }
+      box.innerHTML = questions.map((item, idx) => {
+        let inp = '';
+        if (item.type === 'mc') {
+          inp = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2">` + (item.opts || []).map(opt => `
+            <label class="flex items-center gap-2 border border-slate-200 bg-white p-2 rounded-xl cursor-pointer hover:bg-violet-50 text-xs font-semibold">
+              <input type="radio" name="hwsq_${idx}" value="${escapeHtml(opt.charAt(0))}" class="accent-violet-600 w-4 h-4"> <span>${escapeHtml(opt)}</span>
+            </label>`).join('') + `</div>`;
+        } else if (item.type === 'tf') {
+          inp = `<div class="flex gap-2 mt-2">` + ['True', 'False'].map(v => `
+            <label class="flex items-center gap-2 border border-slate-200 bg-white px-4 py-1.5 rounded-xl cursor-pointer hover:bg-violet-50 text-xs font-bold">
+              <input type="radio" name="hwsq_${idx}" value="${v}" class="accent-violet-600 w-4 h-4"> <span>${v}</span>
+            </label>`).join('') + `</div>`;
+        } else {
+          inp = `${item.hint ? `<div class="text-[11px] text-violet-700 font-semibold mt-1">${escapeHtml(item.hint)}</div>` : ''}
+            <input type="text" id="hwsq_${idx}" placeholder="Nhập đáp án..." class="mt-2 border border-slate-300 bg-white rounded-xl px-3 py-1.5 text-xs font-bold w-full focus:outline-none focus:border-violet-500">`;
+        }
+        return `<div class="p-3.5 rounded-2xl border border-violet-200 bg-violet-50/40"><div class="text-xs sm:text-sm font-bold text-slate-800">${item.q}</div>${inp}</div>`;
+      }).join('');
     }
 
     function openHwSubmitModal(assignmentId) {
@@ -8493,13 +8717,42 @@ function doPost(e) {
       document.getElementById('hws-assignment-id').value = hw.id;
       document.getElementById('hws-course-badge').innerText = `${course?.icon || '🎓'} ${course?.title || 'Khóa học'}`;
       document.getElementById('hws-title').innerText = hw.title;
-      document.getElementById('hws-instructions').innerText = hw.instructions || 'Thu âm, quay video hoặc tải file lên để nộp bài.';
+      document.getElementById('hws-instructions').innerText = hw.instructions || 'Hoàn thành và nộp bài tập theo hướng dẫn của Gia sư.';
       document.getElementById('hws-note-input').value = '';
+      const linkInp = document.getElementById('hws-link-input');
+      if (linkInp) linkInp.value = '';
+
+      const refWrap = document.getElementById('hws-ref-link-wrap');
+      if (refWrap) {
+        if (hw.refUrl) {
+          refWrap.classList.remove('hidden');
+          refWrap.innerHTML = `<a href="${escapeHtml(hw.refUrl)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl px-3.5 py-2 text-xs font-extrabold text-indigo-800"><span>📎 Mở tài liệu / Đề bài đính kèm</span><span>↗️</span></a>`;
+        } else {
+          refWrap.classList.add('hidden');
+          refWrap.innerHTML = '';
+        }
+      }
+
+      const hasQuiz = !!hw.allowQuiz && Array.isArray(hw.quizQuestions) && hw.quizQuestions.length > 0;
+      const tabVis = {
+        audio: hw.allowAudio !== false,
+        video: hw.allowVideo !== false,
+        upload: hw.allowFile !== false || hw.allowAudio !== false || hw.allowVideo !== false,
+        link: !!hw.allowLink,
+        quiz: hasQuiz,
+        text: hw.allowText !== false
+      };
+      Object.entries(tabVis).forEach(([k, show]) => {
+        document.getElementById(`hws-tab-${k}`)?.classList.toggle('hidden', !show);
+      });
+      if (hasQuiz) renderHwSubmitQuiz(hw.quizQuestions);
+
       document.getElementById('hws-sync-hint').innerText = getGSheetUrl()
-        ? '☁️ Tự động lưu file lên Google Drive & Google Sheet'
+        ? '☁️ Tự động lưu file & kết quả lên Google Drive / Google Sheet'
         : '💾 Lưu trực tiếp vào bộ nhớ thiết bị';
 
-      setHwSubmitTab(hw.allowAudio ? 'audio' : (hw.allowVideo ? 'video' : 'upload'));
+      const firstTab = hasQuiz ? 'quiz' : (tabVis.link && hw.category === 'link' ? 'link' : (hw.category === 'worksheet' && tabVis.upload ? 'upload' : (hw.category === 'writing' && tabVis.text ? 'text' : (tabVis.audio ? 'audio' : (tabVis.video ? 'video' : (tabVis.upload ? 'upload' : 'text'))))));
+      setHwSubmitTab(firstTab);
       document.getElementById('hw-submit-modal').classList.remove('hidden');
     }
 
@@ -8594,22 +8847,58 @@ function doPost(e) {
       const file = event.target.files?.[0];
       if (!file) return;
       const isVideo = file.type.startsWith('video/') || /\.(mp4|mov|webm|mkv|avi)$/i.test(file.name);
-      const isAudio = file.type.startsWith('audio/') || /\.(mp3|m4a|wav|ogg|aac|webm)$/i.test(file.name);
-      if (!isVideo && !isAudio) {
-        showToast('Vui lòng chọn đúng định dạng file Ghi âm hoặc Video!', true);
-        return;
-      }
-      setHwDraftPreview(file, isVideo ? 'video' : 'audio', file.type || (isVideo ? 'video/mp4' : 'audio/mpeg'), file.name);
+      const isAudio = file.type.startsWith('audio/') || /\.(mp3|m4a|wav|ogg|aac)$/i.test(file.name);
+      const isImage = file.type.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp|heic)$/i.test(file.name);
+      const mediaType = isVideo ? 'video' : (isAudio ? 'audio' : (isImage ? 'image' : 'file'));
+      setHwDraftPreview(file, mediaType, file.type || 'application/octet-stream', file.name);
     }
 
     async function submitHomeworkEntry() {
       const assignmentId = document.getElementById('hws-assignment-id').value;
       const note = document.getElementById('hws-note-input').value.trim();
+      const linkUrl = (document.getElementById('hws-link-input')?.value || '').trim();
       const hw = loadAssignments().find(a => a.id === assignmentId);
       if (!hw) return;
 
-      if (!hwDraftBlob && !note) {
-        showToast('Vui lòng thu âm, quay video, chọn file hoặc nhập nội dung bài trước khi nộp!', true);
+      const hasQuiz = !!hw.allowQuiz && Array.isArray(hw.quizQuestions) && hw.quizQuestions.length > 0;
+      let autoScore = '';
+      let autoFeedback = '';
+      let quizAnsweredCount = 0;
+
+      if (hasQuiz) {
+        let right = 0;
+        const wrongItems = [];
+        hw.quizQuestions.forEach((item, idx) => {
+          const userAns = item.type === 'fill'
+            ? (document.getElementById(`hwsq_${idx}`)?.value.trim() || '')
+            : (document.querySelector(`input[name="hwsq_${idx}"]:checked`)?.value || '');
+          if (userAns) quizAnsweredCount++;
+          const ok = item.type === 'fill'
+            ? normalizeAnswer(userAns) === normalizeAnswer(item.ans)
+            : userAns.toLowerCase() === String(item.ans || '').toLowerCase();
+          if (ok) right++;
+          else if (userAns) {
+            wrongItems.push({ question: String(item.q || '').replace(/<[^>]+>/g, ''), userAns, correctAns: item.ans });
+          }
+        });
+        if (quizAnsweredCount > 0) {
+          const pct = Math.round((right / hw.quizQuestions.length) * 100);
+          autoScore = `${right}/${hw.quizQuestions.length} (${pct}%)`;
+          autoFeedback = `Tự chấm Quiz BTVN: đúng ${right}/${hw.quizQuestions.length} câu.`;
+          if (wrongItems.length) {
+            recordSessionMistakes({
+              courseId: hw.courseId,
+              lessonTitle: `BTVN Quiz: ${hw.title}`,
+              studentName: currentUserName || 'Học sinh Lớp 8',
+              studentId: currentStudentId || '',
+              mistakes: wrongItems
+            });
+          }
+        }
+      }
+
+      if (!hwDraftBlob && !note && !linkUrl && quizAnsweredCount === 0) {
+        showToast('Vui lòng làm Quiz, thu âm/quay video, tải ảnh/file, dán link hoặc viết nội dung trước khi nộp!', true);
         return;
       }
 
@@ -8628,6 +8917,7 @@ function doPost(e) {
           await saveAudioBlobToDB(mediaBlobId, hwDraftBlob);
         }
 
+        const resolvedType = hwDraftMediaType || (quizAnsweredCount > 0 ? 'quiz' : (linkUrl ? 'link' : 'text'));
         const record = {
           id: submissionId,
           assignmentId: hw.id,
@@ -8639,23 +8929,23 @@ function doPost(e) {
           username: stu?.username || (currentRole === 'tutor' ? 'giasu' : ''),
           submittedAt: new Date().toLocaleString('vi-VN'),
           note,
-          mediaType: hwDraftMediaType || 'text',
+          linkUrl,
+          mediaType: resolvedType,
           mediaMime: hwDraftMime || '',
           fileName: hwDraftFileName || '',
           fileSizeMB: hwDraftBlob ? (hwDraftBlob.size / (1024 * 1024)).toFixed(2) : '',
           mediaBlobId,
           driveUrl: '',
           syncedGSheet: false,
-          score: '',
-          feedback: ''
+          score: autoScore,
+          feedback: autoFeedback
         };
 
-        // Sync directly to Google Sheet & Google Drive if connected
         const gsUrl = getGSheetUrl();
         let gsNotice = '';
         if (gsUrl) {
           if (hwDraftBlob && hwDraftBlob.size > 16 * 1024 * 1024) {
-            gsNotice = ' (File > 16MB nên lưu cục bộ, hãy nén nhẹ hơn để đẩy lên Google Drive)';
+            gsNotice = ' (File > 16MB nên lưu cục bộ)';
           } else {
             btn.innerText = '☁️ Đang gửi Google Sheet...';
             try {
@@ -8668,7 +8958,7 @@ function doPost(e) {
                 username: record.username,
                 courseTitle: record.courseTitle,
                 assignmentTitle: record.assignmentTitle,
-                note: record.note,
+                note: [record.note, record.linkUrl ? `Link: ${record.linkUrl}` : '', record.score ? `Quiz: ${record.score}` : ''].filter(Boolean).join(' | '),
                 mediaType: record.mediaType,
                 mediaMime: record.mediaMime,
                 fileName: record.fileName,
@@ -8678,7 +8968,7 @@ function doPost(e) {
               if (res?.driveUrl) record.driveUrl = res.driveUrl;
               gsNotice = ' & đã lưu Google Sheet!';
             } catch (err) {
-              gsNotice = ' (Chưa đẩy được lên Google Sheet — sẽ thử đồng bộ lại sau)';
+              gsNotice = ' (Lưu cục bộ — sẽ đồng bộ sau)';
             }
           }
         }
@@ -8702,19 +8992,20 @@ function doPost(e) {
           });
         }
 
+        const scoreLabel = record.score || ({ video: '🎬 Video', audio: '🎙️ Audio', image: '🖼️ Ảnh', file: '📄 File', link: '🔗 Link', quiz: '📝 Quiz', text: '✍️ Bài viết' }[record.mediaType] || '✍️ Bài nộp');
         saveSubmissionLocal({
           category: `BTVN: ${hw.title}`,
-          score: record.mediaType === 'video' ? '🎬 Video' : (record.mediaType === 'audio' ? '🎙️ Audio' : '✍️ Bài viết'),
+          score: scoreLabel,
           assessment: record.syncedGSheet ? '☁️ Đã lưu Google Sheet' : 'Đã nộp bài tập',
           audioId: record.mediaType === 'audio' ? mediaBlobId : undefined,
-          details: note || record.fileName
+          details: note || linkUrl || record.fileName
         });
 
         clearHwDraftMedia();
         closeHwSubmitModal();
         renderHomeworkView();
         playSfx(true);
-        showToast(`🎉 Đã nộp bài thành công${gsNotice}`);
+        showToast(autoScore ? `🎉 Đã nộp & chấm Quiz: ${autoScore}${gsNotice}` : `🎉 Đã nộp bài thành công${gsNotice}`);
       } catch (e) {
         showToast('Có lỗi khi lưu bài nộp: ' + (e.message || e), true);
       } finally {
@@ -8733,11 +9024,17 @@ function doPost(e) {
           return;
         }
         const url = URL.createObjectURL(blob);
-        el.innerHTML = mediaType === 'video'
-          ? `<video src="${url}" controls playsinline class="w-full max-w-md max-h-64 rounded-xl bg-black mt-2"></video>`
-          : `<audio src="${url}" controls class="w-full max-w-md h-10 mt-2"></audio>`;
+        if (mediaType === 'video') {
+          el.innerHTML = `<video src="${url}" controls playsinline class="w-full max-w-md max-h-64 rounded-xl bg-black mt-2"></video>`;
+        } else if (mediaType === 'audio') {
+          el.innerHTML = `<audio src="${url}" controls class="w-full max-w-md h-10 mt-2"></audio>`;
+        } else if (mediaType === 'image') {
+          el.innerHTML = `<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="Ảnh bài làm" class="max-w-md max-h-80 rounded-xl border border-slate-200 mt-2 bg-white object-contain"></a>`;
+        } else {
+          el.innerHTML = `<a href="${url}" download class="inline-flex items-center gap-1.5 mt-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold">⬇️ Tải xuống file đính kèm</a>`;
+        }
       } catch (e) {
-        el.innerHTML = '<span class="text-xs text-rose-500">Không mở được file media.</span>';
+        el.innerHTML = '<span class="text-xs text-rose-500">Không mở được file đính kèm.</span>';
       }
     }
 
@@ -8842,7 +9139,7 @@ function doPost(e) {
         const gradedCnt = visibleTutorSubs.filter(s => !!s.score).length;
         document.getElementById('hw-summary-cards').innerHTML = `
           <div class="bg-blue-50 border border-blue-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-blue-600 uppercase">Bài tập đã giao</div><div class="text-2xl font-extrabold text-blue-900 mt-1">${visibleTutorAssignments.length}</div></div>
-          <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-emerald-600 uppercase">Bài nộp Audio/Video</div><div class="text-2xl font-extrabold text-emerald-900 mt-1">${visibleTutorSubs.length}</div></div>
+          <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-emerald-600 uppercase">Tổng bài nộp</div><div class="text-2xl font-extrabold text-emerald-900 mt-1">${visibleTutorSubs.length}</div></div>
           <div class="bg-violet-50 border border-violet-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-violet-600 uppercase">Đã chấm điểm</div><div class="text-2xl font-extrabold text-violet-900 mt-1">${gradedCnt}/${visibleTutorSubs.length}</div></div>
           <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-amber-700 uppercase">Google Sheet</div><div class="text-sm font-extrabold text-amber-900 mt-2">${gsConnected ? `✅ Đã nối (${syncedCnt} bài)` : '⚪ Chưa kết nối'}</div></div>
         `;
@@ -8852,7 +9149,7 @@ function doPost(e) {
         if (btnA && btnS) {
           btnA.className = hwTutorSubTab === 'assignments' ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer' : 'px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer';
           btnS.className = hwTutorSubTab === 'submissions' ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer' : 'px-4 py-2 rounded-xl text-xs font-extrabold text-slate-600 transition cursor-pointer';
-          btnS.innerText = `📬 Bài nộp Audio / Video (${visibleTutorSubs.length})`;
+          btnS.innerText = `📬 Bài nộp của HS (${visibleTutorSubs.length})`;
         }
 
         const container = document.getElementById('hw-main-container');
@@ -8864,11 +9161,16 @@ function doPost(e) {
           container.innerHTML = visibleTutorAssignments.map(hw => {
             const course = lib.courses.find(c => c.id === hw.courseId);
             const subCount = visibleTutorSubs.filter(s => s.assignmentId === hw.id).length;
+            const catInfo = HW_CATEGORY_META[hw.category] || HW_CATEGORY_META.mixed;
             const badges = [
+              `<span class="${catInfo.cls} px-2 py-0.5 rounded-md">${catInfo.label}</span>`,
               hw.allowAudio ? '<span class="bg-sky-50 text-sky-700 px-2 py-0.5 rounded-md">🎙️ Audio</span>' : '',
               hw.allowVideo ? '<span class="bg-violet-50 text-violet-700 px-2 py-0.5 rounded-md">🎬 Video</span>' : '',
-              hw.allowText ? '<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">✍️ Ghi chú</span>' : ''
-            ].join(' ');
+              hw.allowText ? '<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">✍️ Bài viết</span>' : '',
+              hw.allowFile !== false ? '<span class="bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md">🖼️ Ảnh/File</span>' : '',
+              hw.allowLink ? '<span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md">🔗 Link</span>' : '',
+              hw.allowQuiz && hw.quizQuestions?.length ? `<span class="bg-violet-100 text-violet-800 px-2 py-0.5 rounded-md">📝 Quiz (${hw.quizQuestions.length} câu)</span>` : ''
+            ].filter(Boolean).join(' ');
             const dueLabel = hw.dueDate ? hw.dueDate.replace('T', ' ') : 'Không giới hạn';
             return `<div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white transition flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div class="space-y-1.5 flex-1 min-w-0">
@@ -8880,6 +9182,7 @@ function doPost(e) {
                 </div>
                 <div class="font-extrabold text-slate-900 text-sm sm:text-base">${escapeHtml(hw.title)}</div>
                 <p class="text-xs text-slate-600 whitespace-pre-line">${escapeHtml(hw.instructions || '')}</p>
+                ${hw.refUrl ? `<a href="${escapeHtml(hw.refUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-extrabold text-indigo-700 hover:underline">📎 Mở link tài liệu / đề bài ↗️</a>` : ''}
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold pt-1">${badges}</div>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -8895,7 +9198,8 @@ function doPost(e) {
             return;
           }
           container.innerHTML = visibleTutorSubs.map((s, idx) => {
-            const mediaBadge = s.mediaType === 'video' ? '🎬 Video' : (s.mediaType === 'audio' ? '🎙️ Ghi âm' : '✍️ Văn bản');
+            const mediaBadge = ({ video: '🎬 Video', audio: '🎙️ Ghi âm', image: '🖼️ Ảnh bài làm', file: '📄 File đính kèm', link: '🔗 Link bài làm', quiz: '📝 Quiz tự chấm', text: '✍️ Bài viết' }[s.mediaType] || '✍️ Bài viết');
+            const previewBtnLabel = ({ video: '▶️ Xem Video', audio: '▶️ Nghe Ghi âm', image: '🖼️ Xem Ảnh', file: '📄 Mở File' }[s.mediaType] || '▶️ Xem File');
             return `<div class="p-4 rounded-2xl border border-slate-200 bg-white shadow-xs space-y-3">
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
@@ -8906,11 +9210,12 @@ function doPost(e) {
                     <span class="text-slate-400">${escapeHtml(s.submittedAt)}</span>
                   </div>
                   <div class="font-extrabold text-slate-900 text-sm mt-1">${escapeHtml(s.assignmentTitle)}</div>
-                  ${s.note ? `<p class="text-xs text-slate-600 mt-1 bg-slate-50 p-2.5 rounded-xl border border-slate-100">💬 "${escapeHtml(s.note)}"</p>` : ''}
+                  ${s.linkUrl ? `<a href="${escapeHtml(s.linkUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 text-xs font-extrabold text-indigo-700 hover:underline">🔗 Mở link học sinh nộp: ${escapeHtml(s.linkUrl)} ↗️</a>` : ''}
+                  ${s.note ? `<p class="text-xs text-slate-600 mt-1 bg-slate-50 p-2.5 rounded-xl border border-slate-100 whitespace-pre-line">💬 ${escapeHtml(s.note)}</p>` : ''}
                 </div>
                 <div class="flex flex-wrap gap-1.5">
                   ${s.driveUrl ? `<a href="${escapeHtml(s.driveUrl)}" target="_blank" rel="noopener" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1.5 rounded-xl">🔗 Mở Drive</a>` : ''}
-                  ${s.mediaBlobId ? `<button onclick="loadHwMediaPreview('${escapeHtml(s.mediaBlobId)}', '${escapeHtml(s.mediaType)}', 'hw-media-box-${idx}')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">${s.mediaType === 'video' ? '▶️ Xem Video' : '▶️ Nghe Ghi âm'}</button>` : ''}
+                  ${s.mediaBlobId ? `<button onclick="loadHwMediaPreview('${escapeHtml(s.mediaBlobId)}', '${escapeHtml(s.mediaType)}', 'hw-media-box-${idx}')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">${previewBtnLabel}</button>` : ''}
                   <button onclick="deleteHwSubmission('${escapeHtml(s.id)}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1.5 rounded-xl cursor-pointer">🗑️</button>
                 </div>
               </div>
@@ -8962,14 +9267,15 @@ function doPost(e) {
               </div>
               <div class="font-extrabold text-slate-900 text-base">${escapeHtml(hw.title)}</div>
               <p class="text-xs sm:text-sm text-slate-600 whitespace-pre-line">${escapeHtml(hw.instructions || '')}</p>
+              ${hw.refUrl ? `<a href="${escapeHtml(hw.refUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-extrabold text-indigo-700 hover:underline">📎 Mở tài liệu / đề bài Gia sư gửi ↗️</a>` : ''}
             </div>
             <button onclick="openHwSubmitModal('${escapeHtml(hw.id)}')" class="${latestSub ? 'bg-slate-900 hover:bg-blue-600' : 'bg-blue-600 hover:bg-blue-700'} text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-sm shrink-0 cursor-pointer">
-              ${latestSub ? '🔄 Nộp lại bài' : '📤 Ghi âm / Quay Video nộp bài'}
+              ${latestSub ? '🔄 Nộp lại bài' : '📤 Làm & Nộp Bài'}
             </button>
           </div>
           ${latestSub ? `<div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-bold text-slate-700">Bài đã nộp lúc ${escapeHtml(latestSub.submittedAt)} (${latestSub.mediaType === 'video' ? '🎬 Video' : (latestSub.mediaType === 'audio' ? '🎙️ Ghi âm' : '✍️ Văn bản')})</span>
+              <span class="font-bold text-slate-700">Bài đã nộp lúc ${escapeHtml(latestSub.submittedAt)} (${({ video: '🎬 Video', audio: '🎙️ Ghi âm', image: '🖼️ Ảnh bài làm', file: '📄 File', link: '🔗 Link', quiz: '📝 Quiz', text: '✍️ Bài viết' }[latestSub.mediaType] || '✍️ Bài viết')})</span>
               <div class="flex gap-2">
                 ${latestSub.mediaBlobId ? `<button onclick="loadHwMediaPreview('${escapeHtml(latestSub.mediaBlobId)}', '${escapeHtml(latestSub.mediaType)}', 'stu-hw-media-${idx}')" class="text-blue-600 hover:underline font-bold cursor-pointer">▶️ Xem lại bài nộp</button>` : ''}
               </div>
