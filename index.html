@@ -927,7 +927,7 @@
             </button>
             <button onclick="openUpdateModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer">
               <span class="flex items-center gap-3"><span>🔄</span> <span>Cập nhật & Sao lưu</span></span>
-              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v4.0</span>
+              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v4.1</span>
             </button>
           </div>
         </div>
@@ -1000,10 +1000,10 @@
       <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">☰</button>
-          <button onclick="toggleFocusMode()" id="focus-mode-btn" class="hidden lg:inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer" title="Ẩn thanh bên & phóng chữ khi chia sẻ màn hình Zoom/Meet">
+          <button onclick="toggleFocusMode()" id="focus-mode-btn" class="hidden items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer" title="Ẩn thanh bên & phóng chữ khi chia sẻ màn hình Zoom/Meet">
             🖥️ <span>Trình chiếu</span>
           </button>
-          <button onclick="toggleSketchpad(true)" id="sketchpad-toggle-btn" class="tutor-only hidden inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer" title="Mở Quick Sketchpad vẽ trực tiếp lên bài giảng / bảng trắng">
+          <button onclick="toggleSketchpad(true)" id="sketchpad-toggle-btn" class="hidden inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer" title="Mở Quick Sketchpad vẽ trực tiếp lên bài giảng / bảng trắng">
             ✏️ <span>Bảng vẽ</span>
           </button>
           <button onclick="toggleLessonFullscreen()" id="top-fs-btn" class="fs-toggle-btn hidden inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer" title="Mở / Thoát chế độ toàn màn hình (Fullscreen)">
@@ -1968,8 +1968,9 @@
 
   <script>
     // ================= 1. STATE, CONSTANTS & HELPERS =================
-    const APP_VERSION = 'v4.0';
-    const APP_UPDATED_AT = '22/12/2026';
+    const APP_VERSION = 'v4.1';
+    const APP_UPDATED_AT = '23/12/2026';
+    const CLOUD_SYNC_INTERVAL_MS = 30 * 60 * 1000; // Tự động đồng bộ mỗi 30 phút
     const CURRICULUM_MIGRATION_KEY = 'eduhub_curriculum_8b_v4';
     const LIBRARY_STORAGE_KEY = 'eduhub_library';
     const STUDENTS_STORAGE_KEY = 'eduhub_students';
@@ -2828,6 +2829,7 @@
       document.getElementById('side-avatar').innerText = role === 'tutor' ? 'GS' : (name.trim().slice(0, 2).toUpperCase() || 'HS');
       document.getElementById('top-role-pill').innerText = role === 'tutor' ? '👨‍🏫 Gia sư' : '🎒 Học sinh';
       document.querySelectorAll('.tutor-only').forEach(el => el.classList.toggle('hidden', role !== 'tutor'));
+      updateLessonHeaderToolsVisibility();
       updateCheatBadgeVisibility();
       refreshAllLibraryUI();
       updateCloudSyncUI('auto');
@@ -2889,6 +2891,37 @@
       openView(lessonNum === 1 ? 'l1-story' : 'quiz1');
     }
 
+    function updateLessonHeaderToolsVisibility(forceIsLesson = null) {
+      const isAnyLesson = forceIsLesson !== null
+        ? !!forceIsLesson
+        : ['l1-story', 'l1-retell', 'quiz1', 'stage1', 'stage2', 'pronounce', 'retell', 'quiz2', 'custom-lesson'].includes(currentView);
+
+      const focusBtn = document.getElementById('focus-mode-btn');
+      if (focusBtn) {
+        focusBtn.classList.toggle('lg:inline-flex', isAnyLesson);
+        focusBtn.classList.add('hidden');
+      }
+      const sketchBtn = document.getElementById('sketchpad-toggle-btn');
+      if (sketchBtn) {
+        sketchBtn.classList.toggle('hidden', !(isAnyLesson && currentRole === 'tutor'));
+      }
+      const fsBtn = document.getElementById('top-fs-btn');
+      if (fsBtn) {
+        fsBtn.classList.toggle('hidden', !isAnyLesson);
+      }
+
+      if (!isAnyLesson) {
+        if (document.body.classList.contains('focus-mode')) {
+          document.body.classList.remove('focus-mode');
+          if (focusBtn) focusBtn.innerHTML = '🖥️ <span>Trình chiếu</span>';
+        }
+        if (typeof toggleSketchpad === 'function') {
+          const ov = document.getElementById('sketchpad-overlay');
+          if (ov && !ov.classList.contains('hidden')) toggleSketchpad(false);
+        }
+      }
+    }
+
     function openView(viewId) {
       currentView = viewId;
       toggleMobileSidebar(false);
@@ -2933,7 +2966,7 @@
       const isAnyLesson = isLessonStep || viewId === 'custom-lesson';
       document.getElementById('lesson-banner-wrap').classList.toggle('hidden', !isLessonStep);
       document.getElementById('sticky-footer').classList.toggle('hidden', !isLessonStep);
-      document.getElementById('top-fs-btn')?.classList.toggle('hidden', !isAnyLesson);
+      updateLessonHeaderToolsVisibility(isAnyLesson);
       updateCheatBadgeVisibility();
       renderTutorStudentSelector();
       renderTutorStudentContextBar();
@@ -7885,7 +7918,7 @@ function doPost(e) {
       if (modalTime) {
         modalTime.innerText = !url
           ? 'Dán URL Google Apps Script bên dưới để tự động đồng bộ mỗi khi thêm/sửa dữ liệu.'
-          : (fmtTime ? `Lần đồng bộ gần nhất: ${fmtTime} · Tự động cập nhật mỗi 20 giây & ngay khi thêm/sửa.` : 'Đã lưu URL — bấm "Đồng bộ ngay" để khởi chạy lần đầu.');
+          : (fmtTime ? `Lần đồng bộ gần nhất: ${fmtTime} · Tự động kiểm tra mỗi 30 phút & đồng bộ ngay khi bạn thêm/sửa dữ liệu.` : 'Đã lưu URL — bấm "Đồng bộ ngay" để khởi chạy lần đầu.');
       }
     }
 
@@ -8011,6 +8044,7 @@ function doPost(e) {
           saveCloudMeta(m2);
           if (manual) showToast('☁️ Đã đẩy thay đổi & đồng bộ 2 chiều thành công!');
         }
+        lastCloudPullAttemptAt = Date.now();
         updateCloudSyncUI('synced');
       } catch (err) {
         const msg = String(err && err.message ? err.message : err);
@@ -8026,7 +8060,7 @@ function doPost(e) {
     function pullFromCloudIfNeeded() {
       if (!getGSheetUrl() || !navigator.onLine || cloudSyncInFlight) return;
       const now = Date.now();
-      if (now - lastCloudPullAttemptAt < 5000) return;
+      if (now - lastCloudPullAttemptAt < CLOUD_SYNC_INTERVAL_MS) return;
       lastCloudPullAttemptAt = now;
       syncWithCloudNow(false);
     }
@@ -10119,8 +10153,9 @@ function doPost(e) {
       openView('dashboard');
       updateCloudSyncUI('auto');
 
-      // Automatic 2-way Cloud Sync (on open, tab focus, reconnect & every 20s)
+      // Automatic 2-way Cloud Sync (on open, reconnect & every 30 minutes)
       if (getGSheetUrl()) {
+        lastCloudPullAttemptAt = Date.now();
         syncWithCloudNow(capturedSync);
       }
       document.addEventListener('visibilitychange', () => {
@@ -10134,7 +10169,7 @@ function doPost(e) {
         if (document.visibilityState === 'visible' && navigator.onLine && getGSheetUrl()) {
           pullFromCloudIfNeeded();
         }
-      }, 20000);
+      }, CLOUD_SYNC_INTERVAL_MS);
 
       try {
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
