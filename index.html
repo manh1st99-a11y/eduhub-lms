@@ -2085,9 +2085,124 @@
     </div>
   </div>
 
+  <!-- FLOATING AVATAR FARM BUTTON (Fixed bottom-right even when scrolling) -->
+  <style>
+    #eduhub-farm-fab {
+      position: fixed;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: max(20px, env(safe-area-inset-bottom));
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 52px;
+      padding: 0 18px 0 14px;
+      border-radius: 999px;
+      border: 2.5px solid #ffffff;
+      background: linear-gradient(135deg, #16a34a 0%, #22c55e 55%, #eab308 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 10px 26px rgba(22, 163, 74, 0.38), 0 4px 10px rgba(15, 23, 42, 0.18);
+      cursor: pointer;
+      transition: transform 0.16s ease, bottom 0.2s ease, box-shadow 0.16s ease;
+    }
+    #eduhub-farm-fab:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 30px rgba(22, 163, 74, 0.45), 0 6px 14px rgba(15, 23, 42, 0.2);
+    }
+    #eduhub-farm-fab:active { transform: scale(0.95); }
+    #eduhub-farm-fab.hidden { display: none !important; }
+    #eduhub-farm-fab.above-sticky-footer {
+      bottom: calc(max(20px, env(safe-area-inset-bottom)) + 64px);
+    }
+    #eduhub-farm-fab-badge {
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+    #eduhub-farm-fab-badge.hidden { display: none !important; }
+    #eduhub-farm-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: #5bb85d;
+      display: flex;
+      flex-direction: column;
+    }
+    #eduhub-farm-overlay.hidden { display: none !important; }
+    .eduhub-farm-bar {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .eduhub-farm-exit-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      background: rgba(15, 23, 42, 0.86);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.3);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+    }
+    .eduhub-farm-gift-btn {
+      min-height: 44px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      background: linear-gradient(135deg, #ec4899, #f59e0b);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: 0 6px 18px rgba(236, 72, 153, 0.35);
+      cursor: pointer;
+    }
+    @media (max-width: 760px) {
+      .eduhub-farm-bar {
+        top: calc(max(10px, env(safe-area-inset-top)) + 52px);
+      }
+    }
+  </style>
+
+  <button type="button" id="eduhub-farm-fab" class="hidden" onclick="openAvatarFarmOverlay()" title="Mở Game Nông trại Từ vựng" aria-label="Mở Game Nông trại Từ vựng">
+    <span style="font-size:21px;line-height:1;">🌾</span>
+    <span>Nông trại</span>
+    <span id="eduhub-farm-fab-badge" class="hidden"></span>
+  </button>
+
+  <div id="eduhub-farm-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Game Nông trại Từ vựng">
+    <div class="eduhub-farm-bar">
+      <button type="button" class="eduhub-farm-exit-btn" onclick="closeAvatarFarmOverlay()">← Về EduHub</button>
+      <button type="button" id="eduhub-farm-tutor-gift-btn" class="eduhub-farm-gift-btn hidden" onclick="promptTutorFarmGift()">🎁 Tặng Khế</button>
+    </div>
+    <iframe id="eduhub-farm-frame" src="" title="Nông trại Từ vựng EduHub" allow="microphone; autoplay" style="width:100%;height:100%;border:none;display:block;"></iframe>
+  </div>
+
   <script>
     // ================= 1. STATE, CONSTANTS & HELPERS =================
-    const APP_VERSION = 'v4.3';
+    const APP_VERSION = 'v4.4';
     const APP_UPDATED_AT = '23/12/2026';
     const CLOUD_SYNC_INTERVAL_MS = 30 * 60 * 1000; // Tự động đồng bộ mỗi 30 phút
     const CURRICULUM_MIGRATION_KEY = 'eduhub_curriculum_8b_v4';
@@ -2951,6 +3066,7 @@
       document.querySelectorAll('.tutor-only').forEach(el => el.classList.toggle('hidden', role !== 'tutor'));
       updateLessonHeaderToolsVisibility();
       updateCheatBadgeVisibility();
+      updateFarmFabVisibility();
       refreshAllLibraryUI();
       updateCloudSyncUI('auto');
       if (role === 'tutor') {
@@ -2968,6 +3084,8 @@
       document.getElementById('cheat-badge').innerText = '⚠️ Rời tab Quiz: 0';
       selectRole('student');
       document.getElementById('login-modal').classList.remove('hidden');
+      closeAvatarFarmOverlay();
+      updateFarmFabVisibility();
       document.getElementById('login-name').focus();
     }
 
@@ -10028,6 +10146,7 @@ function doPost(e) {
         }
       });
       saveMistakeBank(bank);
+      syncMistakesToAvatarFarm(mistakes);
       if (getGSheetUrl() && added.length) {
         sendToGSheet({ action: 'log_mistakes', mistakes: added }).catch(() => {});
       }
@@ -10877,7 +10996,190 @@ function doPost(e) {
           showToast(`✨ Đã cập nhật & nạp phiên bản mới nhất (${APP_VERSION})!`);
         }
       } catch (e) {}
+
+      updateFarmFabVisibility();
     });
+
+    // ================= 15. AVATAR FARM INTEGRATION (FAB & ADAPTER BRIDGE) =================
+    let farmFrameLoaded = false;
+
+    function getEduHubFarmSummarySafe() {
+      try {
+        const raw = localStorage.getItem('eduhub_avatar_farm_v1');
+        if (!raw) return { pestCount: 0, bossCount: 0, totalWeakCount: 0 };
+        const st = JSON.parse(raw);
+        const plots = Array.isArray(st.plots) ? st.plots : [];
+        const pestCount = plots.filter(p => p.stage > 0 && p.status === 'pest').length;
+        const bossCount = plots.filter(p => p.stage > 0 && p.status === 'boss').length;
+        return { pestCount, bossCount, totalWeakCount: pestCount + bossCount };
+      } catch (_) {
+        return { pestCount: 0, bossCount: 0, totalWeakCount: 0 };
+      }
+    }
+
+    function updateFarmFabBadge(summary) {
+      const badge = document.getElementById('eduhub-farm-fab-badge');
+      if (!badge) return;
+      const sum = summary || getEduHubFarmSummarySafe();
+      const weak = (sum && sum.totalWeakCount) || 0;
+      if (weak > 0) {
+        badge.textContent = `🐛${weak}`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function updateFarmFabVisibility() {
+      const fab = document.getElementById('eduhub-farm-fab');
+      if (!fab) return;
+      const loginModal = document.getElementById('login-modal');
+      const farmOverlay = document.getElementById('eduhub-farm-overlay');
+      const stickyFooter = document.getElementById('sticky-footer');
+      const isLoggedOut = loginModal && !loginModal.classList.contains('hidden');
+      const isFarmOpen = farmOverlay && !farmOverlay.classList.contains('hidden');
+
+      fab.classList.toggle('hidden', isLoggedOut || isFarmOpen);
+      const footerVisible = stickyFooter && !stickyFooter.classList.contains('hidden');
+      fab.classList.toggle('above-sticky-footer', Boolean(footerVisible));
+      updateFarmFabBadge();
+    }
+
+    function collectEduHubChunksForFarm() {
+      const out = [];
+      try {
+        const lib = loadLibrary();
+        (lib.lessons || []).forEach(l => {
+          if (Array.isArray(l.chunks)) {
+            l.chunks.forEach((c, idx) => {
+              const base = (c.base || c.text || '').trim();
+              if (!base) return;
+              out.push({
+                id: `${l.id}_c_${idx}`,
+                lessonId: l.id,
+                lessonName: `Buổi ${l.order || ''}: ${l.title || ''}`,
+                chunk: base,
+                third: c.third || base,
+                meaningVi: c.vi || 'Cụm từ bài học',
+                icon: c.icon || l.icon || '🌱',
+                ipa: c.ipa || '',
+                example: c.example || ''
+              });
+            });
+          }
+        });
+      } catch (_) {}
+      return out;
+    }
+
+    function postToFarmFrame(payload) {
+      const frame = document.getElementById('eduhub-farm-frame');
+      if (!frame || !frame.contentWindow) return;
+      try {
+        frame.contentWindow.postMessage(Object.assign({ source: 'eduhub-lms' }, payload), '*');
+      } catch (_) {}
+    }
+
+    function syncEduHubDataToFarm() {
+      const displayName = (typeof currentUserName === 'string' && currentUserName.trim()) ? currentUserName.trim() : 'Minh';
+      postToFarmFrame({ type: 'SYNC_PROFILE', name: displayName });
+      const chunks = collectEduHubChunksForFarm();
+      if (chunks.length) {
+        postToFarmFrame({ type: 'ADD_WORDS', words: chunks });
+      }
+      postToFarmFrame({ type: 'GET_SUMMARY' });
+    }
+
+    function syncMistakesToAvatarFarm(mistakes) {
+      if (!Array.isArray(mistakes) || !mistakes.length) return;
+      try {
+        const wordsRaw = localStorage.getItem('eduhub_avatar_farm_words_v1');
+        if (!wordsRaw) return;
+        const words = JSON.parse(wordsRaw);
+        if (!Array.isArray(words)) return;
+
+        mistakes.forEach(m => {
+          const hay = `${m.correctAns || ''} ${m.question || ''}`.toLowerCase();
+          const matched = words.find(w => w.chunk && hay.includes(w.chunk.toLowerCase()));
+          if (matched) {
+            postToFarmFrame({ type: 'RECORD_MISTAKE', wordId: matched.id });
+            // Also directly update farm localStorage if iframe isn't loaded yet
+            const stRaw = localStorage.getItem('eduhub_avatar_farm_v1');
+            if (stRaw) {
+              const st = JSON.parse(stRaw);
+              if (Array.isArray(st.plots)) {
+                let plot = st.plots.find(p => p.wordId === matched.id && p.stage > 0);
+                if (!plot) {
+                  plot = st.plots.find(p => p.isReviewSlot && p.stage === 0) || st.plots.find(p => p.stage === 0) || st.plots[10];
+                  plot.wordId = matched.id;
+                  plot.lessonId = matched.lessonId;
+                  plot.crop = matched.crop || 'tomato';
+                  plot.stage = 1;
+                  plot.wrongCount = 0;
+                  plot.bossWinDays = [];
+                } else {
+                  plot.stage = Math.max(1, (plot.stage || 1) - 1);
+                }
+                plot.wrongCount = (plot.wrongCount || 0) + 1;
+                plot.status = plot.wrongCount >= 3 ? 'boss' : 'pest';
+                plot.nextReviewAt = Date.now();
+                localStorage.setItem('eduhub_avatar_farm_v1', JSON.stringify(st));
+              }
+            }
+          }
+        });
+        updateFarmFabBadge();
+      } catch (_) {}
+    }
+
+    function openAvatarFarmOverlay() {
+      const overlay = document.getElementById('eduhub-farm-overlay');
+      const frame = document.getElementById('eduhub-farm-frame');
+      const giftBtn = document.getElementById('eduhub-farm-tutor-gift-btn');
+      if (!overlay || !frame) return;
+
+      if (giftBtn) giftBtn.classList.toggle('hidden', currentRole !== 'tutor');
+      overlay.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      updateFarmFabVisibility();
+
+      if (!farmFrameLoaded || !frame.getAttribute('src')) {
+        farmFrameLoaded = true;
+        frame.onload = () => setTimeout(syncEduHubDataToFarm, 180);
+        frame.setAttribute('src', './farm/index.html');
+      } else {
+        syncEduHubDataToFarm();
+      }
+    }
+
+    function closeAvatarFarmOverlay() {
+      const overlay = document.getElementById('eduhub-farm-overlay');
+      if (!overlay) return;
+      overlay.classList.add('hidden');
+      document.body.style.overflow = '';
+      updateFarmFabVisibility();
+    }
+
+    function promptTutorFarmGift() {
+      const msg = prompt('Nhập lời khen gửi đến học sinh dưới gốc Cây Khế:', 'Hôm nay con học rất tập trung và phát âm tiến bộ rõ rệt!');
+      if (!msg || !msg.trim()) return;
+      postToFarmFrame({ type: 'GRANT_TEACHER_GIFT', message: msg.trim(), starfruits: 2 });
+      showToast('🎁 Đã gửi Giáo viên mang 2 Khế Vàng tới gốc Cây Khế!');
+    }
+
+    window.addEventListener('message', (evt) => {
+      const msg = evt && evt.data;
+      if (msg && msg.source === 'eduhub-farm' && msg.type === 'SUMMARY') {
+        updateFarmFabBadge(msg.summary);
+      }
+    });
+
+    // Keep FAB cleanly positioned above sticky-footer whenever switching views
+    const _origOpenViewForFarmFab = openView;
+    openView = function (viewId) {
+      _origOpenViewForFarmFab(viewId);
+      updateFarmFabVisibility();
+    };
   </script>
 </body>
 </html>
