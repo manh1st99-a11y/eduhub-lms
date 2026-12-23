@@ -2508,7 +2508,8 @@
       bd.classList.toggle('hidden', !open);
     }
 
-    let timerConfiguredSeconds = Number(localStorage.getItem('eduhub_timer_sec')) || 600;
+    let timerConfiguredSeconds = 600;
+    try { timerConfiguredSeconds = Number(localStorage.getItem('eduhub_timer_sec')) || 600; } catch (e) {}
     let timerSeconds = timerConfiguredSeconds;
     let timerInterval = null;
     let timerAlarmRepeat = null;
@@ -9290,9 +9291,11 @@ function doPost(e) {
     // ================= 13D. STUDENT-FIRST PERSONALIZATION, CALENDAR, VOICE A/B, MISTAKE BANK & SKETCHPAD =================
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth(); // 0..11
-    let expandedSidebarStudentId = localStorage.getItem(TUTOR_FOCUS_STUDENT_KEY) && localStorage.getItem(TUTOR_FOCUS_STUDENT_KEY) !== 'ALL'
-      ? localStorage.getItem(TUTOR_FOCUS_STUDENT_KEY)
-      : null;
+    let expandedSidebarStudentId = null;
+    try {
+      const _savedFocus = localStorage.getItem(TUTOR_FOCUS_STUDENT_KEY);
+      if (_savedFocus && _savedFocus !== 'ALL') expandedSidebarStudentId = _savedFocus;
+    } catch (e) {}
     let sidebarAllOverviewOpen = false;
     const expandedStudentCards = new Set(expandedSidebarStudentId ? [expandedSidebarStudentId] : []);
 
