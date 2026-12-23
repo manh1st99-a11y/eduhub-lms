@@ -104,7 +104,7 @@
             <button type="button" onclick="closeSettingsModal(); openUpdateModal();" class="flex flex-col items-start gap-1 p-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-left transition cursor-pointer">
               <div class="w-full flex items-center justify-between">
                 <span class="text-lg">🔄</span>
-                <span class="text-[10px] font-extrabold text-emerald-700 bg-white px-1.5 py-0.5 rounded-md border border-emerald-200">v4.2</span>
+                <span class="text-[10px] font-extrabold text-emerald-700 bg-white px-1.5 py-0.5 rounded-md border border-emerald-200">v4.3</span>
               </div>
               <div class="text-xs font-extrabold text-emerald-900">Cập nhật &amp; Sao lưu</div>
               <div class="text-[10px] text-emerald-700">Nạp bản mới / JSON</div>
@@ -1001,7 +1001,7 @@
             <span class="flex items-center gap-3"><span>⚙️</span> <span>Cài đặt</span></span>
             <span class="flex items-center gap-1.5">
               <span id="sidebar-sync-dot" class="w-2.5 h-2.5 rounded-full bg-slate-600" title="Trạng thái đồng bộ Cloud"></span>
-              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v4.2</span>
+              <span id="sidebar-version-tag" class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-md font-bold">v4.3</span>
             </span>
           </button>
         </div>
@@ -1355,13 +1355,57 @@
                 <div id="cl-recall-chain" class="flex flex-wrap items-center justify-center gap-2.5 text-center"></div>
               </div>
             </div>
-            <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-blue-200 space-y-3">
-              <h3 class="text-base font-extrabold text-slate-900">🤖 Chấm Bài Kể Chuyện Buổi Này Bằng AI</h3>
-              <textarea id="cl-ai-story-input" rows="3" placeholder="Gõ lại câu chuyện của buổi học này bằng lời của bạn để AI chấm điểm..." class="w-full border border-slate-200 rounded-2xl p-3.5 text-sm focus:outline-none focus:border-blue-500"></textarea>
-              <div class="flex justify-end">
-                <button onclick="evaluateCustomStoryWithAI()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow cursor-pointer">✨ Chấm bài ngay</button>
+            <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-blue-200 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">🤖 Chấm Bài Kể Chuyện Buổi Này Bằng AI</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Ghi âm trực tiếp (hoặc gõ bài viết) — AI sẽ lọc lời nói, chấm thang 10 và chỉ rõ lỗi <b>Phát âm</b> &amp; <b>Cấu trúc ngữ pháp</b> cần sửa.</p>
+                </div>
+                <span class="text-[11px] bg-violet-50 text-violet-700 border border-violet-200 font-extrabold px-2.5 py-1 rounded-full">🎙️ AI Nghe &amp; Chấm trực tiếp</span>
               </div>
-              <div id="cl-ai-story-result" class="hidden bg-blue-50/70 border border-blue-100 rounded-2xl p-4 text-sm text-slate-700 whitespace-pre-line leading-relaxed"></div>
+
+              <!-- Voice Recorder Bar for AI Grading -->
+              <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="text-xs font-extrabold text-sky-300">🎙️ Ghi âm giọng kể chuyện (Hỗ trợ PC, Điện thoại &amp; iPad)</div>
+                    <div class="text-[11px] text-slate-400">Bấm ghi âm và kể lại câu chuyện bằng tiếng Anh → Dừng → AI tự lọc lời &amp; chấm chi tiết.</div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span id="cl-ai-rec-timer" class="hidden font-mono text-xs font-extrabold text-rose-400 bg-rose-950/70 border border-rose-500/30 px-2.5 py-1.5 rounded-lg">00:00</span>
+                    <button type="button" onclick="startCustomAiStoryRec()" id="cl-ai-rec-start" class="bg-rose-600 hover:bg-rose-500 text-white px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm cursor-pointer">🎙️ Bắt đầu ghi âm</button>
+                    <button type="button" onclick="stopCustomAiStoryRec()" id="cl-ai-rec-stop" class="hidden bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold animate-pulse cursor-pointer">⏹️ Dừng ghi âm</button>
+                    <input id="cl-ai-rec-file" type="file" accept="audio/*" onchange="handleCustomAiAudioUpload(event)" class="hidden">
+                    <button type="button" onclick="document.getElementById('cl-ai-rec-file').click()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer" title="Tải file ghi âm có sẵn từ Zalo/máy tính">📁 Tải file</button>
+                  </div>
+                </div>
+
+                <div id="cl-ai-audio-preview" class="hidden bg-slate-800/90 border border-slate-700 rounded-xl p-3 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="cl-ai-audio-label" class="text-xs font-bold text-emerald-300">✅ Đã có bản ghi âm sẵn sàng chấm AI</span>
+                    <button type="button" onclick="clearCustomAiAudio()" class="text-[11px] font-bold text-rose-300 hover:text-rose-200 cursor-pointer">🗑️ Xóa ghi âm</button>
+                  </div>
+                  <audio id="cl-ai-audio-player" controls class="w-full h-9"></audio>
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button type="button" onclick="saveCustomAiAudioToArchive()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">💾 Lưu vào Kho ghi âm</button>
+                    <button type="button" onclick="evaluateCustomStoryWithAI('audio')" id="cl-ai-grade-audio-btn" class="bg-violet-600 hover:bg-violet-500 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow cursor-pointer">✨ AI Lọc &amp; Chấm Phát Âm + Cấu Trúc</button>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="text-[11px] font-bold text-slate-500">Hoặc gõ bài kể chuyện (khi chấm ghi âm, AI sẽ tự lọc bản gỡ băng điền vào đây):</label>
+                <textarea id="cl-ai-story-input" rows="3" placeholder="Gõ lại câu chuyện của buổi học này bằng lời của bạn — hoặc bấm 🎙️ Bắt đầu ghi âm ở trên để AI nghe trực tiếp..." class="w-full border border-slate-200 rounded-2xl p-3.5 text-sm mt-1 focus:outline-none focus:border-blue-500"></textarea>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-400">Mẹo: Gắn Gemini API Key trong <b>⚙️ Cài đặt</b> để AI nghe giọng nói và chấm lỗi phát âm + cấu trúc chi tiết.</span>
+                <button onclick="evaluateCustomStoryWithAI('auto')" id="cl-ai-eval-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow cursor-pointer">✨ Chấm bài ngay</button>
+              </div>
+              <div id="cl-ai-story-result" class="hidden bg-blue-50/70 border border-blue-200 rounded-2xl p-4 text-sm text-slate-800 whitespace-pre-line leading-relaxed"></div>
+              <div id="cl-ai-result-actions" class="hidden flex flex-wrap items-center justify-end gap-2">
+                <button type="button" onclick="saveCustomAiMistakesToBank()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-extrabold px-3.5 py-2 rounded-xl cursor-pointer">⚠️ Lưu lỗi cần sửa vào Kho Lỗi Sai</button>
+                <button type="button" onclick="saveCustomAiAudioToArchive(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl cursor-pointer">📊 Lưu Điểm &amp; Ghi âm vào Hồ sơ</button>
+              </div>
             </div>
           </div>
 
@@ -1764,13 +1808,14 @@
 
           <!-- AI Story Evaluator -->
           <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-blue-200 space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-base font-extrabold text-slate-900">🤖 Chấm Bài Kể Chuyện Bằng Gemini AI</h3>
-              <span class="text-[11px] bg-blue-50 text-blue-700 font-bold px-2.5 py-0.5 rounded-full">Đếm chính xác 10 chunks</span>
+              <span class="text-[11px] bg-violet-50 text-violet-700 border border-violet-200 font-bold px-2.5 py-0.5 rounded-full">🎙️ Chấm được cả bản ghi âm + bài viết</span>
             </div>
-            <textarea id="ai-story-input" rows="3" placeholder="Gõ lại câu chuyện Kevin's Science Project bằng lời của bạn để AI chấm điểm sử dụng chunks và chia động từ..." class="w-full border border-slate-200 rounded-2xl p-3.5 text-sm focus:outline-none focus:border-blue-500"></textarea>
-            <div class="flex justify-end">
-              <button onclick="evaluateStoryWithAI()" id="btn-ai-eval" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow transition cursor-pointer">✨ Chấm bài ngay</button>
+            <textarea id="ai-story-input" rows="3" placeholder="Gõ lại câu chuyện Kevin's Science Project — hoặc bấm ghi âm ở khung đen phía trên rồi chọn '✨ AI Nghe & Chấm bản ghi âm'..." class="w-full border border-slate-200 rounded-2xl p-3.5 text-sm focus:outline-none focus:border-blue-500"></textarea>
+            <div class="flex flex-wrap items-center justify-end gap-2">
+              <button onclick="evaluateStoryAudioWithAI()" id="btn-ai-eval-audio" class="bg-violet-600 hover:bg-violet-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow transition cursor-pointer">🎙️ AI Nghe &amp; Chấm bản ghi âm ở trên</button>
+              <button onclick="evaluateStoryWithAI()" id="btn-ai-eval" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow transition cursor-pointer">✨ Chấm bài viết</button>
             </div>
             <div id="ai-story-result" class="hidden bg-blue-50/70 border border-blue-100 rounded-2xl p-4 text-sm text-slate-700 whitespace-pre-line leading-relaxed"></div>
           </div>
@@ -2042,7 +2087,7 @@
 
   <script>
     // ================= 1. STATE, CONSTANTS & HELPERS =================
-    const APP_VERSION = 'v4.2';
+    const APP_VERSION = 'v4.3';
     const APP_UPDATED_AT = '23/12/2026';
     const CLOUD_SYNC_INTERVAL_MS = 30 * 60 * 1000; // Tự động đồng bộ mỗi 30 phút
     const CURRICULUM_MIGRATION_KEY = 'eduhub_curriculum_8b_v4';
@@ -3377,14 +3422,16 @@
     async function startStoryRec() {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        storyRecorder = new MediaRecorder(stream);
+        const mimeType = pickBestAudioMimeType();
+        storyRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
         storyChunks = [];
         storyRecSec = 0;
         storyRecorder.ondataavailable = e => { if (e.data.size > 0) storyChunks.push(e.data); };
         storyRecorder.onstop = () => {
           clearInterval(storyRecInterval);
           document.getElementById('story-rec-timer').classList.add('hidden');
-          storyAudioBlob = new Blob(storyChunks, { type: 'audio/webm' });
+          const actualMime = storyRecorder.mimeType || mimeType || 'audio/webm';
+          storyAudioBlob = new Blob(storyChunks, { type: actualMime });
           if (storyAudioUrl) URL.revokeObjectURL(storyAudioUrl);
           storyAudioUrl = URL.createObjectURL(storyAudioBlob);
           document.getElementById('story-audio-player').src = storyAudioUrl;
@@ -3991,6 +4038,143 @@
       } finally {
         btn.innerText = '✨ Tạo thêm câu AI';
         btn.disabled = false;
+      }
+    }
+
+    function pickBestAudioMimeType() {
+      if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+      const prefs = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+      return prefs.find(m => MediaRecorder.isTypeSupported(m)) || '';
+    }
+
+    function cleanAudioMimeForGemini(mime) {
+      const raw = String(mime || '').toLowerCase().split(';')[0].trim();
+      if (!raw || raw === 'application/octet-stream') return 'audio/webm';
+      if (raw === 'audio/x-m4a' || raw === 'audio/m4a' || raw === 'video/mp4') return 'audio/mp4';
+      if (raw === 'audio/mp3') return 'audio/mpeg';
+      if (raw === 'video/webm') return 'audio/webm';
+      return raw;
+    }
+
+    async function callGeminiWithAudio(promptText, audioBlob) {
+      if (!audioBlob) throw new Error('Chưa có file ghi âm để gửi AI.');
+      if (audioBlob.size > 15 * 1024 * 1024) {
+        throw new Error('File ghi âm vượt quá 15MB — hãy thu âm gọn trong 1–3 phút để AI chấm nhanh nhất.');
+      }
+      const b64 = await blobToBase64(audioBlob);
+      const cleanMime = cleanAudioMimeForGemini(audioBlob.type);
+      return await callGeminiAPI({
+        contents: [{
+          role: 'user',
+          parts: [
+            { text: promptText },
+            { inline_data: { mime_type: cleanMime, data: b64 } }
+          ]
+        }]
+      });
+    }
+
+    function buildSpeakingGradingPrompt(lessonTitle, lessonTag, chunkList = []) {
+      const chunksStr = chunkList.length ? chunkList.join(', ') : '(không giới hạn)';
+      return `Bạn là chuyên gia huấn luyện phát âm & giao tiếp tiếng Anh (TPRS + IELTS Speaking) cho học sinh Việt Nam.
+Hãy NGHE TRỰC TIẾP file ghi âm kể chuyện buổi "${lessonTitle}" (Chủ điểm: ${lessonTag || 'TPRS'}) của học sinh.
+Các chunks mục tiêu của buổi học: ${chunksStr}.
+
+Hãy lọc chính xác lời học sinh nói (bỏ tiếng ồn nền/tiếng ngắt quãng) và trả lời BẰNG TIẾNG VIỆT theo ĐÚNG bố cục rõ ràng sau (KHÔNG dùng bảng markdown phức tạp):
+
+1. 🎧 BẢN GỠ BĂNG (TRANSCRIPT):
+"[Ghi lại nguyên văn chính xác từng câu tiếng Anh học sinh đã nói trong file ghi âm]"
+
+2. 🏆 BẢNG ĐIỂM CHI TIẾT (THANG 10):
+- Phát âm & Nối âm: X/10
+- Cấu trúc & Ngữ pháp: X/10
+- Dùng Chunks mục tiêu: X/${chunkList.length || 5} cụm (Đã dùng: ... | Còn thiếu: ...)
+- Độ trôi chảy & Ngữ điệu: X/10
+- TỔNG ĐIỂM: X.X/10
+
+3. 🗣️ LỖI PHÁT ÂM & NỐI ÂM CẦN SỬA:
+- [Từ/cụm đọc chưa chuẩn]: nghe giống "..." → Đọc chuẩn /IPA/ (chỉ rõ lỗi thiếu âm cuối -s/-ed/-t/-d, sai trọng âm, hay chưa nối âm, kèm mẹo sửa ngắn gọn).
+(Liệt kê 2–6 lỗi nổi bật nhất nghe được thực tế trong ghi âm; nếu phát âm tốt hãy khen cụ thể điểm mạnh và gợi ý nâng ngữ điệu.)
+
+4. 📐 LỖI CẤU TRÚC & NGỮ PHÁP CẦN SỬA:
+- [Sai]: "câu học sinh nói" → [Sửa]: "câu chuẩn tự nhiên" (Giải thích ngắn gọn lỗi chia thì, mạo từ, giới từ hoặc collocation).
+
+5. 🎯 3 VIỆC CẦN LUYỆN NGAY CHO BUỔI SAU:
+- ...`;
+    }
+
+    function extractTranscriptFromAiReply(reply) {
+      const m = String(reply || '').match(/BẢN GỠ BĂNG[^:]*:\s*\n?\s*["“]?([\s\S]*?)["”]?(?=\n\s*2\.|\n\s*🏆|$)/i);
+      return m ? m[1].trim().replace(/^["“]|["”]$/g, '').trim() : '';
+    }
+
+    function extractOverallScoreFromAiReply(reply) {
+      const m = String(reply || '').match(/TỔNG ĐIỂM\s*:\s*([0-9]+(?:[.,][0-9]+)?\s*\/\s*10)/i);
+      return m ? m[1].replace(/\s+/g, '') : '';
+    }
+
+    function extractMistakesFromAiReply(reply) {
+      const items = [];
+      const lines = String(reply || '').split('\n').map(l => l.trim()).filter(Boolean);
+      let section = '';
+      lines.forEach(line => {
+        if (/LỖI PHÁT ÂM/i.test(line)) { section = 'Phát âm'; return; }
+        if (/LỖI CẤU TRÚC|NGỮ PHÁP/i.test(line)) { section = 'Cấu trúc'; return; }
+        if (/VIỆC CẦN LUYỆN|GỢI Ý/i.test(line)) { section = ''; return; }
+        if (section && /^[-•*]/.test(line)) {
+          const clean = line.replace(/^[-•*]\s*/, '').trim();
+          if (clean.length > 6 && !/không có lỗi/i.test(clean)) {
+            const parts = clean.split(/→|->/);
+            items.push({
+              question: `[${section}] ${(parts[0] || clean).trim()}`,
+              userAns: section === 'Phát âm' ? 'Cần sửa phát âm' : 'Cần sửa cấu trúc',
+              correctAns: (parts[1] || clean).trim()
+            });
+          }
+        }
+      });
+      return items.slice(0, 8);
+    }
+
+    async function evaluateStoryAudioWithAI() {
+      if (!storyAudioBlob) {
+        showToast('Hãy bấm "🎙️ Bắt đầu ghi âm" ở khung màu đen phía trên trước nhé!', true);
+        return;
+      }
+      if (!getSavedApiKey()) {
+        showToast('Hãy dán Gemini API Key trong ⚙️ Cài đặt để AI nghe & chấm phát âm nhé!', true);
+        openSettingsModal();
+        return;
+      }
+      const box = document.getElementById('ai-story-result');
+      const btn = document.getElementById('btn-ai-eval-audio');
+      box.classList.remove('hidden');
+      box.innerText = '🎧 Gemini AI đang nghe bản ghi âm, lọc lời nói và phân tích lỗi phát âm + cấu trúc...';
+      if (btn) { btn.disabled = true; btn.innerText = '⏳ AI đang nghe...'; }
+      try {
+        const prompt = buildSpeakingGradingPrompt("Buổi 2: Kevin's Science Project", 'Thì Hiện Tại Đơn', chunksData.map(c => c.base));
+        const reply = await callGeminiWithAudio(prompt, storyAudioBlob);
+        if (reply) {
+          box.innerText = reply;
+          const tr = extractTranscriptFromAiReply(reply);
+          const ta = document.getElementById('ai-story-input');
+          if (tr && ta && !ta.value.trim()) ta.value = tr;
+          const sc = extractOverallScoreFromAiReply(reply);
+          if (sc) {
+            saveSubmissionLocal({
+              category: "Buổi 2: AI Chấm Nói (Kevin's Science Project)",
+              score: sc,
+              assessment: '🎙️ AI chấm phát âm & cấu trúc',
+              details: tr ? tr.slice(0, 120) : 'Chấm từ bản ghi âm'
+            });
+          }
+          playSfx(true);
+          showToast(sc ? `✨ AI đã chấm bản ghi âm: ${sc}!` : '✨ AI đã lọc lời & chấm xong bản ghi âm!');
+        }
+      } catch (e) {
+        box.innerText = formatGeminiError(e);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = '🎙️ AI Nghe & Chấm bản ghi âm ở trên'; }
       }
     }
 
@@ -6392,6 +6576,8 @@ QUY TẮC CHẤT LƯỢNG:
 
       document.getElementById('cl-ai-story-input').value = '';
       document.getElementById('cl-ai-story-result').classList.add('hidden');
+      document.getElementById('cl-ai-result-actions')?.classList.add('hidden');
+      clearCustomAiAudio();
     }
 
     function speakCustomSample(idx) {
@@ -6407,15 +6593,210 @@ QUY TẮC CHẤT LƯỢNG:
       toggleRecallHint(btn, c.third || c.base);
     }
 
-    async function evaluateCustomStoryWithAI() {
-      const lesson = getLessonById(currentCustomLessonId);
-      const text = document.getElementById('cl-ai-story-input').value.trim();
-      if (!text) { showToast('Hãy nhập câu chuyện của bạn trước khi chấm nhé!', true); return; }
-      const box = document.getElementById('cl-ai-story-result');
-      box.classList.remove('hidden');
-      box.innerText = '⏳ AI đang đọc và chấm bài của bạn...';
+    // ---- Custom Lesson Voice Recorder & AI Pronunciation/Structure Grader ----
+    let clAiRec = null, clAiStream = null, clAiChunks = [], clAiAudioBlob = null, clAiAudioUrl = '', clAiRecTimerId = null, clAiRecSec = 0;
+    let clAiLastReply = '', clAiLastScore = '', clAiLastTranscript = '';
 
-      const chunks = lesson?.chunks || [];
+    function stopCustomAiStoryRec() {
+      if (clAiRec && clAiRec.state !== 'inactive') { try { clAiRec.stop(); } catch (e) {} }
+      if (clAiStream) { clAiStream.getTracks().forEach(t => t.stop()); clAiStream = null; }
+      clearInterval(clAiRecTimerId);
+      document.getElementById('cl-ai-rec-timer')?.classList.add('hidden');
+      document.getElementById('cl-ai-rec-start')?.classList.remove('hidden');
+      document.getElementById('cl-ai-rec-stop')?.classList.add('hidden');
+    }
+
+    function clearCustomAiAudio() {
+      stopCustomAiStoryRec();
+      if (clAiAudioUrl) { try { URL.revokeObjectURL(clAiAudioUrl); } catch (e) {} }
+      clAiAudioBlob = null;
+      clAiAudioUrl = '';
+      clAiLastReply = '';
+      clAiLastScore = '';
+      clAiLastTranscript = '';
+      const f = document.getElementById('cl-ai-rec-file');
+      if (f) f.value = '';
+      const p = document.getElementById('cl-ai-audio-player');
+      if (p) p.removeAttribute('src');
+      document.getElementById('cl-ai-audio-preview')?.classList.add('hidden');
+    }
+
+    function setCustomAiAudioBlob(blob, labelText) {
+      if (clAiAudioUrl) { try { URL.revokeObjectURL(clAiAudioUrl); } catch (e) {} }
+      clAiAudioBlob = blob;
+      clAiAudioUrl = URL.createObjectURL(blob);
+      const player = document.getElementById('cl-ai-audio-player');
+      if (player) player.src = clAiAudioUrl;
+      const lbl = document.getElementById('cl-ai-audio-label');
+      const mb = (blob.size / (1024 * 1024)).toFixed(2);
+      if (lbl) lbl.innerText = `✅ ${labelText} (${mb} MB) — Sẵn sàng cho AI nghe & chấm`;
+      document.getElementById('cl-ai-audio-preview')?.classList.remove('hidden');
+    }
+
+    async function startCustomAiStoryRec() {
+      try {
+        stopCustomAiStoryRec();
+        clAiStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mimeType = pickBestAudioMimeType();
+        clAiRec = mimeType ? new MediaRecorder(clAiStream, { mimeType }) : new MediaRecorder(clAiStream);
+        clAiChunks = [];
+        clAiRecSec = 0;
+        clAiRec.ondataavailable = e => { if (e.data.size > 0) clAiChunks.push(e.data); };
+        clAiRec.onstop = () => {
+          clearInterval(clAiRecTimerId);
+          document.getElementById('cl-ai-rec-timer')?.classList.add('hidden');
+          document.getElementById('cl-ai-rec-start')?.classList.remove('hidden');
+          document.getElementById('cl-ai-rec-stop')?.classList.add('hidden');
+          if (clAiStream) { clAiStream.getTracks().forEach(t => t.stop()); clAiStream = null; }
+          if (clAiChunks.length) {
+            const actualMime = clAiRec.mimeType || mimeType || 'audio/webm';
+            const blob = new Blob(clAiChunks, { type: actualMime });
+            setCustomAiAudioBlob(blob, `Bản ghi âm ${formatTimerMMSS(clAiRecSec)}`);
+            showToast('🎙️ Đã ghi âm xong! Bấm "✨ AI Lọc & Chấm Phát Âm + Cấu Trúc" để chấm ngay.');
+          }
+        };
+        clAiRec.start();
+        const tEl = document.getElementById('cl-ai-rec-timer');
+        if (tEl) { tEl.innerText = '00:00'; tEl.classList.remove('hidden'); }
+        clAiRecTimerId = setInterval(() => {
+          clAiRecSec++;
+          if (tEl) tEl.innerText = formatTimerMMSS(clAiRecSec);
+        }, 1000);
+        document.getElementById('cl-ai-rec-start')?.classList.add('hidden');
+        document.getElementById('cl-ai-rec-stop')?.classList.remove('hidden');
+      } catch (e) {
+        showToast('Không thể truy cập Micro! Hãy cấp quyền Micro trên trình duyệt/iPad hoặc dùng nút 📁 Tải file.', true);
+      }
+    }
+
+    function handleCustomAiAudioUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      setCustomAiAudioBlob(file, `File: ${file.name}`);
+      showToast('📁 Đã nạp file ghi âm! Bấm "✨ AI Lọc & Chấm Phát Âm + Cấu Trúc" ngay.');
+    }
+
+    async function saveCustomAiAudioToArchive(includeScore = false) {
+      const lesson = getLessonById(currentCustomLessonId);
+      if (!lesson) return;
+      if (!clAiAudioBlob && !includeScore) {
+        showToast('Chưa có bản ghi âm để lưu!', true);
+        return;
+      }
+      const focusedStu = currentRole === 'tutor' ? getTutorFocusStudent() : getCurrentStudentRecord();
+      const studentName = focusedStu?.fullName || currentUserName || 'Học sinh Lớp 8';
+      const studentId = focusedStu?.id || currentStudentId || '';
+      let blobId = '';
+      if (clAiAudioBlob) {
+        blobId = 'va_ai_' + Date.now();
+        await saveAudioBlobToDB(blobId, clAiAudioBlob);
+        const existingCount = loadVoiceArchive().filter(v => (studentId && v.studentId === studentId) || v.studentName === studentName).length;
+        const entry = addVoiceArchiveEntry({
+          studentId,
+          studentName,
+          sessionNum: lesson.order || (existingCount + 1),
+          label: `Buổi ${lesson.order}: ${lesson.title}${clAiLastScore ? ' (' + clAiLastScore + ')' : ''}`,
+          courseId: lesson.courseId,
+          mediaType: 'audio',
+          fileSizeMB: (clAiAudioBlob.size / (1024 * 1024)).toFixed(2),
+          blobId,
+          driveUrl: ''
+        });
+        const ext = (clAiAudioBlob.type || '').includes('mp4') ? 'm4a' : 'webm';
+        if (entry?.id) uploadVoiceBlobInBackground(entry.id, clAiAudioBlob, `AI_Speaking_B${lesson.order}_${Date.now()}.${ext}`);
+      }
+      if (includeScore || clAiLastScore) {
+        saveSubmissionLocal({
+          category: `Buổi ${lesson.order}: AI Chấm Nói (${lesson.title})`,
+          score: clAiLastScore || '🎙️ Đã chấm AI',
+          assessment: '🎙️ AI chấm phát âm & cấu trúc',
+          audioId: blobId || undefined,
+          details: clAiLastTranscript ? clAiLastTranscript.slice(0, 140) : 'Bài kể chuyện bằng giọng nói'
+        });
+      }
+      showToast(includeScore ? '📊 Đã lưu điểm & bản ghi âm vào Hồ sơ học sinh!' : '💾 Đã lưu bản ghi âm vào Kho ghi âm (so sánh tiến bộ)!');
+    }
+
+    function saveCustomAiMistakesToBank() {
+      const lesson = getLessonById(currentCustomLessonId);
+      if (!lesson || !clAiLastReply) { showToast('Chưa có kết quả chấm AI để lưu lỗi!', true); return; }
+      const mistakes = extractMistakesFromAiReply(clAiLastReply);
+      if (!mistakes.length) {
+        showToast('Không phát hiện lỗi nào cần lưu từ nhận xét AI — bài nói rất tốt!');
+        return;
+      }
+      const focusedStu = currentRole === 'tutor' ? getTutorFocusStudent() : getCurrentStudentRecord();
+      recordSessionMistakes({
+        courseId: lesson.courseId,
+        lessonTitle: `Buổi ${lesson.order}: AI Chấm Nói (${lesson.title})`,
+        studentName: focusedStu?.fullName || currentUserName || 'Học sinh Lớp 8',
+        studentId: focusedStu?.id || currentStudentId || '',
+        mistakes
+      });
+      showToast(`⚠️ Đã lưu ${mistakes.length} lỗi phát âm & cấu trúc vào Kho Lỗi Sai của ${focusedStu?.fullName || 'học sinh'}!`);
+    }
+
+    async function evaluateCustomStoryWithAI(mode = 'auto') {
+      const lesson = getLessonById(currentCustomLessonId);
+      if (!lesson) return;
+      const useAudio = mode === 'audio' || (mode === 'auto' && !!clAiAudioBlob);
+      const box = document.getElementById('cl-ai-story-result');
+      const actionsBox = document.getElementById('cl-ai-result-actions');
+      const chunks = lesson.chunks || [];
+
+      if (useAudio) {
+        if (!clAiAudioBlob) {
+          showToast('Hãy bấm "🎙️ Bắt đầu ghi âm" (hoặc tải file) trước khi chấm bằng giọng nói nhé!', true);
+          return;
+        }
+        if (!getSavedApiKey()) {
+          box.classList.remove('hidden');
+          box.innerText = '⚠️ Để AI nghe trực tiếp file ghi âm, lọc lời nói và chỉ rõ lỗi Phát âm + Cấu trúc, bạn hãy gắn Gemini API Key miễn phí trong mục ⚙️ Cài đặt nhé!';
+          showToast('Cần gắn Gemini API Key trong ⚙️ Cài đặt để AI nghe & chấm giọng nói!', true);
+          return;
+        }
+        box.classList.remove('hidden');
+        actionsBox?.classList.add('hidden');
+        box.innerText = '🎧 Gemini AI đang nghe trực tiếp bản ghi âm, lọc lời học sinh nói và phân tích lỗi phát âm + cấu trúc...';
+        const btnA = document.getElementById('cl-ai-grade-audio-btn');
+        const btnE = document.getElementById('cl-ai-eval-btn');
+        if (btnA) { btnA.disabled = true; btnA.innerText = '⏳ AI đang nghe & chấm...'; }
+        if (btnE) { btnE.disabled = true; btnE.innerText = '⏳ Đang chấm...'; }
+
+        try {
+          const prompt = buildSpeakingGradingPrompt(
+            `Buổi ${lesson.order}: ${lesson.title}`,
+            lesson.tag || 'TPRS',
+            chunks.map(c => c.third || c.base)
+          );
+          const reply = await callGeminiWithAudio(prompt, clAiAudioBlob);
+          if (reply) {
+            clAiLastReply = reply;
+            clAiLastScore = extractOverallScoreFromAiReply(reply);
+            clAiLastTranscript = extractTranscriptFromAiReply(reply);
+            const ta = document.getElementById('cl-ai-story-input');
+            if (clAiLastTranscript && ta && !ta.value.trim()) ta.value = clAiLastTranscript;
+            box.innerText = reply;
+            actionsBox?.classList.remove('hidden');
+            playSfx(true);
+            showToast(clAiLastScore ? `✨ AI đã chấm bản ghi âm: ${clAiLastScore}!` : '✨ AI đã lọc lời & chấm xong phát âm + cấu trúc!');
+          }
+        } catch (e) {
+          box.innerText = formatGeminiError(e);
+        } finally {
+          if (btnA) { btnA.disabled = false; btnA.innerText = '✨ AI Lọc & Chấm Phát Âm + Cấu Trúc'; }
+          if (btnE) { btnE.disabled = false; btnE.innerText = '✨ Chấm bài ngay'; }
+        }
+        return;
+      }
+
+      // Text-only evaluation fallback
+      const text = document.getElementById('cl-ai-story-input').value.trim();
+      if (!text) { showToast('Hãy bấm 🎙️ Ghi âm hoặc gõ câu chuyện của bạn trước khi chấm nhé!', true); return; }
+      box.classList.remove('hidden');
+      actionsBox?.classList.add('hidden');
+      box.innerText = '⏳ AI đang đọc và chấm cấu trúc câu của bạn...';
+
       const norm = normalizeAnswer(text);
       const matched = chunks.filter(c =>
         (c.base && norm.includes(normalizeAnswer(c.base))) ||
@@ -6423,12 +6804,16 @@ QUY TẮC CHẤT LƯỢNG:
       ).map(c => c.third || c.base);
 
       try {
-        const reply = await callGeminiAPI(`Bạn là gia sư tiếng Anh thân thiện. Hãy chấm ngắn gọn bằng tiếng Việt bài kể chuyện cho buổi "${lesson.title}" (${lesson.tag || ''}) với các chunks mục tiêu: ${chunks.map(c => c.third || c.base).join(', ')}. Bài làm của học sinh: "${text}"`);
+        const reply = await callGeminiAPI(`Bạn là gia sư tiếng Anh thân thiện. Hãy chấm ngắn gọn bằng tiếng Việt (thang 10, chỉ rõ lỗi cấu trúc & ngữ pháp cần sửa, gợi ý phát âm các cụm khó) cho bài kể chuyện buổi "${lesson.title}" (${lesson.tag || ''}) với các chunks mục tiêu: ${chunks.map(c => c.third || c.base).join(', ')}. Bài làm của học sinh: "${text}"`);
         if (reply) {
+          clAiLastReply = reply;
+          clAiLastScore = extractOverallScoreFromAiReply(reply);
+          clAiLastTranscript = text;
           box.innerText = `📊 Đã dùng ${matched.length}/${chunks.length} chunks mục tiêu.\n\n${reply}`;
+          actionsBox?.classList.remove('hidden');
         } else {
           const missing = chunks.map(c => c.third || c.base).filter(x => !matched.includes(x));
-          box.innerText = `🌟 Nhận xét nhanh (Offline Demo):\n• Đã dùng: ${matched.length}/${chunks.length} chunks (${matched.join(', ') || 'chưa có'}).\n• Còn thiếu: ${missing.length ? missing.join(', ') : 'Đủ tất cả — Tuyệt vời!'}\n• Mẹo: Gắn Gemini API Key trong ⚙️ Cài đặt để AI sửa lỗi ngữ pháp chi tiết từng câu.`;
+          box.innerText = `🌟 Nhận xét nhanh (Offline Demo):\n• Đã dùng: ${matched.length}/${chunks.length} chunks (${matched.join(', ') || 'chưa có'}).\n• Còn thiếu: ${missing.length ? missing.join(', ') : 'Đủ tất cả — Tuyệt vời!'}\n• Mẹo: Gắn Gemini API Key trong ⚙️ Cài đặt để AI nghe ghi âm và sửa chi tiết lỗi phát âm + cấu trúc câu.`;
         }
       } catch (e) {
         box.innerText = formatGeminiError(e);
