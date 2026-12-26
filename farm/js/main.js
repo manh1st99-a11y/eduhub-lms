@@ -89,12 +89,11 @@
       const msg = evt && evt.data;
       if (!msg || typeof msg !== 'object' || msg.source !== 'eduhub-lms') return;
       try {
-        if (msg.type === 'SYNC_PROFILE' && msg.name) {
-          const s = State.getState();
-          if (s.player.name !== msg.name) {
-            s.player.name = String(msg.name).slice(0, 28);
-            State.saveState(true);
-          }
+        if (msg.type === 'SYNC_PROFILE') {
+          State.setProfile(msg.profileId || 'default', msg.name || '');
+          world.initPlayerTrail();
+          world.snapCamera();
+          updateHUD(State.getState());
         } else if (msg.type === 'ADD_WORDS' && Array.isArray(msg.words)) {
           State.addLessonWordsToSeeds(msg.words);
         } else if (msg.type === 'RECORD_MISTAKE' && msg.wordId) {
@@ -126,6 +125,11 @@
     // Start ~60 FPS loop
     lastFrame = performance.now();
     requestAnimationFrame(tick);
+
+    // Friendly 15-second onboarding card on first visit
+    setTimeout(() => {
+      if (!Modals.isModalOpen()) Modals.openOnboardingModalIfNeeded();
+    }, 350);
   }
 
   function handleInteraction(target) {

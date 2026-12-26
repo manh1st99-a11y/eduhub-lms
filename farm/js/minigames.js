@@ -289,6 +289,7 @@
           plot.status = 'normal';
           plot.wrongCount = 0;
           plot.bossWinDays = [];
+          plot.sunUsedStage = 0;
           plot.nextReviewAt = Date.now() + State().SRS_DELAYS[1];
 
           State().addCoins(10);
@@ -346,6 +347,7 @@
           Audio().SFX.splash();
           plot.stage = Math.min(4, (plot.stage || 1) + 1);
           plot.status = 'normal';
+          plot.sunUsedStage = 0;
           const nextDelay = State().SRS_DELAYS[plot.stage] || 0;
           plot.nextReviewAt = nextDelay ? (Date.now() + nextDelay) : Date.now();
           State().addCoins(15);
@@ -543,27 +545,48 @@
     });
   }
 
-  // --- 1D. Mini-game 4: Nắng vàng (Micro tùy chọn + Chế độ dự phòng ghép thẻ bắt buộc) ---
+  // --- 1D. Mini-game 4: Nắng vàng (Micro tùy chọn + Fallback, giới hạn 1 lần/giai đoạn) ---
   function openGoldenSunMiniGame(plot) {
     const word = State().getWordById(plot.wordId);
     if (!word) return closeModal();
     const crop = Data().CROP_DEFS[plot.crop] || Data().CROP_DEFS.tomato;
     const remMs = Math.max(0, (plot.nextReviewAt || 0) - Date.now());
+    const alreadySunned = Number(plot.sunUsedStage || 0) === Number(plot.stage || 0);
     let fallbackMode = !Audio().hasSpeechRecognition();
     let fallbackPicked = [];
     const tiles = (Array.isArray(word.tiles) && word.tiles.length) ? word.tiles : word.chunk.split(/\s+/);
     const shuffled = shuffle(tiles.map((t, i) => ({ id: i, text: t })));
 
+    if (alreadySunned) {
+      openModal(`☀️ Nắng vàng — ${crop.icon} Ô #${plot.plotId}`, `
+        <div class="mg-status-strip gold">
+          <strong>☀️ Đã chiếu Nắng vàng ở giai đoạn ${plot.stage}/4 rồi!</strong>
+          <div>Mỗi giai đoạn phát triển chỉ được chiếu Nắng vàng <strong>1 lần</strong> để rút ngắn 50% thời gian chờ SRS.</div>
+          <div style="margin-top:4px;">⏳ Thời gian chờ còn lại: <strong>${formatRemaining(remMs)}</strong></div>
+        </div>
+        <div class="mg-card-hero">
+          <div class="mg-big-icon">${esc(word.icon)}</div>
+          <div class="mg-word-title">${esc(word.chunk)}</div>
+          <div class="mg-ipa">${esc(word.ipa || '')} — ${esc(word.meaningVi)}</div>
+          <div class="mg-ex-line">"${esc(word.example)}"</div>
+          <button type="button" class="btn-tts" id="sun-locked-tts">🔊 Nghe ôn lại</button>
+        </div>
+        <button type="button" class="btn-primary full" id="sun-locked-close">🌱 Quay lại chăm ô đất khác</button>
+      `);
+      document.getElementById('sun-locked-tts').onclick = () => Audio().speak(word.example || word.chunk);
+      document.getElementById('sun-locked-close').onclick = () => closeModal();
+      return;
+    }
+
     const applyGoldenSunReward = (methodLabel) => {
       Audio().SFX.fanfare();
       const now = Date.now();
       const left = Math.max(0, (plot.nextReviewAt || now) - now);
-      if (left <= 60 * 60 * 1000) {
-        // Under 1h left -> ready immediately!
+      plot.sunUsedStage = plot.stage;
+      if (left <= 30 * 60 * 1000) {
         plot.nextReviewAt = now - 1000;
         plot.status = 'thirsty';
       } else {
-        // Halve remaining wait time!
         plot.nextReviewAt = now + Math.floor(left * 0.5);
       }
       State().addCoins(5);
@@ -746,6 +769,7 @@
       plot.status = 'normal';
       plot.wrongCount = 0;
       plot.bossWinDays = [];
+      plot.sunUsedStage = 0;
       plot.nextReviewAt = 0;
 
       State().checkCrowActivation();
@@ -1501,6 +1525,37 @@
     };
   }
 
+  function openOnboardingModalIfNeeded() {
+    const s = State().getState();
+    if (!s || !s.world || s.world.onboardingSeen) return;
+    try {
+      const params = new URLSearchParams(global.location.search || '');
+      if (params.get('notour') === '1') return;
+    } catch (_) {}
+
+    openModal('🌾 Chào mừng đến Nông trại Từ vựng!', `
+      <div class="mg-card-hero harvest">
+        <div class="mg-big-icon">🧑‍🌾🌱⭐</div>
+        <div class="mg-word-title">Chào ${esc(s.player.name || 'bạn')}! 15 giây làm quen nhé:</div>
+        <div class="reward-preview">
+          <div>👆 <strong>Chạm bất kỳ chỗ cỏ/đường nào</strong> để đi bộ (hoặc bấm thanh <strong>Vườn · Chuồng · Ao · Kho</strong> bên dưới).</div>
+          <div>🐛 <strong>Vườn 12 ô đất:</strong> Chạm ô có <strong>💧</strong> để tưới, <strong>🐛</strong> để bắt sâu kiếm +30 Xu, <strong>✨</strong> để thu hoạch!</div>
+          <div>🌳 <strong>Cây Khế & Ao Cá:</strong> Hái Khế gặp Con Quạ Túi Ba Gang, câu cá luyện nghe & cho Bò/Heo ăn!</div>
+        </div>
+        <button type="button" class="btn-primary full" id="onboarding-start-btn">🚀 Hiểu rồi, bắt đầu chơi ngay!</button>
+      </div>
+    `);
+    const btn = document.getElementById('onboarding-start-btn');
+    if (btn) {
+      btn.onclick = () => {
+        s.world.onboardingSeen = true;
+        State().saveState(true);
+        Audio().SFX.pop();
+        closeModal();
+      };
+    }
+  }
+
   global.EduHubFarmModals = {
     initModals,
     isModalOpen,
@@ -1516,6 +1571,7 @@
     openTeacherVisitModal,
     openPickupModal,
     openPhasePreviewModal,
-    openSettingsAndTestModal
+    openSettingsAndTestModal,
+    openOnboardingModalIfNeeded
   };
 })(window);

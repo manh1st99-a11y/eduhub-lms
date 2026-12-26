@@ -932,8 +932,42 @@ html, body {
 .subtab-btn.active { background: #0284c7; border-color: #0284c7; color: #ffffff; }
 
 @media (max-width: 640px) {
+  .top-bar {
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .top-group {
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .hud-pill {
+    padding: 4px 7px;
+    font-size: 12px;
+    gap: 3px;
+  }
+  .hud-avatar {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+  #hud-player-name {
+    display: none;
+  }
+  .hud-btn {
+    padding: 0 7px;
+    min-width: 44px;
+    font-size: 12.5px;
+  }
   .hud-btn .label-hide-sm { display: none; }
-  .ft-btn { min-width: 60px; padding: 0 9px; font-size: 12.5px; }
+  .bottom-bar {
+    left: calc(max(12px, env(safe-area-inset-left)) + 54px);
+    right: max(8px, env(safe-area-inset-right));
+    transform: none;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 4px 6px;
+  }
+  .ft-btn { flex: 1; min-width: 0; padding: 0 4px; font-size: 11.5px; gap: 2px; }
   .bucket-grid { grid-template-columns: 1fr; }
 }
 
@@ -1527,9 +1561,28 @@ html, body {
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'eduhub_avatar_farm_v1';
+  const BASE_STORAGE_KEY = 'eduhub_avatar_farm_v1';
   const WORDS_KEY = 'eduhub_avatar_farm_words_v1';
   const MAX_DAILY_BAIT = 6;
+
+  // Per-student isolation profileId (read from ?profile=... or default)
+  let currentProfileId = 'default';
+  let initialProfileName = '';
+  try {
+    const params = new URLSearchParams(global.location.search || '');
+    const p = (params.get('profile') || '').trim();
+    const n = (params.get('name') || '').trim();
+    if (p) currentProfileId = p.replace(/[^a-zA-Z0-9_-]/g, '_');
+    if (n) initialProfileName = n.slice(0, 28);
+  } catch (_) {}
+
+  function getStorageKey() {
+    return currentProfileId === 'default' ? BASE_STORAGE_KEY : `${BASE_STORAGE_KEY}_${currentProfileId}`;
+  }
+
+  function getPendingMistakesKey() {
+    return `eduhub_farm_pending_mistakes_${currentProfileId}`;
+  }
 
   // SRS wait durations in milliseconds
   const SRS_DELAYS = {
@@ -1580,7 +1633,8 @@ html, body {
         status: 'normal', // normal | thirsty | pest | boss
         wrongCount: 0,
         bossWinDays: [],
-        nextReviewAt: 0
+        nextReviewAt: 0,
+        sunUsedStage: 0
       });
     }
 
@@ -1618,7 +1672,7 @@ html, body {
 
     return {
       player: {
-        name: 'Minh',
+        name: initialProfileName || 'Minh',
         coins: 240,
         streakDays: 5,
         streakFreezeCount: 1,
@@ -1635,6 +1689,7 @@ html, body {
         tileSize: 56,
         cols: 24,
         rows: 16,
+        onboardingSeen: false,
         player: {
           x: 12.5,
           y: 5.5,
@@ -1789,7 +1844,7 @@ html, body {
 
   function loadState() {
     loadWordBank();
-    const raw = safeGetStorage(STORAGE_KEY);
+    const raw = safeGetStorage(getStorageKey());
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
@@ -1809,21 +1864,80 @@ html, body {
               }
             });
           }
+          if (initialProfileName && (!state.player.name || state.player.name === 'Minh')) {
+            state.player.name = initialProfileName;
+          }
           ensureDailyReset(state);
           refreshPlotStatuses(state);
+          drainPendingMistakes();
           return state;
         }
       } catch (_) {}
     }
     state = buildDefaultState();
     saveState(false);
+    drainPendingMistakes();
     return state;
+  }
+
+  function setProfile(profileId, displayName) {
+    const cleanId = (profileId && String(profileId).trim())
+      ? String(profileId).trim().replace(/[^a-zA-Z0-9_-]/g, '_')
+      : 'default';
+    if (displayName && String(displayName).trim()) {
+      initialProfileName = String(displayName).trim().slice(0, 28);
+    }
+    if (cleanId !== currentProfileId) {
+      currentProfileId = cleanId;
+      state = null;
+      loadState();
+    } else if (state && initialProfileName && state.player.name !== initialProfileName) {
+      state.player.name = initialProfileName;
+    }
+    drainPendingMistakes();
+    saveState(true);
+    return state;
+  }
+
+  function drainPendingMistakes() {
+    const raw = safeGetStorage(getPendingMistakesKey());
+    if (!raw) return 0;
+    let queue = [];
+    try { queue = JSON.parse(raw); } catch (_) { queue = []; }
+    if (!Array.isArray(queue) || !queue.length) return 0;
+
+    const bank = getWordBank();
+    const remaining = [];
+    let applied = 0;
+
+    queue.forEach(item => {
+      const hay = `${item.correctAns || ''} ${item.question || ''} ${item.chunk || ''}`.toLowerCase();
+      const matched = bank.find(w =>
+        (item.wordId && w.id === item.wordId) ||
+        (w.chunk && hay.includes(w.chunk.toLowerCase())) ||
+        (w.forms && w.forms.s_es && hay.includes(w.forms.s_es.toLowerCase())) ||
+        (w.forms && w.forms.past && hay.includes(w.forms.past.toLowerCase()))
+      );
+      if (matched) {
+        recordMistakeToFarm(matched.id);
+        applied++;
+      } else {
+        remaining.push(item);
+      }
+    });
+
+    if (remaining.length) safeSetStorage(getPendingMistakesKey(), JSON.stringify(remaining.slice(-40)));
+    else {
+      try { if (global.localStorage) global.localStorage.removeItem(getPendingMistakesKey()); } catch (_) {}
+    }
+    return applied;
   }
 
   function saveState(notify = true) {
     if (!state) return;
     refreshPlotStatuses(state);
-    safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+    state._updatedAt = Date.now();
+    safeSetStorage(getStorageKey(), JSON.stringify(state));
     if (notify) {
       listeners.forEach(fn => {
         try { fn(state); } catch (e) { console.error(e); }
@@ -1975,6 +2089,36 @@ html, body {
       const words = chunkText.split(/\s+/).filter(Boolean);
       const meaningVi = raw.meaningVi || raw.vi || 'Cụm từ mới';
       const example = raw.example || `Kevin uses "${chunkText}" in today's story.`;
+
+      // Smart Cloze builder: try matching longest form (third / past / base) so ___ is guaranteed!
+      const candidateForms = [
+        raw.third,
+        raw.past,
+        raw.forms && raw.forms.s_es,
+        raw.forms && raw.forms.past,
+        chunkText
+      ].filter(Boolean).map(s => String(s).trim()).sort((a, b) => b.length - a.length);
+
+      let clozeSentence = '';
+      let matchedAnswer = chunkText;
+      for (let ci = 0; ci < candidateForms.length; ci++) {
+        const cand = candidateForms[ci];
+        const re = new RegExp(cand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+        if (re.test(example)) {
+          clozeSentence = example.replace(re, '___');
+          matchedAnswer = cand;
+          break;
+        }
+      }
+      if (!clozeSentence || !clozeSentence.includes('___')) {
+        clozeSentence = `Kevin needs to ___ (${meaningVi}) in today's story.`;
+        matchedAnswer = chunkText;
+      }
+
+      const distractorsPool = ['make up an excuse', 'hand in homework', 'break the rules', 'fall behind', 'be in a hurry']
+        .filter(d => d.toLowerCase() !== matchedAnswer.toLowerCase() && d.toLowerCase() !== chunkText.toLowerCase());
+      const clozeOptions = [matchedAnswer, ...distractorsPool.slice(0, 3)];
+
       const normalized = {
         id,
         lessonId: raw.lessonId || 'lesson_custom',
@@ -1993,13 +2137,13 @@ html, body {
           future: 'will ' + chunkText
         },
         cloze: raw.cloze || {
-          sentence: example.replace(new RegExp(chunkText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '___'),
-          options: [chunkText, 'make up an excuse', 'hand in homework', 'break the rules'].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4),
+          sentence: clozeSentence,
+          options: clozeOptions,
           correctIndex: 0
         },
         grammar: raw.grammar || {
           sentence: `In class, Kevin often ___ (${meaningVi}).`,
-          options: [raw.third || chunkText, chunkText, 'will ' + chunkText, 'did ' + chunkText],
+          options: [raw.third || chunkText, chunkText, 'will ' + chunkText, 'did ' + chunkText].filter((v, i, a) => a.indexOf(v) === i),
           correctIndex: 0,
           explainVi: `Sử dụng đúng dạng cụm từ "${raw.third || chunkText}".`
         }
@@ -2012,6 +2156,7 @@ html, body {
 
     if (added > 0) {
       safeSetStorage(WORDS_KEY, JSON.stringify(bank));
+      drainPendingMistakes();
       saveState(true);
     }
     return added;
@@ -2070,10 +2215,14 @@ html, body {
 
   // Expose state API + global adapter functions
   const StateAPI = {
-    STORAGE_KEY,
+    get STORAGE_KEY() { return getStorageKey(); },
+    BASE_STORAGE_KEY,
     SRS_DELAYS,
     MAX_DAILY_BAIT,
     todayStr,
+    setProfile,
+    getProfileId: () => currentProfileId,
+    drainPendingMistakes,
     loadState,
     saveState,
     resetDemoState,
@@ -5649,6 +5798,7 @@ html, body {
           plot.status = 'normal';
           plot.wrongCount = 0;
           plot.bossWinDays = [];
+          plot.sunUsedStage = 0;
           plot.nextReviewAt = Date.now() + State().SRS_DELAYS[1];
 
           State().addCoins(10);
@@ -5706,6 +5856,7 @@ html, body {
           Audio().SFX.splash();
           plot.stage = Math.min(4, (plot.stage || 1) + 1);
           plot.status = 'normal';
+          plot.sunUsedStage = 0;
           const nextDelay = State().SRS_DELAYS[plot.stage] || 0;
           plot.nextReviewAt = nextDelay ? (Date.now() + nextDelay) : Date.now();
           State().addCoins(15);
@@ -5903,27 +6054,48 @@ html, body {
     });
   }
 
-  // --- 1D. Mini-game 4: Nắng vàng (Micro tùy chọn + Chế độ dự phòng ghép thẻ bắt buộc) ---
+  // --- 1D. Mini-game 4: Nắng vàng (Micro tùy chọn + Fallback, giới hạn 1 lần/giai đoạn) ---
   function openGoldenSunMiniGame(plot) {
     const word = State().getWordById(plot.wordId);
     if (!word) return closeModal();
     const crop = Data().CROP_DEFS[plot.crop] || Data().CROP_DEFS.tomato;
     const remMs = Math.max(0, (plot.nextReviewAt || 0) - Date.now());
+    const alreadySunned = Number(plot.sunUsedStage || 0) === Number(plot.stage || 0);
     let fallbackMode = !Audio().hasSpeechRecognition();
     let fallbackPicked = [];
     const tiles = (Array.isArray(word.tiles) && word.tiles.length) ? word.tiles : word.chunk.split(/\s+/);
     const shuffled = shuffle(tiles.map((t, i) => ({ id: i, text: t })));
 
+    if (alreadySunned) {
+      openModal(`☀️ Nắng vàng — ${crop.icon} Ô #${plot.plotId}`, `
+        <div class="mg-status-strip gold">
+          <strong>☀️ Đã chiếu Nắng vàng ở giai đoạn ${plot.stage}/4 rồi!</strong>
+          <div>Mỗi giai đoạn phát triển chỉ được chiếu Nắng vàng <strong>1 lần</strong> để rút ngắn 50% thời gian chờ SRS.</div>
+          <div style="margin-top:4px;">⏳ Thời gian chờ còn lại: <strong>${formatRemaining(remMs)}</strong></div>
+        </div>
+        <div class="mg-card-hero">
+          <div class="mg-big-icon">${esc(word.icon)}</div>
+          <div class="mg-word-title">${esc(word.chunk)}</div>
+          <div class="mg-ipa">${esc(word.ipa || '')} — ${esc(word.meaningVi)}</div>
+          <div class="mg-ex-line">"${esc(word.example)}"</div>
+          <button type="button" class="btn-tts" id="sun-locked-tts">🔊 Nghe ôn lại</button>
+        </div>
+        <button type="button" class="btn-primary full" id="sun-locked-close">🌱 Quay lại chăm ô đất khác</button>
+      `);
+      document.getElementById('sun-locked-tts').onclick = () => Audio().speak(word.example || word.chunk);
+      document.getElementById('sun-locked-close').onclick = () => closeModal();
+      return;
+    }
+
     const applyGoldenSunReward = (methodLabel) => {
       Audio().SFX.fanfare();
       const now = Date.now();
       const left = Math.max(0, (plot.nextReviewAt || now) - now);
-      if (left <= 60 * 60 * 1000) {
-        // Under 1h left -> ready immediately!
+      plot.sunUsedStage = plot.stage;
+      if (left <= 30 * 60 * 1000) {
         plot.nextReviewAt = now - 1000;
         plot.status = 'thirsty';
       } else {
-        // Halve remaining wait time!
         plot.nextReviewAt = now + Math.floor(left * 0.5);
       }
       State().addCoins(5);
@@ -6106,6 +6278,7 @@ html, body {
       plot.status = 'normal';
       plot.wrongCount = 0;
       plot.bossWinDays = [];
+      plot.sunUsedStage = 0;
       plot.nextReviewAt = 0;
 
       State().checkCrowActivation();
@@ -6861,6 +7034,37 @@ html, body {
     };
   }
 
+  function openOnboardingModalIfNeeded() {
+    const s = State().getState();
+    if (!s || !s.world || s.world.onboardingSeen) return;
+    try {
+      const params = new URLSearchParams(global.location.search || '');
+      if (params.get('notour') === '1') return;
+    } catch (_) {}
+
+    openModal('🌾 Chào mừng đến Nông trại Từ vựng!', `
+      <div class="mg-card-hero harvest">
+        <div class="mg-big-icon">🧑‍🌾🌱⭐</div>
+        <div class="mg-word-title">Chào ${esc(s.player.name || 'bạn')}! 15 giây làm quen nhé:</div>
+        <div class="reward-preview">
+          <div>👆 <strong>Chạm bất kỳ chỗ cỏ/đường nào</strong> để đi bộ (hoặc bấm thanh <strong>Vườn · Chuồng · Ao · Kho</strong> bên dưới).</div>
+          <div>🐛 <strong>Vườn 12 ô đất:</strong> Chạm ô có <strong>💧</strong> để tưới, <strong>🐛</strong> để bắt sâu kiếm +30 Xu, <strong>✨</strong> để thu hoạch!</div>
+          <div>🌳 <strong>Cây Khế & Ao Cá:</strong> Hái Khế gặp Con Quạ Túi Ba Gang, câu cá luyện nghe & cho Bò/Heo ăn!</div>
+        </div>
+        <button type="button" class="btn-primary full" id="onboarding-start-btn">🚀 Hiểu rồi, bắt đầu chơi ngay!</button>
+      </div>
+    `);
+    const btn = document.getElementById('onboarding-start-btn');
+    if (btn) {
+      btn.onclick = () => {
+        s.world.onboardingSeen = true;
+        State().saveState(true);
+        Audio().SFX.pop();
+        closeModal();
+      };
+    }
+  }
+
   global.EduHubFarmModals = {
     initModals,
     isModalOpen,
@@ -6876,7 +7080,8 @@ html, body {
     openTeacherVisitModal,
     openPickupModal,
     openPhasePreviewModal,
-    openSettingsAndTestModal
+    openSettingsAndTestModal,
+    openOnboardingModalIfNeeded
   };
 })(window);
 
@@ -6973,12 +7178,11 @@ html, body {
       const msg = evt && evt.data;
       if (!msg || typeof msg !== 'object' || msg.source !== 'eduhub-lms') return;
       try {
-        if (msg.type === 'SYNC_PROFILE' && msg.name) {
-          const s = State.getState();
-          if (s.player.name !== msg.name) {
-            s.player.name = String(msg.name).slice(0, 28);
-            State.saveState(true);
-          }
+        if (msg.type === 'SYNC_PROFILE') {
+          State.setProfile(msg.profileId || 'default', msg.name || '');
+          world.initPlayerTrail();
+          world.snapCamera();
+          updateHUD(State.getState());
         } else if (msg.type === 'ADD_WORDS' && Array.isArray(msg.words)) {
           State.addLessonWordsToSeeds(msg.words);
         } else if (msg.type === 'RECORD_MISTAKE' && msg.wordId) {
@@ -7010,6 +7214,11 @@ html, body {
     // Start ~60 FPS loop
     lastFrame = performance.now();
     requestAnimationFrame(tick);
+
+    // Friendly 15-second onboarding card on first visit
+    setTimeout(() => {
+      if (!Modals.isModalOpen()) Modals.openOnboardingModalIfNeeded();
+    }, 350);
   }
 
   function handleInteraction(target) {

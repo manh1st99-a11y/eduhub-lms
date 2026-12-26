@@ -2052,6 +2052,9 @@
 
             <div id="ins-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
 
+            <!-- Avatar Farm Summary for Tutor (per-student live status + 1-click gift) -->
+            <div id="ins-farm-summary-card" class="bg-gradient-to-r from-emerald-50 via-lime-50 to-amber-50 border border-emerald-200 rounded-2xl p-4 space-y-3"></div>
+
             <!-- Filter Bar -->
             <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
               <div class="flex flex-wrap items-center gap-2">
@@ -2105,7 +2108,7 @@
       font-size: 14px;
       box-shadow: 0 10px 26px rgba(22, 163, 74, 0.38), 0 4px 10px rgba(15, 23, 42, 0.18);
       cursor: pointer;
-      transition: transform 0.16s ease, bottom 0.2s ease, box-shadow 0.16s ease;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
     #eduhub-farm-fab:hover {
       transform: translateY(-2px) scale(1.03);
@@ -2114,7 +2117,7 @@
     #eduhub-farm-fab:active { transform: scale(0.95); }
     #eduhub-farm-fab.hidden { display: none !important; }
     #eduhub-farm-fab.above-sticky-footer {
-      bottom: calc(max(20px, env(safe-area-inset-bottom)) + 64px);
+      bottom: calc(max(20px, env(safe-area-inset-bottom)) + 78px);
     }
     #eduhub-farm-fab-badge {
       position: absolute;
@@ -2179,9 +2182,14 @@
       box-shadow: 0 6px 18px rgba(236, 72, 153, 0.35);
       cursor: pointer;
     }
-    @media (max-width: 760px) {
+    @media (max-width: 1020px) {
       .eduhub-farm-bar {
-        top: calc(max(10px, env(safe-area-inset-top)) + 52px);
+        top: calc(max(10px, env(safe-area-inset-top)) + 56px);
+      }
+      .eduhub-farm-exit-btn, .eduhub-farm-gift-btn {
+        min-height: 40px;
+        padding: 0 11px;
+        font-size: 12.5px;
       }
     }
   </style>
@@ -2195,15 +2203,51 @@
   <div id="eduhub-farm-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Game Nông trại Từ vựng">
     <div class="eduhub-farm-bar">
       <button type="button" class="eduhub-farm-exit-btn" onclick="closeAvatarFarmOverlay()">← Về EduHub</button>
-      <button type="button" id="eduhub-farm-tutor-gift-btn" class="eduhub-farm-gift-btn hidden" onclick="promptTutorFarmGift()">🎁 Tặng Khế</button>
+      <button type="button" id="eduhub-farm-tutor-gift-btn" class="eduhub-farm-gift-btn hidden" onclick="openTutorFarmGiftModal()">🎁 Tặng Khế</button>
     </div>
     <iframe id="eduhub-farm-frame" src="" title="Nông trại Từ vựng EduHub" allow="microphone; autoplay" style="width:100%;height:100%;border:none;display:block;"></iframe>
   </div>
 
+  <!-- IN-APP TEACHER FARM GIFT MODAL (Replaces browser prompt() cleanly on iPad PWA) -->
+  <div id="eduhub-farm-gift-modal" class="hidden fixed inset-0 z-[110] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeTutorFarmGiftModal()">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-amber-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-pink-500 to-amber-500 px-5 py-4 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base">🎁 Gửi Quà Giáo Viên tới Cây Khế</h3>
+          <p class="text-xs text-white/90">NPC Giáo viên sẽ xuất hiện dưới gốc Cây Khế kèm lời khen & Khế Vàng</p>
+        </div>
+        <button type="button" onclick="closeTutorFarmGiftModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 font-extrabold text-lg cursor-pointer">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-600 mb-1">Chọn học sinh nhận quà</label>
+          <select id="farm-gift-student" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-600 mb-1">Lời khen của Cô/Thầy</label>
+          <textarea id="farm-gift-message" rows="3" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold" placeholder="VD: Hôm nay con phát âm cụm 'make up an excuse' rất chuẩn!"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-600 mb-1">Số quả Khế Vàng tặng kèm</label>
+          <select id="farm-gift-count" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-white">
+            <option value="1">⭐ 1 Khế Vàng (+30 Xu)</option>
+            <option value="2" selected>⭐⭐ 2 Khế Vàng (+60 Xu)</option>
+            <option value="3">⭐⭐⭐ 3 Khế Vàng (+90 Xu)</option>
+            <option value="5">🌟 5 Khế Vàng (+150 Xu — Thưởng đặc biệt)</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeTutorFarmGiftModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">Hủy</button>
+          <button type="button" onclick="submitTutorFarmGift()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-amber-500 hover:opacity-95 text-white font-extrabold text-sm shadow cursor-pointer">🎁 Gửi quà ngay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ================= 1. STATE, CONSTANTS & HELPERS =================
-    const APP_VERSION = 'v4.4';
-    const APP_UPDATED_AT = '23/12/2026';
+    const APP_VERSION = 'v4.5';
+    const APP_UPDATED_AT = '26/12/2026';
     const CLOUD_SYNC_INTERVAL_MS = 30 * 60 * 1000; // Tự động đồng bộ mỗi 30 phút
     const CURRICULUM_MIGRATION_KEY = 'eduhub_curriculum_8b_v4';
     const LIBRARY_STORAGE_KEY = 'eduhub_library';
@@ -2511,6 +2555,7 @@
           eduhub_calendar: loadCalendarSessions(),
           eduhub_voice_archive: loadVoiceArchive(),
           eduhub_mistake_bank: loadMistakeBank(),
+          eduhub_farms: collectAllFarmSnapshots(),
           eduhub_gsheet_url: getGSheetUrl(),
           eduhub_submissions: JSON.parse(localStorage.getItem('eduhub_submissions') || '[]'),
           eduhub_auth: JSON.parse(localStorage.getItem('eduhub_auth') || 'null'),
@@ -2560,6 +2605,9 @@
           }
           if (Array.isArray(d.eduhub_mistake_bank)) {
             saveMistakeBank(d.eduhub_mistake_bank);
+          }
+          if (d.eduhub_farms && typeof d.eduhub_farms === 'object') {
+            applyAllFarmSnapshots(d.eduhub_farms);
           }
           if (typeof d.eduhub_gsheet_url === 'string') {
             if (d.eduhub_gsheet_url.trim()) localStorage.setItem(GSHEET_URL_STORAGE_KEY, d.eduhub_gsheet_url.trim());
@@ -3804,6 +3852,7 @@
       }
 
       quizSubmittedState[num] = true;
+      updateFarmFabVisibility();
       const submitBtn = document.getElementById(`quiz${num}-submit-btn`);
       if (submitBtn) {
         submitBtn.disabled = true;
@@ -8329,6 +8378,7 @@ function doPost(e) {
         eduhub_calendar: loadCalendarSessions(),
         eduhub_voice_archive: loadVoiceArchive(),
         eduhub_mistake_bank: loadMistakeBank(),
+        eduhub_farms: collectAllFarmSnapshots(),
         eduhub_submissions: JSON.parse(localStorage.getItem('eduhub_submissions') || '[]'),
         eduhub_tutor_pin: localStorage.getItem('eduhub_tutor_pin') || '',
         eduhub_student_pin: localStorage.getItem('eduhub_student_pin') || ''
@@ -8423,6 +8473,7 @@ function doPost(e) {
         eduhub_calendar: mergeEntityListById(localState.eduhub_calendar, remoteState.eduhub_calendar, deletedIds, remoteNewer),
         eduhub_voice_archive: mergeEntityListById(localState.eduhub_voice_archive, remoteState.eduhub_voice_archive, deletedIds, remoteNewer),
         eduhub_mistake_bank: mergeEntityListById(localState.eduhub_mistake_bank, remoteState.eduhub_mistake_bank, deletedIds, remoteNewer),
+        eduhub_farms: mergeFarmSnapshots(localState.eduhub_farms, remoteState.eduhub_farms, remoteNewer),
         eduhub_submissions: mergeGradebookSubmissions(localState.eduhub_submissions, remoteState.eduhub_submissions),
         eduhub_tutor_pin: remoteNewer ? (remoteState.eduhub_tutor_pin || localState.eduhub_tutor_pin || '') : (localState.eduhub_tutor_pin || remoteState.eduhub_tutor_pin || ''),
         eduhub_student_pin: remoteNewer ? (remoteState.eduhub_student_pin || localState.eduhub_student_pin || '') : (localState.eduhub_student_pin || remoteState.eduhub_student_pin || '')
@@ -8439,6 +8490,7 @@ function doPost(e) {
         if (Array.isArray(merged.eduhub_calendar)) localStorage.setItem(CALENDAR_STORAGE_KEY, JSON.stringify(merged.eduhub_calendar));
         if (Array.isArray(merged.eduhub_voice_archive)) localStorage.setItem(VOICE_ARCHIVE_STORAGE_KEY, JSON.stringify(merged.eduhub_voice_archive));
         if (Array.isArray(merged.eduhub_mistake_bank)) localStorage.setItem(MISTAKE_BANK_STORAGE_KEY, JSON.stringify(merged.eduhub_mistake_bank));
+        if (merged.eduhub_farms && typeof merged.eduhub_farms === 'object') applyAllFarmSnapshots(merged.eduhub_farms);
         if (Array.isArray(merged.eduhub_submissions)) localStorage.setItem('eduhub_submissions', JSON.stringify(merged.eduhub_submissions));
         if (merged.eduhub_tutor_pin) localStorage.setItem('eduhub_tutor_pin', merged.eduhub_tutor_pin);
         if (merged.eduhub_student_pin) localStorage.setItem('eduhub_student_pin', merged.eduhub_student_pin);
@@ -10146,7 +10198,7 @@ function doPost(e) {
         }
       });
       saveMistakeBank(bank);
-      syncMistakesToAvatarFarm(mistakes);
+      syncMistakesToAvatarFarm(mistakes, studentId);
       if (getGSheetUrl() && added.length) {
         sendToGSheet({ action: 'log_mistakes', mistakes: added }).catch(() => {});
       }
@@ -10694,6 +10746,8 @@ function doPost(e) {
         <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3.5"><div class="text-[11px] font-bold text-amber-700 uppercase">Tự chèn bài sau</div><div class="text-sm font-extrabold text-amber-900 mt-2">${activeCnt > 0 ? '🔁 Sẵn sàng chèn' : '✨ Sạch lỗi'}</div></div>
       `;
 
+      renderTutorFarmSummaryCard(focused);
+
       const stuFilterEl = document.getElementById('ins-filter-student');
       const names = [...new Set(fullBank.map(m => m.studentName).filter(Boolean))];
       stuFilterEl.innerHTML = `<option value="ALL">👥 Tất cả học sinh</option>` + names.map(n => `<option value="${escapeHtml(n)}">🎒 ${escapeHtml(n)}</option>`).join('');
@@ -11000,27 +11054,182 @@ function doPost(e) {
       updateFarmFabVisibility();
     });
 
-    // ================= 15. AVATAR FARM INTEGRATION (FAB & ADAPTER BRIDGE) =================
-    let farmFrameLoaded = false;
+    // ================= 15. AVATAR FARM INTEGRATION (PER-STUDENT ISOLATION, SYNC & ADAPTER) =================
+    let farmFrameProfileKey = null;
 
-    function getEduHubFarmSummarySafe() {
+    const BUILTIN_L1_L2_FARM_CHUNKS = [
+      // Buổi 1 (5 chunks)
+      { id: 'builtin_l1_0', lessonId: 'builtin-l1', lessonName: "Buổi 1: Kevin's Crazy Morning", chunk: 'wake up late', third: 'wakes up late', meaningVi: 'ngủ dậy muộn', icon: '⏰', crop: 'tomato', ipa: '/weɪk ʌp leɪt/', example: 'Every Monday, Kevin wakes up late and runs around his room.' },
+      { id: 'builtin_l1_1', lessonId: 'builtin-l1', lessonName: "Buổi 1: Kevin's Crazy Morning", chunk: 'rush out of the house', third: 'rushes out of the house', meaningVi: 'lao vội ra khỏi nhà', icon: '🏃', crop: 'tomato', ipa: '/rʌʃ aʊt əv ðə haʊs/', example: 'Kevin rushes out of the house with one shoe on.' },
+      { id: 'builtin_l1_2', lessonId: 'builtin-l1', lessonName: "Buổi 1: Kevin's Crazy Morning", chunk: 'be in a hurry', third: 'is in a hurry', meaningVi: 'đang rất vội vàng', icon: '⏱️', crop: 'strawberry', ipa: '/biː ɪn ə ˈhɜːri/', example: 'He is in a hurry to catch the morning school bus.' },
+      { id: 'builtin_l1_3', lessonId: 'builtin-l1', lessonName: "Buổi 1: Kevin's Crazy Morning", chunk: 'miss the bus', third: 'misses the bus', meaningVi: 'lỡ chuyến xe buýt', icon: '🚌', crop: 'strawberry', ipa: '/mɪs ðə bʌs/', example: 'Because he wakes up late, Kevin misses the bus again.' },
+      { id: 'builtin_l1_4', lessonId: 'builtin-l1', lessonName: "Buổi 1: Kevin's Crazy Morning", chunk: 'get into trouble', third: 'gets into trouble', meaningVi: 'gặp rắc rối / bị phạt', icon: '🚨', crop: 'tomato', ipa: '/ɡet ˈɪntuː ˈtrʌbl/', example: 'Kevin gets into trouble when he arrives late to class.' },
+      // Buổi 2 (10 chunks)
+      { id: 'builtin_l2_0', lessonId: 'builtin-l2', lessonName: "Buổi 2: Kevin's Science Project", chunk: 'fall behind', third: 'falls behind', meaningVi: 'bị tụt lại phía sau', icon: '📉', crop: 'sunflower', ipa: '/fɔːl bɪˈhaɪnd/', example: 'Kevin plays games too much and falls behind in Science.' },
+      { id: 'builtin_l2_1', lessonId: 'builtin-l2', lessonName: "Buổi 2: Kevin's Science Project", chunk: 'pull an all-nighter', third: 'pulls an all-nighter', meaningVi: 'thức trắng đêm học/làm bài', icon: '🦉', crop: 'sunflower', ipa: '/pʊl ən ˌɔːl ˈnaɪtə/', example: 'He pulls an all-nighter to finish his volcano model.' },
+      { id: 'builtin_l2_2', lessonId: 'builtin-l2', lessonName: "Buổi 2: Kevin's Science Project", chunk: 'conduct an experiment', third: 'conducts an experiment', meaningVi: 'tiến hành thí nghiệm', icon: '🧪', crop: 'magic_bean', ipa: '/kənˈdʌkt ən ɪkˈsperɪmənt/', example: 'Kevin conducts an experiment in his bedroom at 2 AM.' },
+      { id: 'builtin_l2_3', lessonId: 'builtin-l2', lessonName: "Buổi 2: Kevin's Science Project", chunk: 'make up an excuse', third: 'makes up an excuse', meaningVi: 'bịa ra một cái cớ', icon: '💬', crop: 'magic_bean', ipa: '/meɪk ʌp ən ɪkˈskjuːs/', example: 'When the teacher asks, Kevin makes up an excuse.' },
+      { id: 'builtin_l2_4', lessonId: 'builtin-l2', lessonName: "Buổi 2: Kevin's Science Project", chunk: 'break the rules', third: 'breaks the rules', meaningVi: 'vi phạm nội quy', icon: '🚫', crop: 'magic_bean', ipa: '/breɪk ðə ruːlz/', example: 'He breaks the rules by checking his phone under the desk.' },
+      { id: 'builtin_l2_5', lessonId: 'builtin-l2', lessonName: "Buổi 2: Kevin's Science Project", chunk: 'get away with it', third: 'gets away with it', meaningVi: 'thoát tội trót lọt', icon: '😎', crop: 'sunflower', ipa: '/ɡet əˈweɪ wɪð ɪt/', example: 'Unbelievably, the teacher smiles and Kevin gets away with it.' },
+      { id: 'builtin_l2_6', lessonId: 'builtin-l2', lessonName: "Buổi 2: Kevin's Science Project", chunk: 'hand in homework', third: 'hands in homework', meaningVi: 'nộp bài tập về nhà', icon: '📝', crop: 'tomato', ipa: '/hænd ɪn ˈhəʊmwɜːk/', example: 'Students must hand in homework before Friday morning.' },
+      { id: 'builtin_l2_7', lessonId: 'builtin-l2', lessonName: "Buổi 2: Kevin's Science Project", chunk: 'meet a deadline', third: 'meets a deadline', meaningVi: 'hoàn thành đúng hạn chót', icon: '🎯', crop: 'space_cactus', ipa: '/miːt ə ˈdedlaɪn/', example: 'With a smart plan, Kevin meets a deadline easily.' },
+      { id: 'builtin_l2_8', lessonId: 'builtin-l2', lessonName: "Buổi 2: Kevin's Science Project", chunk: 'keep an eye on', third: 'keeps an eye on', meaningVi: 'để mắt trông chừng', icon: '👀', crop: 'glow_mushroom', ipa: '/kiːp ən aɪ ɒn/', example: 'He keeps an eye on the bubbling bottle during the test.' },
+      { id: 'builtin_l2_9', lessonId: 'builtin-l2', lessonName: "Buổi 2: Kevin's Science Project", chunk: 'run out of time', third: 'runs out of time', meaningVi: 'hết thời gian', icon: '⌛', crop: 'sunflower', ipa: '/rʌn aʊt əv taɪm/', example: 'Kevin runs out of time right before the final bell.' }
+    ];
+
+    function sanitizeFarmProfileId(id) {
+      const s = String(id || '').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+      return s || 'default';
+    }
+
+    function getActiveFarmProfileId() {
+      if (currentRole === 'student' && currentStudentId) return sanitizeFarmProfileId(currentStudentId);
+      if (currentRole === 'tutor') {
+        const focused = typeof getTutorFocusStudent === 'function' ? getTutorFocusStudent() : null;
+        return focused && focused.id ? sanitizeFarmProfileId(focused.id) : 'tutor';
+      }
+      return 'default';
+    }
+
+    function getFarmStorageKeyForProfile(profileId) {
+      const clean = sanitizeFarmProfileId(profileId);
+      return clean === 'default' ? 'eduhub_avatar_farm_v1' : `eduhub_avatar_farm_v1_${clean}`;
+    }
+
+    function getFarmPendingMistakesKey(profileId) {
+      return `eduhub_farm_pending_mistakes_${sanitizeFarmProfileId(profileId)}`;
+    }
+
+    function collectAllFarmSnapshots() {
+      const out = {};
       try {
-        const raw = localStorage.getItem('eduhub_avatar_farm_v1');
-        if (!raw) return { pestCount: 0, bossCount: 0, totalWeakCount: 0 };
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k === 'eduhub_avatar_farm_v1' || k.startsWith('eduhub_avatar_farm_v1_') || k.startsWith('eduhub_farm_pending_mistakes_'))) {
+            const raw = localStorage.getItem(k);
+            if (raw) {
+              try { out[k] = JSON.parse(raw); } catch (_) {}
+            }
+          }
+        }
+      } catch (_) {}
+      return out;
+    }
+
+    function mergeFarmSnapshots(localFarms = {}, remoteFarms = {}, preferRemoteTie = true) {
+      const merged = {};
+      const keys = new Set([...Object.keys(localFarms || {}), ...Object.keys(remoteFarms || {})]);
+      keys.forEach(k => {
+        const lv = localFarms && localFarms[k];
+        const rv = remoteFarms && remoteFarms[k];
+        if (!lv) { merged[k] = rv; return; }
+        if (!rv) { merged[k] = lv; return; }
+        const lTs = Number(lv._updatedAt || 0);
+        const rTs = Number(rv._updatedAt || 0);
+        if (rTs > lTs) merged[k] = rv;
+        else if (lTs > rTs) merged[k] = lv;
+        else merged[k] = preferRemoteTie ? rv : lv;
+      });
+      return merged;
+    }
+
+    function applyAllFarmSnapshots(farmsObj) {
+      if (!farmsObj || typeof farmsObj !== 'object') return;
+      try {
+        Object.keys(farmsObj).forEach(k => {
+          if (k === 'eduhub_avatar_farm_v1' || k.startsWith('eduhub_avatar_farm_v1_') || k.startsWith('eduhub_farm_pending_mistakes_')) {
+            localStorage.setItem(k, JSON.stringify(farmsObj[k]));
+          }
+        });
+        updateFarmFabBadge();
+      } catch (_) {}
+    }
+
+    function getEduHubFarmSummaryForProfile(profileId) {
+      try {
+        const key = getFarmStorageKeyForProfile(profileId);
+        const raw = localStorage.getItem(key);
+        const pendRaw = localStorage.getItem(getFarmPendingMistakesKey(profileId));
+        const pendCount = pendRaw ? (JSON.parse(pendRaw) || []).length : 0;
+        if (!raw) {
+          return { initialized: false, coins: 240, streakDays: 0, pestCount: 0, bossCount: 0, totalWeakCount: pendCount, pendingCount: pendCount, weakChunks: [] };
+        }
         const st = JSON.parse(raw);
         const plots = Array.isArray(st.plots) ? st.plots : [];
-        const pestCount = plots.filter(p => p.stage > 0 && p.status === 'pest').length;
-        const bossCount = plots.filter(p => p.stage > 0 && p.status === 'boss').length;
-        return { pestCount, bossCount, totalWeakCount: pestCount + bossCount };
+        const pests = plots.filter(p => p.stage > 0 && p.status === 'pest');
+        const bosses = plots.filter(p => p.stage > 0 && p.status === 'boss');
+        const wordsRaw = localStorage.getItem('eduhub_avatar_farm_words_v1');
+        const words = wordsRaw ? JSON.parse(wordsRaw) : [];
+        const wordById = id => (Array.isArray(words) ? words.find(w => w.id === id) : null);
+        const weakChunks = [...bosses, ...pests].map(p => {
+          const w = wordById(p.wordId);
+          return { chunk: w ? w.chunk : p.wordId, isBoss: p.status === 'boss', wrongCount: p.wrongCount || 0 };
+        });
+        return {
+          initialized: true,
+          coins: st.player?.coins ?? 0,
+          streakDays: st.player?.streakDays ?? 0,
+          pestCount: pests.length,
+          bossCount: bosses.length,
+          totalWeakCount: pests.length + bosses.length + pendCount,
+          pendingCount: pendCount,
+          weakChunks
+        };
       } catch (_) {
-        return { pestCount: 0, bossCount: 0, totalWeakCount: 0 };
+        return { initialized: false, coins: 0, streakDays: 0, pestCount: 0, bossCount: 0, totalWeakCount: 0, pendingCount: 0, weakChunks: [] };
       }
+    }
+
+    function renderTutorFarmSummaryCard(focusedStudent) {
+      const box = document.getElementById('ins-farm-summary-card');
+      if (!box) return;
+      const students = loadStudents();
+      const targets = focusedStudent ? [focusedStudent] : students;
+      if (!targets.length) {
+        box.innerHTML = `<div class="text-xs font-bold text-emerald-800">🌾 Chưa có học sinh nào để hiển thị thống kê Nông trại Từ vựng.</div>`;
+        return;
+      }
+      const rows = targets.map(stu => {
+        const sum = getEduHubFarmSummaryForProfile(stu.id);
+        const weakBadges = sum.weakChunks.slice(0, 4).map(w =>
+          `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${w.isBoss ? 'bg-purple-100 text-purple-800' : 'bg-rose-100 text-rose-700'}">${w.isBoss ? '👑' : '🐛'} ${escapeHtml(w.chunk)}</span>`
+        ).join(' ');
+        return `
+          <div class="bg-white/90 border border-emerald-200/80 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-sm text-slate-900">🎒 ${escapeHtml(stu.fullName)}</span>
+                <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">💰 ${sum.coins} Xu</span>
+                <span class="text-xs font-bold text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">🔥 ${sum.streakDays} ngày</span>
+                <span class="text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">🐛 ${sum.pestCount} sâu</span>
+                <span class="text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">👑 ${sum.bossCount} Sâu Chúa</span>
+                ${sum.pendingCount > 0 ? `<span class="text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full">⏳ ${sum.pendingCount} lỗi chờ mọc sâu</span>` : ''}
+              </div>
+              <div class="flex flex-wrap gap-1">${weakBadges || '<span class="text-xs text-emerald-700 font-semibold">✨ Vườn đang sạch sâu!</span>'}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openTutorFarmGiftModal('${escapeHtml(stu.id)}')" class="bg-gradient-to-r from-pink-500 to-amber-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs cursor-pointer">🎁 Tặng Khế</button>
+              <button type="button" onclick="openAvatarFarmOverlay('${escapeHtml(stu.id)}', '${escapeHtml(stu.fullName).replace(/'/g, "\\'")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs cursor-pointer">🌾 Xem Vườn</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-extrabold text-emerald-900">🌾 Thống Kê Nông Trại Từ Vựng (Theo Từng Học Sinh)</div>
+            <div class="text-xs text-emerald-700">Theo dõi cây sâu, Boss Sâu Chúa, Streak và gửi Khế Vàng khen thưởng trực tiếp.</div>
+          </div>
+        </div>
+        <div class="space-y-2">${rows}</div>
+      `;
     }
 
     function updateFarmFabBadge(summary) {
       const badge = document.getElementById('eduhub-farm-fab-badge');
       if (!badge) return;
-      const sum = summary || getEduHubFarmSummarySafe();
+      const sum = summary || getEduHubFarmSummaryForProfile(getActiveFarmProfileId());
       const weak = (sum && sum.totalWeakCount) || 0;
       if (weak > 0) {
         badge.textContent = `🐛${weak}`;
@@ -11038,22 +11247,28 @@ function doPost(e) {
       const stickyFooter = document.getElementById('sticky-footer');
       const isLoggedOut = loginModal && !loginModal.classList.contains('hidden');
       const isFarmOpen = farmOverlay && !farmOverlay.classList.contains('hidden');
+      const inActiveStudentQuiz = currentRole === 'student' && (
+        (currentView === 'quiz1' && !quizSubmittedState[1]) ||
+        (currentView === 'quiz2' && !quizSubmittedState[2])
+      );
 
-      fab.classList.toggle('hidden', isLoggedOut || isFarmOpen);
+      fab.classList.toggle('hidden', isLoggedOut || isFarmOpen || inActiveStudentQuiz);
       const footerVisible = stickyFooter && !stickyFooter.classList.contains('hidden');
       fab.classList.toggle('above-sticky-footer', Boolean(footerVisible));
       updateFarmFabBadge();
     }
 
     function collectEduHubChunksForFarm() {
-      const out = [];
+      const out = BUILTIN_L1_L2_FARM_CHUNKS.map(x => ({ ...x }));
+      const seen = new Set(out.map(x => x.chunk.toLowerCase()));
       try {
         const lib = loadLibrary();
         (lib.lessons || []).forEach(l => {
           if (Array.isArray(l.chunks)) {
             l.chunks.forEach((c, idx) => {
               const base = (c.base || c.text || '').trim();
-              if (!base) return;
+              if (!base || seen.has(base.toLowerCase())) return;
+              seen.add(base.toLowerCase());
               out.push({
                 id: `${l.id}_c_${idx}`,
                 lessonId: l.id,
@@ -11080,9 +11295,12 @@ function doPost(e) {
       } catch (_) {}
     }
 
-    function syncEduHubDataToFarm() {
-      const displayName = (typeof currentUserName === 'string' && currentUserName.trim()) ? currentUserName.trim() : 'Minh';
-      postToFarmFrame({ type: 'SYNC_PROFILE', name: displayName });
+    function syncEduHubDataToFarm(overrideProfileId = null, overrideName = null) {
+      const profileId = overrideProfileId ? sanitizeFarmProfileId(overrideProfileId) : getActiveFarmProfileId();
+      const displayName = (overrideName && String(overrideName).trim())
+        ? String(overrideName).trim()
+        : ((typeof currentUserName === 'string' && currentUserName.trim()) ? currentUserName.trim() : 'Minh');
+      postToFarmFrame({ type: 'SYNC_PROFILE', profileId, name: displayName });
       const chunks = collectEduHubChunksForFarm();
       if (chunks.length) {
         postToFarmFrame({ type: 'ADD_WORDS', words: chunks });
@@ -11090,65 +11308,69 @@ function doPost(e) {
       postToFarmFrame({ type: 'GET_SUMMARY' });
     }
 
-    function syncMistakesToAvatarFarm(mistakes) {
+    function syncMistakesToAvatarFarm(mistakes, studentIdOverride = null) {
       if (!Array.isArray(mistakes) || !mistakes.length) return;
+      const profileId = sanitizeFarmProfileId(studentIdOverride || getActiveFarmProfileId());
       try {
-        const wordsRaw = localStorage.getItem('eduhub_avatar_farm_words_v1');
-        if (!wordsRaw) return;
-        const words = JSON.parse(wordsRaw);
-        if (!Array.isArray(words)) return;
+        // Always persist into per-student pending queue so even if student NEVER opened Farm yet,
+        // the mistakes materialize as pests immediately on first Farm open!
+        const pendKey = getFarmPendingMistakesKey(profileId);
+        let queue = [];
+        try { queue = JSON.parse(localStorage.getItem(pendKey) || '[]'); } catch (_) { queue = []; }
+        if (!Array.isArray(queue)) queue = [];
 
         mistakes.forEach(m => {
-          const hay = `${m.correctAns || ''} ${m.question || ''}`.toLowerCase();
-          const matched = words.find(w => w.chunk && hay.includes(w.chunk.toLowerCase()));
-          if (matched) {
-            postToFarmFrame({ type: 'RECORD_MISTAKE', wordId: matched.id });
-            // Also directly update farm localStorage if iframe isn't loaded yet
-            const stRaw = localStorage.getItem('eduhub_avatar_farm_v1');
-            if (stRaw) {
-              const st = JSON.parse(stRaw);
-              if (Array.isArray(st.plots)) {
-                let plot = st.plots.find(p => p.wordId === matched.id && p.stage > 0);
-                if (!plot) {
-                  plot = st.plots.find(p => p.isReviewSlot && p.stage === 0) || st.plots.find(p => p.stage === 0) || st.plots[10];
-                  plot.wordId = matched.id;
-                  plot.lessonId = matched.lessonId;
-                  plot.crop = matched.crop || 'tomato';
-                  plot.stage = 1;
-                  plot.wrongCount = 0;
-                  plot.bossWinDays = [];
-                } else {
-                  plot.stage = Math.max(1, (plot.stage || 1) - 1);
-                }
-                plot.wrongCount = (plot.wrongCount || 0) + 1;
-                plot.status = plot.wrongCount >= 3 ? 'boss' : 'pest';
-                plot.nextReviewAt = Date.now();
-                localStorage.setItem('eduhub_avatar_farm_v1', JSON.stringify(st));
-              }
-            }
-          }
+          queue.push({
+            question: m.question || '',
+            correctAns: m.correctAns || '',
+            chunk: m.correctAns || '',
+            ts: Date.now()
+          });
         });
+        localStorage.setItem(pendKey, JSON.stringify(queue.slice(-50)));
+
+        // Also update live farm iframe if currently viewing this exact student
+        if (farmFrameProfileKey === profileId) {
+          const wordsRaw = localStorage.getItem('eduhub_avatar_farm_words_v1');
+          const words = wordsRaw ? JSON.parse(wordsRaw) : [];
+          if (Array.isArray(words) && words.length) {
+            mistakes.forEach(m => {
+              const hay = `${m.correctAns || ''} ${m.question || ''}`.toLowerCase();
+              const matched = words.find(w => w.chunk && hay.includes(w.chunk.toLowerCase()));
+              if (matched) postToFarmFrame({ type: 'RECORD_MISTAKE', wordId: matched.id });
+            });
+          }
+        }
         updateFarmFabBadge();
+        if (currentView === 'insights') renderInsightsView();
       } catch (_) {}
     }
 
-    function openAvatarFarmOverlay() {
+    function openAvatarFarmOverlay(overrideProfileId = null, overrideName = null) {
       const overlay = document.getElementById('eduhub-farm-overlay');
       const frame = document.getElementById('eduhub-farm-frame');
       const giftBtn = document.getElementById('eduhub-farm-tutor-gift-btn');
       if (!overlay || !frame) return;
+
+      const profileId = overrideProfileId ? sanitizeFarmProfileId(overrideProfileId) : getActiveFarmProfileId();
+      const displayName = (overrideName && String(overrideName).trim())
+        ? String(overrideName).trim()
+        : ((currentRole === 'tutor' && typeof getTutorFocusStudent === 'function' && getTutorFocusStudent())
+          ? getTutorFocusStudent().fullName
+          : (currentUserName || 'Minh'));
 
       if (giftBtn) giftBtn.classList.toggle('hidden', currentRole !== 'tutor');
       overlay.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
       updateFarmFabVisibility();
 
-      if (!farmFrameLoaded || !frame.getAttribute('src')) {
-        farmFrameLoaded = true;
-        frame.onload = () => setTimeout(syncEduHubDataToFarm, 180);
-        frame.setAttribute('src', './farm/index.html');
+      const targetSrc = `./farm/index.html?profile=${encodeURIComponent(profileId)}&name=${encodeURIComponent(displayName)}`;
+      if (farmFrameProfileKey !== profileId || !frame.getAttribute('src')) {
+        farmFrameProfileKey = profileId;
+        frame.onload = () => setTimeout(() => syncEduHubDataToFarm(profileId, displayName), 180);
+        frame.setAttribute('src', targetSrc);
       } else {
-        syncEduHubDataToFarm();
+        syncEduHubDataToFarm(profileId, displayName);
       }
     }
 
@@ -11158,13 +11380,58 @@ function doPost(e) {
       overlay.classList.add('hidden');
       document.body.style.overflow = '';
       updateFarmFabVisibility();
+      if (currentView === 'insights') renderInsightsView();
     }
 
-    function promptTutorFarmGift() {
-      const msg = prompt('Nhập lời khen gửi đến học sinh dưới gốc Cây Khế:', 'Hôm nay con học rất tập trung và phát âm tiến bộ rõ rệt!');
-      if (!msg || !msg.trim()) return;
-      postToFarmFrame({ type: 'GRANT_TEACHER_GIFT', message: msg.trim(), starfruits: 2 });
-      showToast('🎁 Đã gửi Giáo viên mang 2 Khế Vàng tới gốc Cây Khế!');
+    function openTutorFarmGiftModal(preselectStudentId = null) {
+      if (!requireTutor()) return;
+      const modal = document.getElementById('eduhub-farm-gift-modal');
+      const sel = document.getElementById('farm-gift-student');
+      const msgEl = document.getElementById('farm-gift-message');
+      if (!modal || !sel) return;
+
+      const students = loadStudents();
+      sel.innerHTML = students.map(s => `<option value="${escapeHtml(s.id)}">🎒 ${escapeHtml(s.fullName)} (@${escapeHtml(s.username)})</option>`).join('')
+        + `<option value="tutor">👨‍🏫 Vườn mẫu của Gia sư</option>`;
+      const preferred = preselectStudentId || farmFrameProfileKey || getActiveFarmProfileId();
+      if ([...sel.options].some(o => o.value === preferred)) sel.value = preferred;
+
+      if (msgEl && !msgEl.value.trim()) {
+        msgEl.value = 'Hôm nay con học rất tập trung và phát âm tiến bộ rõ rệt!';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeTutorFarmGiftModal() {
+      document.getElementById('eduhub-farm-gift-modal')?.classList.add('hidden');
+    }
+
+    function submitTutorFarmGift() {
+      const targetId = sanitizeFarmProfileId(document.getElementById('farm-gift-student')?.value || 'default');
+      const message = (document.getElementById('farm-gift-message')?.value || '').trim() || 'Cô rất tự hào về sự chăm chỉ của con hôm nay!';
+      const starfruits = Math.max(1, Number(document.getElementById('farm-gift-count')?.value) || 2);
+
+      // Persist directly to that student's isolated Farm storage (works even if their Farm is closed!)
+      try {
+        const key = getFarmStorageKeyForProfile(targetId);
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const st = JSON.parse(raw);
+          if (st && st.world) {
+            st.world.teacherVisit = { active: true, message, giftStarfruit: starfruits, giftCoins: starfruits * 30 };
+            st._updatedAt = Date.now();
+            localStorage.setItem(key, JSON.stringify(st));
+          }
+        }
+      } catch (_) {}
+
+      if (farmFrameProfileKey === targetId) {
+        postToFarmFrame({ type: 'GRANT_TEACHER_GIFT', message, starfruits });
+      }
+      markLocalChangeForCloudSync();
+      closeTutorFarmGiftModal();
+      if (currentView === 'insights') renderInsightsView();
+      showToast(`🎁 Đã gửi Giáo viên mang ${starfruits} Khế Vàng tới gốc Cây Khế của học sinh!`);
     }
 
     window.addEventListener('message', (evt) => {
@@ -11174,7 +11441,7 @@ function doPost(e) {
       }
     });
 
-    // Keep FAB cleanly positioned above sticky-footer whenever switching views
+    // Keep FAB cleanly positioned above sticky-footer & hidden during active Quiz whenever switching views
     const _origOpenViewForFarmFab = openView;
     openView = function (viewId) {
       _origOpenViewForFarmFab(viewId);

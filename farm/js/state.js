@@ -5,9 +5,28 @@
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'eduhub_avatar_farm_v1';
+  const BASE_STORAGE_KEY = 'eduhub_avatar_farm_v1';
   const WORDS_KEY = 'eduhub_avatar_farm_words_v1';
   const MAX_DAILY_BAIT = 6;
+
+  // Per-student isolation profileId (read from ?profile=... or default)
+  let currentProfileId = 'default';
+  let initialProfileName = '';
+  try {
+    const params = new URLSearchParams(global.location.search || '');
+    const p = (params.get('profile') || '').trim();
+    const n = (params.get('name') || '').trim();
+    if (p) currentProfileId = p.replace(/[^a-zA-Z0-9_-]/g, '_');
+    if (n) initialProfileName = n.slice(0, 28);
+  } catch (_) {}
+
+  function getStorageKey() {
+    return currentProfileId === 'default' ? BASE_STORAGE_KEY : `${BASE_STORAGE_KEY}_${currentProfileId}`;
+  }
+
+  function getPendingMistakesKey() {
+    return `eduhub_farm_pending_mistakes_${currentProfileId}`;
+  }
 
   // SRS wait durations in milliseconds
   const SRS_DELAYS = {
@@ -58,7 +77,8 @@
         status: 'normal', // normal | thirsty | pest | boss
         wrongCount: 0,
         bossWinDays: [],
-        nextReviewAt: 0
+        nextReviewAt: 0,
+        sunUsedStage: 0
       });
     }
 
@@ -96,7 +116,7 @@
 
     return {
       player: {
-        name: 'Minh',
+        name: initialProfileName || 'Minh',
         coins: 240,
         streakDays: 5,
         streakFreezeCount: 1,
@@ -113,6 +133,7 @@
         tileSize: 56,
         cols: 24,
         rows: 16,
+        onboardingSeen: false,
         player: {
           x: 12.5,
           y: 5.5,
@@ -267,7 +288,7 @@
 
   function loadState() {
     loadWordBank();
-    const raw = safeGetStorage(STORAGE_KEY);
+    const raw = safeGetStorage(getStorageKey());
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
@@ -287,21 +308,80 @@
               }
             });
           }
+          if (initialProfileName && (!state.player.name || state.player.name === 'Minh')) {
+            state.player.name = initialProfileName;
+          }
           ensureDailyReset(state);
           refreshPlotStatuses(state);
+          drainPendingMistakes();
           return state;
         }
       } catch (_) {}
     }
     state = buildDefaultState();
     saveState(false);
+    drainPendingMistakes();
     return state;
+  }
+
+  function setProfile(profileId, displayName) {
+    const cleanId = (profileId && String(profileId).trim())
+      ? String(profileId).trim().replace(/[^a-zA-Z0-9_-]/g, '_')
+      : 'default';
+    if (displayName && String(displayName).trim()) {
+      initialProfileName = String(displayName).trim().slice(0, 28);
+    }
+    if (cleanId !== currentProfileId) {
+      currentProfileId = cleanId;
+      state = null;
+      loadState();
+    } else if (state && initialProfileName && state.player.name !== initialProfileName) {
+      state.player.name = initialProfileName;
+    }
+    drainPendingMistakes();
+    saveState(true);
+    return state;
+  }
+
+  function drainPendingMistakes() {
+    const raw = safeGetStorage(getPendingMistakesKey());
+    if (!raw) return 0;
+    let queue = [];
+    try { queue = JSON.parse(raw); } catch (_) { queue = []; }
+    if (!Array.isArray(queue) || !queue.length) return 0;
+
+    const bank = getWordBank();
+    const remaining = [];
+    let applied = 0;
+
+    queue.forEach(item => {
+      const hay = `${item.correctAns || ''} ${item.question || ''} ${item.chunk || ''}`.toLowerCase();
+      const matched = bank.find(w =>
+        (item.wordId && w.id === item.wordId) ||
+        (w.chunk && hay.includes(w.chunk.toLowerCase())) ||
+        (w.forms && w.forms.s_es && hay.includes(w.forms.s_es.toLowerCase())) ||
+        (w.forms && w.forms.past && hay.includes(w.forms.past.toLowerCase()))
+      );
+      if (matched) {
+        recordMistakeToFarm(matched.id);
+        applied++;
+      } else {
+        remaining.push(item);
+      }
+    });
+
+    if (remaining.length) safeSetStorage(getPendingMistakesKey(), JSON.stringify(remaining.slice(-40)));
+    else {
+      try { if (global.localStorage) global.localStorage.removeItem(getPendingMistakesKey()); } catch (_) {}
+    }
+    return applied;
   }
 
   function saveState(notify = true) {
     if (!state) return;
     refreshPlotStatuses(state);
-    safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+    state._updatedAt = Date.now();
+    safeSetStorage(getStorageKey(), JSON.stringify(state));
     if (notify) {
       listeners.forEach(fn => {
         try { fn(state); } catch (e) { console.error(e); }
@@ -453,6 +533,36 @@
       const words = chunkText.split(/\s+/).filter(Boolean);
       const meaningVi = raw.meaningVi || raw.vi || 'Cụm từ mới';
       const example = raw.example || `Kevin uses "${chunkText}" in today's story.`;
+
+      // Smart Cloze builder: try matching longest form (third / past / base) so ___ is guaranteed!
+      const candidateForms = [
+        raw.third,
+        raw.past,
+        raw.forms && raw.forms.s_es,
+        raw.forms && raw.forms.past,
+        chunkText
+      ].filter(Boolean).map(s => String(s).trim()).sort((a, b) => b.length - a.length);
+
+      let clozeSentence = '';
+      let matchedAnswer = chunkText;
+      for (let ci = 0; ci < candidateForms.length; ci++) {
+        const cand = candidateForms[ci];
+        const re = new RegExp(cand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+        if (re.test(example)) {
+          clozeSentence = example.replace(re, '___');
+          matchedAnswer = cand;
+          break;
+        }
+      }
+      if (!clozeSentence || !clozeSentence.includes('___')) {
+        clozeSentence = `Kevin needs to ___ (${meaningVi}) in today's story.`;
+        matchedAnswer = chunkText;
+      }
+
+      const distractorsPool = ['make up an excuse', 'hand in homework', 'break the rules', 'fall behind', 'be in a hurry']
+        .filter(d => d.toLowerCase() !== matchedAnswer.toLowerCase() && d.toLowerCase() !== chunkText.toLowerCase());
+      const clozeOptions = [matchedAnswer, ...distractorsPool.slice(0, 3)];
+
       const normalized = {
         id,
         lessonId: raw.lessonId || 'lesson_custom',
@@ -471,13 +581,13 @@
           future: 'will ' + chunkText
         },
         cloze: raw.cloze || {
-          sentence: example.replace(new RegExp(chunkText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '___'),
-          options: [chunkText, 'make up an excuse', 'hand in homework', 'break the rules'].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4),
+          sentence: clozeSentence,
+          options: clozeOptions,
           correctIndex: 0
         },
         grammar: raw.grammar || {
           sentence: `In class, Kevin often ___ (${meaningVi}).`,
-          options: [raw.third || chunkText, chunkText, 'will ' + chunkText, 'did ' + chunkText],
+          options: [raw.third || chunkText, chunkText, 'will ' + chunkText, 'did ' + chunkText].filter((v, i, a) => a.indexOf(v) === i),
           correctIndex: 0,
           explainVi: `Sử dụng đúng dạng cụm từ "${raw.third || chunkText}".`
         }
@@ -490,6 +600,7 @@
 
     if (added > 0) {
       safeSetStorage(WORDS_KEY, JSON.stringify(bank));
+      drainPendingMistakes();
       saveState(true);
     }
     return added;
@@ -548,10 +659,14 @@
 
   // Expose state API + global adapter functions
   const StateAPI = {
-    STORAGE_KEY,
+    get STORAGE_KEY() { return getStorageKey(); },
+    BASE_STORAGE_KEY,
     SRS_DELAYS,
     MAX_DAILY_BAIT,
     todayStr,
+    setProfile,
+    getProfileId: () => currentProfileId,
+    drainPendingMistakes,
     loadState,
     saveState,
     resetDemoState,
